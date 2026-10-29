@@ -1,4 +1,4 @@
-.PHONY: check check-liblouis list-tests ui firmware install clean dictionary-data
+.PHONY: check check-liblouis check-registry list-tests ui firmware install clean dictionary-data
 
 DICTIONARY_DB := mobile-braille-embosser/deploy/data/dictionary/en.sqlite
 
@@ -7,6 +7,9 @@ FIRMWARE_DIR := mobile-braille-embosser/firmware-arduino
 
 check:
 	$(MAKE) -C $(DAEMON_DIR) check
+
+check-registry:
+	$(MAKE) -C $(DAEMON_DIR) check-registry
 
 check-liblouis:
 	$(MAKE) -C $(DAEMON_DIR) check-liblouis

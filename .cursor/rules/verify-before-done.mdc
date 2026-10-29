@@ -1,0 +1,18 @@
+---
+description: Prove Braillatron edits with the self-test that links them, then on the Pi when runtime behavior changes.
+alwaysApply: true
+---
+
+# Prove the change before calling it done
+
+Follow `.cursor/skills/verify-braillatron/SKILL.md`.
+
+1. Run `python3 mobile-braille-embosser/scripts/which-tests.py` from the repo root.
+2. Run every `host command` it prints. `make check` is the CI bar for daemon code. It is not proof of a behavior the assertion file does not mention.
+3. Read each `assertion:` file. If the new behavior is not asserted, add the assertion and rerun.
+4. `proof: none` means the host suite does not cover the edit. Do not describe `braillatron-ui-test` as a pass of that behavior.
+5. `firmware: yes` also needs `make firmware`. That builds `firmware-arduino/firmware-arduino.ino`, not the sketch under `experiments/`.
+6. When `runtime:` is set and `pi env: present`, build on the Pi and retest the changed app. Never copy host binaries. If the Pi is unreachable, say device proof did not happen.
+7. Handoff includes the command, the result, and what is still unproved (speech, motors, live network, on-device UI).
+
+Device keys and the deploy split are in the skill. Do not print Pi credentials.

@@ -95,11 +95,14 @@
 - **Completion bar**: clean build → deploy (when runtime is affected) → test → fix loop until passing
 - **When to verify on the Pi**: daemon, firmware, shared protocol, deploy configs, systemd units, or anything that changes on-device behavior — always deploy and test on the Pi
 - **When local-only is OK**: docs, comments, host-side tooling not used on the Pi, or changes with no runtime effect — still run relevant local checks (lint, compile, script dry-run) when applicable
-- **Clean build**: always `make clean` (or equivalent) before rebuilding after source changes — stale artifacts cause false passes
+- **Clean build**: on the Pi, `make clean` before rebuilding. Host builds already track headers (`-MMD -MP`); still `make clean` on the host when switching `BRAILLATRON_LIBLOUIS`, `BRAILLATRON_A11Y`, or `BRAILLATRON_DISPLAY`, because those flags change which objects are valid
+- **Pick tests from the build graph:** from the repo root run `python3 mobile-braille-embosser/scripts/which-tests.py`. Run each command it prints. Read the assertion file it names. If the new behavior is not asserted there, add the assertion and rerun. `braillatron-ui-test` only checks missing-hardware startup
+- **CI bar:** `make check` (includes the test-registry check). `make check-liblouis` for translation. `make firmware` for `shared/` or `firmware-arduino/`
+- **Pi tree:** confirm `~/braillatron/mobile-braille-embosser` or `~/mobile-braille-embosser` before building. Sync source only — never host `*.o`, `*.d`, or `braillatron-*` binaries. `make install` overwrites `/etc/braillatron`; back that directory up first
 - **Deploy & test**: use **SSH** for build/deploy/service restarts; use **Browser MCP** for UI verification
 - Test **one app at a time** comprehensively; when tests fail, redeploy, and retest — do not only report
 - **Do not commit** unless the user explicitly asks
-- Build on the Pi (**aarch64** only — never copy x86 binaries):
+- Build on the Pi (**aarch64** only — never copy x86 binaries). The snippet below assumes `~/mobile-braille-embosser`; if `ls` shows `~/braillatron/mobile-braille-embosser`, `cd` there instead:
 
 ```bash
 cd ~/mobile-braille-embosser/daemon-dietpi
