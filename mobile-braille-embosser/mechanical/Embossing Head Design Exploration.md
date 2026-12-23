@@ -4,6 +4,8 @@
 
 **3D model:** <https://claude.ai/artifact/XQTyAhsZALr7VTEjXjr1hB> (private to the project lead until shared)
 
+> **Open decision.** The project lead asked for the EmBraille's layout with NEMA motors in place of its solenoids. That is concept G below. This note recommends concept D instead. The project lead has not chosen yet.
+
 ## Recommendation
 
 Build a **twin octagon-wheel head**.
@@ -19,9 +21,11 @@ The wheels sit under the paper and push up, so the dots rise on the top face. A 
 
 ## What we know about the EmBraille
 
-The starting idea was the ViewPlus EmBraille as the project lead described it: solenoids that shift left or right while a wheel of embossing pins rotates. No published drawing or teardown of its head turned up, so that description is unconfirmed. The published figures are about 25 characters per second, single-sided, 11 lb.
+The [EmBraille manual](https://viewplus.com/downloads/docs/manuals/VPEmBrailleUserManual_2020Aug.pdf) shows a print head that slides left and right and says it carries two "hammering solenoids". A roller moves the paper. The manual does not say what the roller's surface looks like. The original Tiger patent, [US 5,823,691](https://patents.google.com/patent/US5823691A/en), describes the same layout with a patterned roller about 40 mm across that the punches strike against. Google Patents lists that patent as expired in 2017.
 
-The closest published design is by Electronic Brailler: [US 2012/0304875](https://patents.google.com/patent/US20120304875A1/en) and [WO 2009/065115](https://patents.google.com/patent/WO2009065115A1/en). It describes an octagonal wheel with one dot pattern per side and a grooved anvil. Google Patents lists the first as abandoned and the second as ceased. A parent application, US 2009/0129843, was not checked. ViewPlus holds an active 2025 patent, [US 12,491,708](https://patents.google.com/patent/US12491708B2/en), on a carriage with a separate actuator for each tool and a matching die carried on the other arm. Ask the college's technology-transfer office to review these before anyone sells a machine.
+The manual lists up to 25 characters per second, single-sided, on paper up to 8.5 in wide, at 11 lb.
+
+The closest published design to concepts C and D is by Electronic Brailler: [US 2012/0304875](https://patents.google.com/patent/US20120304875A1/en) and [WO 2009/065115](https://patents.google.com/patent/WO2009065115A1/en). It describes an octagonal wheel with one dot pattern per side and a grooved anvil. Google Patents lists the first as abandoned and the second as ceased. A parent application, US 2009/0129843, was not checked. ViewPlus holds an active 2025 patent, [US 12,491,708](https://patents.google.com/patent/US12491708B2/en), on a carriage with a separate actuator for each tool and a matching die carried on the other arm. Ask the college's technology-transfer office to review these before anyone sells a machine.
 
 ## Two problems in the current plan
 
@@ -34,13 +38,14 @@ The closest published design is by Electronic Brailler: [US 2012/0304875](https:
 | Concept | Motors in head | Moving pins | Speed | Verdict |
 | --- | --- | --- | --- | --- |
 | A. Six direct punches (current spec) | 6 | 6 | Not calculated | Layout conflict, weak, heavy |
-| B. Rolling wheel, steppers flick pin selectors left or right (closest to the description above) | 3 | 72 pins and 72 sliders on a 12-cell wheel | Likely fastest | Hard to print: about 1 mm of plastic between pins, and any one can jam |
+| B. Rolling wheel, steppers flick pin selectors left or right | 3 | 72 pins and 72 sliders on a 12-cell wheel | Likely fastest | Hard to print: about 1 mm of plastic between pins, and any one can jam |
 | C. One octagon wheel, two presses per cell | 2 | 0 | About 6 cells/s | **Build first**, as the bench rig |
 | **D. Two octagon wheels, one press per cell** | **3** | **0** | **About 12 cells/s** | **Recommended** |
 | E. Typewriter-style barrel with all 64 cells | 3 | 0 | Not calculated | 192 pins on a long, heavy barrel that must slide and turn |
 | F. Coded wheel that lifts pins, then a dimpled roller presses them (OpenBraille style) | Not sized | 3 | Slow | Proven by a hobbyist, but selecting and pressing are separate passes |
+| G. Sliding head with one NEMA 14 hammer per dot row, striking a 3D-printed dimpled roller (the EmBraille layout) | 3 | 3 | About 5 cells/s | Workable. Simplest to explain, and can place a dot anywhere for tactile graphics |
 
-Speeds for C and D are calculated from motor torque and contracted braille text. Expect the first build to be slower. D prints a 33-cell line in about 3.4 seconds and a 25-line page in about a minute and a half.
+Speeds for C, D, and G are calculated from motor torque and contracted braille text. Expect the first build to be slower. D prints a 33-cell line in about 3.4 seconds and a 25-line page in about a minute and a half.
 
 C and D use the same wheel, arm, and motor, so C is the first half of D rather than throwaway work.
 
@@ -101,7 +106,7 @@ None of these have been made.
 
 ## Open questions
 
-- **Page length.** The contract feeds 33 lines at 10 mm, which is 330 mm. An 11 in sheet is 279 mm and holds 27. Is 33 meant to be cells per line, or is the paper longer?
+- **Page length.** The contract feeds 33 lines at 10 mm, which is 330 mm. The sheet is 11 in (279 mm), which holds 27. The figure first appears in commit `0aa90a0` (June 29, 2026) with no source given. It may be a mix-up with cells: 33 cells is what fits across an 8.5 in sheet. The page length should be corrected before paper feed is tested.
 - **Dot force.** 30 N per dot is assumed. No published measurement turned up. Stage 1 answers it.
-- **Paper width.** The model assumes 9.5 in overall, including the tear strips.
+- **Paper width.** The finished sheet is 8.5 × 11 in. Standard continuous computer paper of that size is 9.5 in wide with a 0.5 in strip on each side. Measure a sheet of the actual braille paper before cutting the frame.
 - **Motor data.** Resistance, inductance, and torque values in the script are typical figures. Check them against the datasheets of the motors that get ordered.

@@ -195,6 +195,30 @@ def speed(cells, pos, left, right, frac):
         print(f"  {name:<10}: {cps:4.1f} cells/s, 33-cell line {line:4.1f} s, 25-line page {25*line/60:3.1f} min")
 
 
+def travelling_hammers():
+    head("7. Travelling hammers over a dimpled roller, one NEMA 14 crank per dot row")
+    phi = np.radians(np.arange(0, 180, 0.25))
+    lift = WHEEL_STROKE * (1 - np.cos(phi)) / 2
+    f = F_DOT * np.clip(lift - (WHEEL_STROKE - DOT), 0, None) / DOT
+    need = (f * WHEEL_STROKE / 2 * np.sin(phi) / 1000 + f * 0.015 * 4 / 1000).max()
+    print(f"  one dot needs {need*100:.1f} N.cm at the crank")
+    frac = (lift < WHEEL_STROKE - DOT - PAPER - 0.3).mean()
+    r = 0.040 / (2 * math.pi)
+    for name, kg in (("light head, 1.0 kg", 1.0), ("heavier head, 1.5 kg", 1.5)):
+        j = kg * r * r + M17P["J"]
+        t = 0.0
+        for step in (COL, CELL - COL):
+            tx = move_time(step / 1000 / r, lambda w: pullout(M17P, w, 0.8), j)
+            # the crank stops between strikes when a dot is skipped, so allow a
+            # stop-start turn as well as the carriage window
+            tc = move_time(2 * math.pi, lambda w: pullout(M14, w) - need, M14["J"] + 1.5e-6)
+            t += max(tx / frac, tc)
+        print(f"  {name}: {1/t:4.1f} cells/s, 33-cell line {33*t+0.6:3.1f} s, 25-line page {25*(33*t+0.6)/60:3.1f} min")
+    for hz in (5, 8, 10):
+        a = pullout(M14, 2 * math.pi * hz)
+        print(f"  {hz:>2} strikes/s: motor can give {a*100:4.1f} N.cm, margin {a/need:3.1f}x")
+
+
 def accuracy():
     head("6. Dot placement, 200 000 random heads (mm)")
     rng = np.random.default_rng(1)
@@ -228,3 +252,4 @@ if __name__ == "__main__":
     pos, l, r = face_order(cells)
     speed(cells, pos, l, r, frac)
     accuracy()
+    travelling_hammers()
