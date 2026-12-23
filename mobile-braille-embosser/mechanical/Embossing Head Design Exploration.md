@@ -2,7 +2,7 @@
 
 **Status:** proposal for the college build team. Nothing here has been built. Numbers come from [`analysis/head_analysis.py`](analysis/head_analysis.py); lines marked *assumed* need a bench test.
 
-**3D model:** <https://claude.ai/artifact/XQTyAhsZALr7VTEjXjr1hB> (private to the project lead until shared)
+**3D model of concept D:** <https://claude.ai/artifact/XQTyAhsZALr7VTEjXjr1hB> (private to the project lead until shared). The part sizes in the model win over this note where they differ.
 
 > **Open decision.** The project lead asked for the EmBraille's layout with NEMA motors in place of its solenoids. That is concept G below. This note recommends concept D instead. The project lead has not chosen yet.
 
@@ -39,13 +39,13 @@ The closest published design to concepts C and D is by Electronic Brailler: [US 
 | --- | --- | --- | --- | --- |
 | A. Six direct punches (current spec) | 6 | 6 | Not calculated | Layout conflict, weak, heavy |
 | B. Rolling wheel, steppers flick pin selectors left or right | 3 | 72 pins and 72 sliders on a 12-cell wheel | Likely fastest | Hard to print: about 1 mm of plastic between pins, and any one can jam |
-| C. One octagon wheel, two presses per cell | 2 | 0 | About 6 cells/s | **Build first**, as the bench rig |
-| **D. Two octagon wheels, one press per cell** | **3** | **0** | **About 12 cells/s** | **Recommended** |
+| C. One octagon wheel, two presses per cell | 2 | 0 | About 5 cells/s | **Build first**, as the bench rig |
+| **D. Two octagon wheels, one press per cell** | **3** | **0** | **About 9 cells/s** | **Recommended** |
 | E. Typewriter-style barrel with all 64 cells | 3 | 0 | Not calculated | 192 pins on a long, heavy barrel that must slide and turn |
 | F. Coded wheel that lifts pins, then a dimpled roller presses them (OpenBraille style) | Not sized | 3 | Slow | Proven by a hobbyist, but selecting and pressing are separate passes |
 | G. Sliding head with one NEMA 14 hammer per dot row, striking a 3D-printed dimpled roller (the EmBraille layout) | 3 | 3 | About 5 cells/s | Workable. Simplest to explain, and can place a dot anywhere for tactile graphics |
 
-Speeds for C, D, and G are calculated from motor torque and contracted braille text. Expect the first build to be slower. D prints a 33-cell line in about 3.4 seconds and a 25-line page in about a minute and a half.
+Speeds for C, D, and G are calculated from motor torque and contracted braille text. Expect the first build to be slower. D prints a 33-cell line in about 4 seconds and a 25-line page in about 1.7 minutes. C and D include a 0.9 mm gap that lets finished dots pass under the anvil. G does too.
 
 C and D use the same wheel, arm, and motor, so C is the first half of D rather than throwaway work.
 
@@ -53,7 +53,7 @@ C and D use the same wheel, arm, and motor, so C is the first half of D rather t
 
 One cell takes one turn of the press shaft:
 
-1. **Bottom of the stroke.** The pins are clear of the paper for about 55% of the turn. The carriage steps 6 mm and both wheels turn to their next pattern.
+1. **Bottom of the stroke.** The pins are clear of the paper for about 40% of the turn. The carriage steps 6 mm and both wheels turn to their next pattern.
 2. **Rising.** The eccentric lifts both arms, and the pins push the paper into the anvil's grooves.
 3. **Top.** All the dots are formed. The eccentric is near dead center here, which is why the motor needs only 8 N·cm to make 180 N.
 4. **Falling.** Springs pull the arms down, and a printed shoe holds the paper back so it peels off the pins.
@@ -109,4 +109,6 @@ None of these have been made.
 - **Page length.** The contract feeds 33 lines at 10 mm, which is 330 mm. The sheet is 11 in (279 mm), which holds 27. The figure first appears in commit `0aa90a0` (June 29, 2026) with no source given. It may be a mix-up with cells: 33 cells is what fits across an 8.5 in sheet. The page length should be corrected before paper feed is tested.
 - **Dot force.** 30 N per dot is assumed. No published measurement turned up. Stage 1 answers it.
 - **Paper width.** The finished sheet is 8.5 × 11 in. Standard continuous computer paper of that size is 9.5 in wide with a 0.5 in strip on each side. Measure a sheet of the actual braille paper before cutting the frame.
+- **Reading position.** Finished lines come out behind the upper beam, so a reader reaches over the machine. Reversing the feed would turn the page upside down. A slimmer beam or a steeper easel would shorten the reach.
+- **Paper feed gearing.** The modelled sprocket drive moves 31.75 mm per motor turn. `printer.cfg` says 20.
 - **Motor data.** Resistance, inductance, and torque values in the script are typical figures. Check them against the datasheets of the motors that get ordered.

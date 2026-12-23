@@ -12,11 +12,12 @@ import numpy as np
 
 # ---- geometry, mm -------------------------------------------------------
 CELL, COL, ROW, LINE = 6.0, 2.5, 2.5, 10.0
-APOTHEM = 9.0          # wheel centre to a flat
+APOTHEM = 9.2          # wheel centre to a flat
 PIN_OUT = 1.3          # pin tip above the flat
 TIP_R = APOTHEM + PIN_OUT
 DOT = 0.5              # dot height
 PAPER = 0.25           # sheet thickness, ASSUMED (about 200 gsm)
+DOT_CLEAR = 0.9        # gap that lets finished dots pass under the anvil
 WHEEL_TO_PIVOT = 32.0
 CAM_TO_PIVOT = 45.25
 WHEEL_STROKE = 2.5
@@ -84,8 +85,8 @@ def press():
     for hz in (5, 8, 10, 12):
         a = pullout(M17P, 2 * math.pi * hz, 0.8)
         print(f"  {hz:>2} presses/s: motor can give {a*100:4.1f} N.cm, margin {a/need:3.1f}x")
-    # clear window: pin tip more than 0.3 mm under the paper
-    clear = lift < WHEEL_STROKE - DOT - PAPER - 0.3
+    # clear window: pin tip below the gap finished dots pass through
+    clear = lift < WHEEL_STROKE - DOT - PAPER - DOT_CLEAR
     frac = clear.mean()
     print(f"  pins are clear of the sheet for {frac*100:.0f}% of each turn")
     return frac, need
@@ -202,7 +203,7 @@ def travelling_hammers():
     f = F_DOT * np.clip(lift - (WHEEL_STROKE - DOT), 0, None) / DOT
     need = (f * WHEEL_STROKE / 2 * np.sin(phi) / 1000 + f * 0.015 * 4 / 1000).max()
     print(f"  one dot needs {need*100:.1f} N.cm at the crank")
-    frac = (lift < WHEEL_STROKE - DOT - PAPER - 0.3).mean()
+    frac = (lift < WHEEL_STROKE - DOT - PAPER - DOT_CLEAR).mean()
     r = 0.040 / (2 * math.pi)
     for name, kg in (("light head, 1.0 kg", 1.0), ("heavier head, 1.5 kg", 1.5)):
         j = kg * r * r + M17P["J"]
