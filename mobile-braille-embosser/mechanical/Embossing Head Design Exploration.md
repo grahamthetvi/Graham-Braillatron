@@ -1,0 +1,107 @@
+# Embossing head: design exploration
+
+**Status:** proposal for the college build team. Nothing here has been built. Numbers come from [`analysis/head_analysis.py`](analysis/head_analysis.py); lines marked *assumed* need a bench test.
+
+**3D model:** <https://claude.ai/artifact/XQTyAhsZALr7VTEjXjr1hB> (private to the project lead until shared)
+
+## Recommendation
+
+Build a **twin octagon-wheel head**.
+
+- A column of braille has three dots, so it has only eight patterns, counting blank. An eight-sided wheel carries one pattern on each side, as fixed steel pins.
+- A NEMA 14 turns the wheel left or right to bring up the pattern. It only selects. It never pushes.
+- One NEMA 17 turns an eccentric shaft that presses both wheels up into the paper. It supplies all the force.
+- One wheel makes the left column (dots 1, 2, 3) and the other makes the right column (dots 4, 5, 6).
+
+There are 24 fixed pins and no sliding pins. The head needs three motors instead of six, and the whole machine needs five of the board's eight driver sockets.
+
+The wheels sit under the paper and push up, so the dots rise on the top face. A reader can feel the line as soon as the carriage moves off it.
+
+## What we know about the EmBraille
+
+The starting idea was the ViewPlus EmBraille as the project lead described it: solenoids that shift left or right while a wheel of embossing pins rotates. No published drawing or teardown of its head turned up, so that description is unconfirmed. The published figures are about 25 characters per second, single-sided, 11 lb.
+
+The closest published design is by Electronic Brailler: [US 2012/0304875](https://patents.google.com/patent/US20120304875A1/en) and [WO 2009/065115](https://patents.google.com/patent/WO2009065115A1/en). It describes an octagonal wheel with one dot pattern per side and a grooved anvil. Google Patents lists the first as abandoned and the second as ceased. A parent application, US 2009/0129843, was not checked. ViewPlus holds an active 2025 patent, [US 12,491,708](https://patents.google.com/patent/US12491708B2/en), on a carriage with a separate actuator for each tool and a matching die carried on the other arm. Ask the college's technology-transfer office to review these before anyone sells a machine.
+
+## Two problems in the current plan
+
+**1. Six separate punches do not fit.** `print_contract.h` fires dots 1, 3, 5, then moves 2.5 mm and fires dots 2, 4, 6. In a braille cell, dot 4 is 2.5 mm to the right of dot 1. After that 2.5 mm move, the punch for dot 4 has to be exactly where the punch for dot 1 already is. Dots 3 and 6 collide the same way. Firing by column avoids this, because one set of three punch positions makes dots 1, 2, 3 and then dots 4, 5, 6. That is what the wheels do.
+
+**2. The punches are too weak as configured.** At `rotation_distance: 40`, a NEMA 14 with 18 N·cm of torque makes at most 28 N, and about 14 N with a normal safety margin. The working assumption is 30 N per dot.
+
+## Concepts compared
+
+| Concept | Motors in head | Moving pins | Speed | Verdict |
+| --- | --- | --- | --- | --- |
+| A. Six direct punches (current spec) | 6 | 6 | Not calculated | Layout conflict, weak, heavy |
+| B. Rolling wheel, steppers flick pin selectors left or right (closest to the description above) | 3 | 72 pins and 72 sliders on a 12-cell wheel | Likely fastest | Hard to print: about 1 mm of plastic between pins, and any one can jam |
+| C. One octagon wheel, two presses per cell | 2 | 0 | About 6 cells/s | **Build first**, as the bench rig |
+| **D. Two octagon wheels, one press per cell** | **3** | **0** | **About 12 cells/s** | **Recommended** |
+| E. Typewriter-style barrel with all 64 cells | 3 | 0 | Not calculated | 192 pins on a long, heavy barrel that must slide and turn |
+| F. Coded wheel that lifts pins, then a dimpled roller presses them (OpenBraille style) | Not sized | 3 | Slow | Proven by a hobbyist, but selecting and pressing are separate passes |
+
+Speeds for C and D are calculated from motor torque and contracted braille text. Expect the first build to be slower. D prints a 33-cell line in about 3.4 seconds and a 25-line page in about a minute and a half.
+
+C and D use the same wheel, arm, and motor, so C is the first half of D rather than throwaway work.
+
+## How the recommended head works
+
+One cell takes one turn of the press shaft:
+
+1. **Bottom of the stroke.** The pins are clear of the paper for about 55% of the turn. The carriage steps 6 mm and both wheels turn to their next pattern.
+2. **Rising.** The eccentric lifts both arms, and the pins push the paper into the anvil's grooves.
+3. **Top.** All the dots are formed. The eccentric is near dead center here, which is why the motor needs only 8 N·cm to make 180 N.
+4. **Falling.** Springs pull the arms down, and a printed shoe holds the paper back so it peels off the pins.
+
+The wheels are 26.5 mm apart: four cells plus one 2.5 mm column. Wheel B therefore finishes the cell that wheel A started four steps earlier. The software already has a delay queue for this kind of offset.
+
+Details that make it work:
+
+- **A face is a whole number of motor steps.** A 45° turn is exactly 25 full steps, so a face never lands between steps.
+- **The motors stay still.** Each arm pivots on its motor's own axis, with a 1:1 belt to the wheel. The wheel stays square to the paper as the arm rocks.
+- **The pins press on steel.** Each pin bottoms on the steel spindle, so the plastic wheel only locates it.
+- **The faces are in a chosen order:** blank, 1, 2, 12, 3, 123, 13, 23. This gave the shortest average turn on a sample of contracted braille, but only about 5% shorter than counting order.
+- **The anvil does not move.** It is a grooved aluminium strip on the upper beam.
+
+## Beam stiffness
+
+A full cell can press with 180 N. Over a 300 mm span:
+
+| Support | Bend at mid-span |
+| --- | --- |
+| Two 8 mm rods | 1.26 mm |
+| 12 × 12 mm steel bar | 0.29 mm |
+| 2020 extrusion | 0.22 mm |
+| **2040 extrusion on edge** | **0.03 mm** |
+
+A dot is only 0.5 mm tall, so smooth rods would give faint dots in the middle of the page. Use 2040 extrusion on edge both above and below the paper.
+
+## Build order
+
+| Stage | Build | Move on when |
+| --- | --- | --- |
+| 1. Dot force | One 1.5 mm domed pin, a scrap with a 2 mm groove, a bathroom scale, and the real cardstock | The force for a good dot is written down |
+| 2. One wheel | One wheel, one arm, the press, and a short anvil on a bench plate | All eight patterns read cleanly, 100 times in a row |
+| 3. Twin head | The second arm, carriage, rail, and belts | A full line reads correctly with even dot height |
+| 4. Paper | Tractor feed and paper sensor | A 25-line page has no drift |
+
+Do stage 1 first. It needs no motors and takes an afternoon. If a dot needs much more than 30 N, the press margin shrinks and the arms get thicker, and it is cheaper to learn that before printing anything.
+
+Dot quality should be judged by braille readers, not only with calipers. The target is the Library of Congress book standard: 0.48 mm tall and 1.44 mm wide at the base.
+
+## Changes this needs in the software
+
+None of these have been made.
+
+1. Change the two strike groups from 1, 3, 5 and 2, 4, 6 to columns 1, 2, 3 and 4, 5, 6.
+2. Set the second group's delay to 26.5 mm for the twin head.
+3. Replace the six `emboss_1`–`emboss_6` motors with `select_a`, `select_b`, and `press`.
+4. Raise X acceleration. At `max_accel: 500`, one 6 mm step takes 219 ms. The motor should manage about 40 to 55 ms.
+5. Extend X travel past the current 200 mm to about 225 mm, so both wheels reach every cell.
+
+## Open questions
+
+- **Page length.** The contract feeds 33 lines at 10 mm, which is 330 mm. An 11 in sheet is 279 mm and holds 27. Is 33 meant to be cells per line, or is the paper longer?
+- **Dot force.** 30 N per dot is assumed. No published measurement turned up. Stage 1 answers it.
+- **Paper width.** The model assumes 9.5 in overall, including the tear strips.
+- **Motor data.** Resistance, inductance, and torque values in the script are typical figures. Check them against the datasheets of the motors that get ordered.
