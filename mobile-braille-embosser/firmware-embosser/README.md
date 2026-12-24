@@ -1,16 +1,38 @@
 # Embosser firmware
 
-> **This code still describes the older six-punch head.** The current design uses two pattern wheels and one press, so this must not run the assembled machine. The [Embosser Skeleton Build Guide](../specs/Embosser%20Skeleton%20Build%20Guide.md#part-6-firmware-still-to-be-written) lists what has to change.
+> **This code works out every move but cannot run a motor yet.** The step pulses, homing, sensors, and buttons are still to be written. The [Embosser Skeleton Build Guide](../specs/Embosser%20Skeleton%20Build%20Guide.md#part-6-firmware) lists what is done and what is left.
 
-Host-testable C for the cheaper Braillatron embosser. It streams a North American BRF job, splits each cell into Row A and Row B, and publishes `BRFSTAT` lines. The working motor section is a FYSETC Spider for the steps and one ESP32-S3 for Wi-Fi and USB (see the two-product draft). `emboss_steps` turns those moves into socket step counts. There is no step ISR and no ESP-IDF port here yet. Motor output is a struct of function pointers (`strike`, `travel_x`, `feed_y`, `set_enable`).
+Host-testable C for the printer-only embosser: twin octagon wheels and one press. It takes a North American BRF job, fits it to the sheet, and turns each cell into carriage, wheel, press, and paper moves. The motor board is a FYSETC Spider, and one ESP32-S3 handles Wi-Fi and USB. Motor output is a struct of function pointers (`press`, `travel_x`, `feed_y`, `set_enable`, `home`).
 
-A sender still uses the cable grammar in [`shared/print_contract.h`](../shared/print_contract.h): 115200 8N1, optional first line `BRF1 filename.brf`, form feed (`0x0C`) or a caller-side 1500 ms idle gap to close the job. Status toward that sender is one line, `BRFSTAT <state>` or `BRFSTAT fault <reason>`. The pipeline does not keep a whole document in RAM.
+## Files
 
-The ESP32-S3 and the Spider share a different frame, [`shared/embosser_link.h`](../shared/embosser_link.h). Sync is `0xA6`. The ESP32 sends heartbeat, cell, newline, form feed, finish, and clear-fault. The Spider answers with a status opcode (job state, fault reason). Motors stay off until a heartbeat, and a 1000 ms gap is a safety cut. `emboss_spider_stall` is the same cut when the step loop misses its deadline. `emboss_radio` is the ESP32 side. `emboss_spider` is the Spider side. Both run on the host in `emboss_link_test`.
+| File | Job |
+| --- | --- |
+| [`embosser_head.h`](../shared/embosser_head.h) | Wheel spacing, column order, line length, page length |
+| [`print_contract.h`](../shared/print_contract.h) | The BRF table, cell pitch, line advance, and status words, shared with the notetaker |
+| [`embosser_link.h`](../shared/embosser_link.h) | Messages between the two boards |
+| `emboss_job` | Reads BRF. Wraps long lines at a word and starts a new page after 27 lines. |
+| `emboss_pipeline` | Decides each stop and press, homes first, and ejects a spoiled sheet |
+| `emboss_steps` | Turns moves into step counts for sockets M3 to M7 |
+| `emboss_radio` | The ESP32-S3 side. Sends one page at a time and repeats it if asked. |
+| `emboss_spider` | The Spider side. Heartbeat, motor supply, faults. |
 
-[`emboss_steps.h`](emboss_steps.h) is the socket list: 0 = X, 1 = Y, 2–7 = `emboss_1` … `emboss_6`. A 6.0 mm cell on a 40 mm/rev X axis is 480 microsteps. Row A fires before that move; Row B fires after the first 2.5 mm (200 steps). A punch is 2.0 mm out and the same distance back. `emboss_pipeline_set_paper_present(0)` refuses the next cell with `fault paper`. Until that call, no paper sensor is fitted. `emboss_steps_test` covers this.
+## Column order
 
-`queued` is in the contract for a later spool-then-print path. This streaming pipeline goes idle, receiving, printing, then done or fault. There is no flash spool and no feed or cancel key.
+Wheel B is on the right, so it reaches each cell first and makes dots 4, 5, 6. Wheel A makes dots 1, 2, 3 of the same cell after another 24 mm, which is four cells. At every stop one press does the right column of cell *n* and the left column of cell *n* − 4.
+
+## After a stop
+
+A stop, a missed heartbeat, or a jam leaves some cells with only one column, and a half cell reads as a different letter. Clearing the fault moves nothing. The next command homes the press, the wheels, and the carriage, in that order, and ejects the sheet. The ESP32-S3 then sends the whole page again. After a paper fault nothing is ejected, because the new paper was loaded by hand.
+
+If the stop came while the paper was moving, or someone moved the paper by hand, the page top is no longer known. Someone has to line the paper up again before pressing Go.
+
+## Known limits
+
+- A message lost on the wires between the boards is dropped without a retry. A lost cell shifts the rest of its line.
+- The press and wheels run one after the other here. Overlapping them is left to the step code.
+
+## Tests
 
 From this directory, or from the repository root (after the daemon check):
 
@@ -18,4 +40,4 @@ From this directory, or from the repository root (after the daemon check):
 make check
 ```
 
-That builds `emboss_pipeline_test`, `emboss_link_test`, and `emboss_steps_test` with `gcc -std=c11 -Wall -Wextra -Werror` and the shared headers.
+`emboss_pipeline_test` drops every dot where the wheels really are and reads the sheet back. `emboss_link_test` runs both boards against each other and stops the machine at every press of a page. `emboss_steps_test` checks step counts, including 40 pages of paper feed.

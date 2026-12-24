@@ -21,6 +21,8 @@ typedef struct emboss_spider {
     emboss_pipeline *pipeline;
     embosser_link_parser parser;
     int armed;
+    int motor_power_known;
+    int motor_power;
     uint64_t last_heartbeat_ms;
     braillatron_job_state sent_state;
     braillatron_fault_reason sent_fault;
@@ -34,6 +36,14 @@ void emboss_spider_init(emboss_spider *spider, emboss_pipeline *pipeline,
 
 void emboss_spider_rx(emboss_spider *spider, const uint8_t *data, size_t len, uint64_t now_ms);
 void emboss_spider_poll(emboss_spider *spider, uint64_t now_ms);
+
+/*
+ * What the motor-supply sense wire says. Call it on every change and once at
+ * start-up. Losing motor power (Stop, a window, the relay) is a safety cut.
+ * Getting it back starts nothing: clear-fault is refused while the supply is
+ * off, and Go has to be pressed. Until the first call, no sense wire is fitted.
+ */
+void emboss_spider_set_motor_power(emboss_spider *spider, int present);
 
 /*
  * Motor stall. Disarms and takes the same safety cut as a heartbeat gap:

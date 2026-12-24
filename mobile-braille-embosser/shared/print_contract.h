@@ -25,6 +25,9 @@ extern "C" {
 
 /* -------------------------------------------------------------------------- */
 /* Page geometry (micrometres). Matches daemon-dietpi motion_constants.h.    */
+/* The cell pitch and line advance are shared. The row offset, row masks and  */
+/* page length are the notetaker's six-punch head only. The printer-only      */
+/* embosser takes those from embosser_head.h.                                 */
 /* -------------------------------------------------------------------------- */
 
 #define BRAILLATRON_CELL_PITCH_UM        6000   /* 6.0 mm cell pitch */

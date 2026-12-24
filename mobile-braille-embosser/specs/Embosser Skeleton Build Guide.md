@@ -4,7 +4,7 @@
 
 Building the full notetaker with keys and apps instead? Use the [Skeleton Prototype V5.1 Build Guide](Skeleton%20Prototype%20V5.1%20Build%20Guide.md). The parts lists are different, so do not mix them.
 
-> **Status, December 2026:** designed, not built. No firmware exists for this head yet. Do not power the motors on the assembled machine until Part 6 says so. The 30 N per dot behind every motor and beam size is an assumption, so start with Stage 1.
+> **Status, December 2026:** designed, not built. The firmware works out every move for this head but cannot run a motor yet. Do not power the motors on the assembled machine until Part 6 says so. The 30 N per dot behind every motor and beam size is an assumption, so start with Stage 1.
 
 ## Where each answer lives
 
@@ -14,7 +14,8 @@ Building the full notetaker with keys and apps instead? Use the [Skeleton Protot
 | Every part, cut, screw, and assembly step | The **Build it** tab of the [3D model](https://claude.ai/artifact/XQTyAhsZALr7VTEjXjr1hB). It is private, so ask the project lead for access. |
 | Motor, beam, and speed math | [`head_analysis.py`](../mechanical/analysis/head_analysis.py) |
 | Wiring, boards, bring-up order, and firmware needs | **This guide** |
-| The braille file, page size, and status messages | [`print_contract.md`](../shared/print_contract.md) |
+| The braille file and status messages | [`print_contract.md`](../shared/print_contract.md) |
+| Wheel spacing, line length, and page length | [`embosser_head.h`](../shared/embosser_head.h) |
 | Messages between the two boards | [`embosser_link.h`](../shared/embosser_link.h) |
 
 Where this guide and the 3D model disagree about a part or a dimension, the model wins. Tell the project lead so both can be corrected.
@@ -111,7 +112,7 @@ These rules were read from FYSETC's [V2.3 wiring and pinout diagrams](https://gi
 | M7 | Press | About 70 % |
 | M8 | Empty | |
 
-This assignment is new and untested. The socket numbers in [`emboss_steps.h`](../firmware-embosser/emboss_steps.h) describe the older six-punch head and have to be replaced. Never plug in or unplug a motor while it has power.
+This assignment is new and untested. [`emboss_steps.h`](../firmware-embosser/emboss_steps.h) uses the same socket numbers. Never plug in or unplug a motor while it has power.
 
 ### Sensors, on the Spider's six limit-switch sockets
 
@@ -145,8 +146,8 @@ The ESP32-S3 pins and the Spider's serial port are **not chosen yet**. Write the
 | --- | --- | --- |
 | **Stop** | Cuts motor power directly, with no software involved | |
 | **Paper** | Go to the top of the next page | |
-| **Go** | Make the machine ready after it is switched on. Continue after a stop, a jam, or running out of paper. | Cancel the job |
-| **Info** | Beep the status | Emboss a status page: version, connection, network name and address, paper and fault state, and a line of full cells. Never the Wi-Fi password. |
+| **Go** | Make the machine ready after it is switched on. After a stop, a jam, or running out of paper, print the interrupted page again from its top. | Cancel the job |
+| **Info** | Beep and pulse the status | Emboss a status page: version, connection, network name and address, paper and fault state, and a line of full cells. Never the Wi-Fi password. |
 
 Paper, Go, and Info are not safety stops. Only the red button is.
 
@@ -160,8 +161,11 @@ The ribbed pad near Go shakes with the beeper, so a deaf-blind user can follow w
 | --- | --- |
 | One long pulse, at least 1 second | About to move |
 | One short pulse every 5 seconds | Stopped, waiting for Go |
-| Two short pulses every 5 seconds | Out of paper, or a fault |
+| Two short pulses every 5 seconds | Out of paper. Load more, then press Go. |
+| Two long pulses every 5 seconds | A fault. Something needs checking before Go. |
 | Three short pulses, once | Page finished |
+
+Pressing Info repeats the current pattern straight away. The status page needs working paper, so when paper is the problem, holding Info must give the paper or fault pattern instead.
 
 **No pulse does not mean it is safe to reach in.** The pad is also still when the power is off or something has failed.
 
@@ -173,12 +177,12 @@ Do not start a stage until the one before it passes. Early mistakes are cheap he
 
 | Stage | Build | Move on when |
 | --- | --- | --- |
-| **1. One dot** | One pin, one grooved scrap, a kitchen scale, and the real paper. No motors. | You know the force for a good dot. Up to about 3 kg: carry on. More than that: stop, and have the press, arms, and beams worked out again. |
+| **1. One dot** | Pins 1.0 mm and 1.5 mm wide, one grooved scrap, a kitchen scale, and the real paper. No motors. | Braille readers have picked a pin without being told which is which, and you know the force for a good dot. Up to about 3 kg: carry on. More than that: stop, and have the press, arms, and beams worked out again. |
 | **2. One wheel** | One wheel, one arm, the press, and the anvil, turned by hand | All eight patterns read cleanly at the left, middle, and right of the anvil |
 | **3. Bench electronics** | Both boards, five loose motors, sensors, and buttons on a table, not in the machine | Part 5 and every firmware check in Part 6 pass |
-| **4. Full machine** | Second arm, carriage, paper feed, controls, and every guard | A qualified person has checked it, and a 25-line page has no drift |
+| **4. Full machine** | Second arm, carriage, paper feed, controls, and every guard | A qualified person has checked it, and ten pages in a row still end on their perforations |
 
-Have braille readers judge the dots at every stage. The working target is 0.48 mm tall.
+Have braille readers judge the dots at every stage. The working target is the Library of Congress book standard: 0.48 mm tall and 1.44 mm wide at the base. The 3D model still shows 1.5 mm pins. By calculation, a pin about 1.1 mm wide should come closer, because the paper adds width. Do not buy 24 pins until Stage 1 settles it.
 
 Stage 3 can run at the same time as Stages 1 and 2, with different students. Finish it before any wiring goes into the machine.
 
@@ -208,23 +212,40 @@ Do these with the supply unplugged and a multimeter that beeps. Take the fuses o
 
 ---
 
-## Part 6: Firmware still to be written
+## Part 6: Firmware
 
-The current code in [`firmware-embosser/`](../firmware-embosser/) handles files, status, and the link between boards, and its tests run on a normal computer. It still describes a head with six separate punches. **It must not run this machine.**
+The code in [`firmware-embosser/`](../firmware-embosser/) now describes this head. It works out every press, move, and page, and its tests run on a normal computer. **It cannot move a motor yet.** The part that sends pulses to the motors, and the part that reads the sensors and buttons, are still to be written.
+
+### What the code does now
+
+These rules have tests. Change one and a test should fail.
+
+| Rule | Why |
+| --- | --- |
+| Press the **right** column first (wheel B). Press the **left** column (wheel A) 24 mm later, exactly four cells. | Wheel B sits on the right, and the carriage moves left to right, so wheel B reaches each cell first. An earlier version of this guide said to delay wheel B by 26.5 mm. That puts the two halves of a cell 50.5 mm apart. |
+| One press per cell, with both wheels, then four more at the end of each line | Those four finish the left columns still waiting. |
+| At most 33 cells on a line | 33 cells need 216 mm of the 225 mm carriage travel. Longer lines move their last word to the next line. A 40-cell file therefore prints, but its layout changes. Format files for 33 cells. |
+| Advance exactly 279.4 mm per page, with at most 27 lines on it | The sheet is not a whole number of lines. Counting 27 lines alone drifts 9.4 mm on every page. |
+| Find zero before the first move, and after every stop: press down first, then the wheels, then the carriage | The pins may still be through the paper when power comes back. |
+| After a stop or a fault, eject that sheet and print the whole page again | A cell with only one column made reads as a different letter. |
+| After running out of paper, do not eject | The new paper was loaded by hand at the top of a page. |
+| Refuse Go while motor power is off, and do nothing when it returns | Only a new press of Go may start motion. |
+| Send the Spider one page at a time | The ESP32-S3 keeps that page until the Spider says it is done, so it can repeat it. |
+
+### Still to be written
 
 | Needed | Why |
 | --- | --- |
-| Punch by column: dots 1, 2, 3, then dots 4, 5, 6 | Replaces rows 1, 3, 5 and 2, 4, 6. Two of those older punch positions would need the same spot. |
-| Delay wheel B by 26.5 mm of carriage travel | The wheels sit four cells plus one 2.5 mm column apart |
-| Wheel, wheel, and press motors in place of six punches | Wheel sides in order: blank, 1, 2, 12, 3, 123, 13, 23. One side is 25 full motor steps. |
-| Lower the press before anything else moves | The pins may be through the paper when power comes back |
-| Move the carriage and turn the wheels only while the pins are clear | The pins are clear for about 40 % of each press turn |
-| About 225 mm of carriage travel | So both wheels can reach every cell |
-| 31.75 mm of paper per feed motor turn | From the 3D model. Measure it. |
-| 27 lines per 11 in page at most | `BRAILLATRON_PAGE_LINES` is 33, which needs 330 mm. The sheet is 279 mm. |
-| Notice when motor power goes away and returns | Then set up the motor drivers again and treat every position as lost until re-zeroed |
-| Move only after someone presses Go | After Stop is released, after power returns, and after any fault. Ignore a Go that was pressed or held earlier. |
-| Stop on a lost link | `embosser_link.h` already sets a 1000 ms limit |
+| Step pulses for the five motors | Speeds and accelerations are settled on the bench. |
+| Move the carriage and turn the wheels only while the pins are clear | The pins are clear for about 40 % of each press turn. |
+| The homing routine, in the order above | The code asks for it and stops the job if a sensor is not found. |
+| Read the motor supply, paper, and zero sensors | The code has a place for each one. |
+| Set up the motor drivers again when motor power returns | They lose their settings when it goes. |
+| Read the buttons. Ignore a Go that was pressed or held before the stop. | The relay does not cover someone already holding Go. |
+| Beep, pulse, and wait at least 1 second before moving | So hands can move away. |
+| Room for 6 KB of incoming messages on the Spider, and act on a stop without waiting for them | A full page arrives in half a second and takes minutes to print. |
+| Measure the paper moved by one feed motor turn | The code uses 31.75 mm, from the 3D model. |
+| Receive files over USB and Wi-Fi | |
 
 **Bench checks before the firmware may run the assembled machine**, all with loose motors:
 
@@ -234,6 +255,8 @@ The current code in [`firmware-embosser/`](../firmware-embosser/) handles files,
 - [ ] Turning the power off and on moves nothing until Go is pressed.
 - [ ] Unplugging the link between the boards stops the motors.
 - [ ] A one-page file finishes with the right number of cells and lines.
+- [ ] Stop in the middle of a page, then Go: that sheet comes out, and the whole page prints again.
+- [ ] A braille reader finds no half-made cells and no shifted columns on a page of full cells.
 - [ ] Each pulse pattern can be felt and told apart with the panel screwed down.
 - [ ] The supply current is measured with all motors running, and it is within the ratings of the fuse, supply, stop button, and switches.
 
@@ -257,7 +280,8 @@ The current code in [`firmware-embosser/`](../firmware-embosser/) handles files,
 
 ## Still undecided
 
-- The real force for one dot (Stage 1)
+- The real force for one dot, and the pin width (Stage 1)
+- The cell spacing. This build uses 6.0 mm cells with 2.5 mm between dots. The Library of Congress book standard uses 6.2 mm and 2.34 mm. Changing it means new wheel holes, new groove spacing, and a new wheel gap, so have braille readers decide before those are made.
 - The ESP32-S3 pin numbers, and which of the Spider's serial ports links to the ESP32-S3
 - Exact stop button, relay, switches, inlet, converter, and motor part numbers
 - Real supply current

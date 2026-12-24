@@ -4,6 +4,8 @@ Source of truth: [`print_contract.h`](print_contract.h). The Pi daemon and the e
 
 ## Geometry
 
+This table is the **notetaker's** six-punch head. The printer-only embosser shares only the cell pitch and the line advance. Its columns, line length, and 279.4 mm page are in [`embosser_head.h`](embosser_head.h).
+
 | Quantity | Value |
 | --- | --- |
 | Cell pitch | 6.0 mm (6000 µm) |

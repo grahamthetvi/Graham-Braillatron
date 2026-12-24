@@ -47,13 +47,13 @@ The closest published design to concepts C and D is by Electronic Brailler: [US 
 | --- | --- | --- | --- | --- |
 | A. Six direct punches (current spec) | 6 | 6 | Not calculated | Layout conflict, weak, heavy |
 | B. Rolling wheel, steppers flick pin selectors left or right | 3 | 72 pins and 72 sliders on a 12-cell wheel | Likely fastest | Hard to print: about 1 mm of plastic between pins, and any one can jam |
-| C. One octagon wheel, two presses per cell | 2 | 0 | About 5 cells/s | **Build first**, as the bench rig |
-| **D. Two octagon wheels, one press per cell** | **3** | **0** | **About 9 cells/s** | **Recommended** |
+| C. One octagon wheel, two presses per cell | 2 | 0 | About 3 cells/s | **Build first**, as the bench rig |
+| **D. Two octagon wheels, one press per cell** | **3** | **0** | **About 5 cells/s** | **Recommended** |
 | E. Typewriter-style barrel with all 64 cells | 3 | 0 | Not calculated | 192 pins on a long, heavy barrel that must slide and turn |
 | F. Coded wheel that lifts pins, then a dimpled roller presses them (OpenBraille style) | Not sized | 3 | Slow | Proven by a hobbyist, but selecting and pressing are separate passes |
 | G. Sliding head with one NEMA 14 hammer per dot row, striking a 3D-printed dimpled roller (the EmBraille layout) | 3 | 3 | About 5 cells/s | Workable. Simplest to explain, and can place a dot anywhere for tactile graphics |
 
-Speeds for C, D, and G are calculated from motor torque and contracted braille text. Expect the first build to be slower. D prints a 33-cell line in about 4 seconds and a 25-line page in about 1.7 minutes. C and D include a 0.9 mm gap that lets finished dots pass under the anvil. G does too.
+Speeds for C, D, and G are calculated from motor torque and contracted braille text. C and D use the slim carriage motor in the parts list, 10 ms for the carriage to settle, and the four extra stops D makes at the end of each line. G has not been redone that way, so its figure is too kind by comparison. An earlier version said 9 cells/s for D, which left those out. Expect the first build to be slower. D prints a 33-cell line in about 7 seconds and a 25-line page in about 3 minutes. C and D include a 0.9 mm gap that lets finished dots pass under the anvil. G does too.
 
 C and D use the same wheel, arm, and motor, so C is the first half of D rather than throwaway work.
 
@@ -66,7 +66,7 @@ One cell takes one turn of the press shaft:
 3. **Top.** All the dots are formed. The eccentric is near dead center here, which is why the motor needs only 8 N·cm to make 180 N.
 4. **Falling.** Springs pull the arms down, and a printed shoe holds the paper back so it peels off the pins.
 
-The wheels are 26.5 mm apart: four cells plus one 2.5 mm column. Wheel B therefore finishes the cell that wheel A started four steps earlier. The software already has a delay queue for this kind of offset.
+The wheels are 26.5 mm apart: four cells plus one 2.5 mm column. Wheel B is on the right and the carriage moves left to right, so wheel B reaches each cell first and makes its right column. Wheel A makes the left column four cells later, after 24 mm of travel. That is a whole number of cells, so one press does both wheels at every stop.
 
 Details that make it work:
 
@@ -78,29 +78,29 @@ Details that make it work:
 
 ## Beam stiffness
 
-A full cell can press with 180 N. Over a 300 mm span:
+A full cell can press with 180 N. The beams in the model are 374 mm long. With the load in the middle:
 
-| Support | Bend at mid-span |
+| Support | Bend at mid-span, each |
 | --- | --- |
-| Two 8 mm rods | 1.26 mm |
-| 12 × 12 mm steel bar | 0.29 mm |
-| 2020 extrusion | 0.22 mm |
-| **2040 extrusion on edge** | **0.03 mm** |
+| Two 8 mm rods | 2.44 mm |
+| 12 × 12 mm steel bar | 0.57 mm |
+| 2020 extrusion | 0.42 mm |
+| **2040 extrusion on edge** | **0.06 mm** |
 
-A dot is only 0.5 mm tall, so smooth rods would give faint dots in the middle of the page. Use 2040 extrusion on edge both above and below the paper.
+A dot is only 0.48 mm tall, so smooth rods would give faint dots in the middle of the page. Use 2040 extrusion on edge both above and below the paper. The two beams bend apart, so a full cell in the middle could still lose up to 0.12 mm, a quarter of its height. Stage 2 has to compare dots at the middle and the ends of the line. If the middle is faint, shim the middle of the anvil down or use a stiffer beam.
 
 ## Build order
 
 | Stage | Build | Move on when |
 | --- | --- | --- |
-| 1. Dot force | One 1.5 mm domed pin, a scrap with a 2 mm groove, a bathroom scale, and the real cardstock | The force for a good dot is written down |
+| 1. Dot force | Domed pins 1.0 mm and 1.5 mm wide, a scrap with a 2 mm groove, a bathroom scale, and the real cardstock | The force for a good dot is written down |
 | 2. One wheel | One wheel, one arm, the press, and a short anvil on a bench plate | All eight patterns read cleanly, 100 times in a row |
 | 3. Twin head | The second arm, carriage, rail, and belts | A full line reads correctly with even dot height |
 | 4. Paper | Tractor feed and paper sensor | A 25-line page has no drift |
 
 Do stage 1 first. It needs no motors and takes an afternoon. If a dot needs much more than 30 N, the press margin shrinks and the arms get thicker, and it is cheaper to learn that before printing anything.
 
-Dot quality should be judged by braille readers, not only with calipers. The target is the Library of Congress book standard: 0.48 mm tall and 1.44 mm wide at the base.
+Dot quality should be judged by braille readers, not only with calipers. The target is the Library of Congress book standard: 0.48 mm tall and 1.44 mm wide at the base. The paper adds to the pin's width, so by calculation a pin about 1.1 mm wide should come closer than the modelled 1.5 mm one.
 
 ## Safety review of the concept D model
 
@@ -144,25 +144,28 @@ The project lead chose these in December 2026. They replace the "no feed key and
 | --- | --- | --- |
 | Stop (red, latching) | Breaks the motor supply directly | |
 | Paper | Go to the top of the next page | |
-| Go | Make the machine ready after it is switched on. Continue after a stop, a jam, or running out of paper | Cancel the job |
-| Info | Beep the status | Emboss a status page: version, connection, network name and address, paper and fault state, and a full-cell test line. Never the Wi-Fi password. |
+| Go | Make the machine ready after it is switched on. After a stop, a jam, or running out of paper, print the interrupted page again from its top | Cancel the job |
+| Info | Beep and pulse the status | Emboss a status page: version, connection, network name and address, paper and fault state, and a full-cell test line. Never the Wi-Fi password. |
 | Power switch, beside the inlet | Turns off the motors and the electronics | |
 
 A beeper and the pulse pad report status. Only Go may restart motion after Stop is released. The firmware for all of this is still to be written.
 
-## Changes this needs in the software
+## Changes this needed in the software
 
-None of these have been made.
+These are made in [`embosser_head.h`](../shared/embosser_head.h) and [`firmware-embosser/`](../firmware-embosser/), and tested on a computer, not on motors:
 
-1. Change the two strike groups from 1, 3, 5 and 2, 4, 6 to columns 1, 2, 3 and 4, 5, 6.
-2. Set the second group's delay to 26.5 mm for the twin head.
-3. Replace the six `emboss_1`–`emboss_6` motors with `select_a`, `select_b`, and `press`.
-4. Raise X acceleration. At `max_accel: 500`, one 6 mm step takes 219 ms. The motor should manage about 40 to 55 ms.
-5. Extend X travel past the current 200 mm to about 225 mm, so both wheels reach every cell.
+1. The two groups are columns: dots 1, 2, 3 and dots 4, 5, 6.
+2. The right column prints first and the left column 24 mm later. An earlier version of this list said to delay the second group by 26.5 mm, which scrambles every cell.
+3. The six punch motors are replaced by two wheels and a press.
+4. Lines stop at 33 cells, which needs 216 mm of travel. The carriage has about 225 mm.
+5. A page is exactly 279.4 mm.
+
+Still to do: at `max_accel: 500`, one 6 mm step takes 219 ms. The slim carriage motor in the parts list should manage about 60 ms. The [build guide](../specs/Embosser%20Skeleton%20Build%20Guide.md#part-6-firmware) lists the rest.
 
 ## Open questions
 
-- **Page length.** The contract feeds 33 lines at 10 mm, which is 330 mm. The sheet is 11 in (279 mm), which holds 27. The figure first appears in commit `0aa90a0` (June 29, 2026) with no source given. It may be a mix-up with cells: 33 cells is what fits across an 8.5 in sheet. The page length should be corrected before paper feed is tested.
+- **The notetaker's page length.** The embosser now feeds exactly 279.4 mm per page, with up to 27 lines. The notetaker still feeds 33 lines at 10 mm, which is 330 mm. That figure first appears in commit `0aa90a0` (June 29, 2026) with no source given. It may be a mix-up with cells: 33 cells is what fits across an 8.5 in sheet.
+- **Cell spacing.** The machine uses 6.0 mm cells and 2.5 mm between dots. The Library of Congress book standard uses 6.2 mm and 2.34 mm. Braille readers should compare them before wheels and anvil are made.
 - **Dot force.** 30 N per dot is assumed. No published measurement turned up. Stage 1 answers it.
 - **Paper width.** The finished sheet is 8.5 × 11 in. Standard continuous computer paper of that size is 9.5 in wide with a 0.5 in strip on each side. Measure a sheet of the actual braille paper before cutting the frame.
 - **Reading position.** Finished lines come out behind the upper beam, so a reader reaches over the machine. Reversing the feed would turn the page upside down. A slimmer beam or a steeper easel would shorten the reach.

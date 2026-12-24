@@ -2,6 +2,8 @@
 
 > **Update, December 2026:** the printer-only embosser is now the project's default build. Its current guide is the [Embosser Skeleton Build Guide](Embosser%20Skeleton%20Build%20Guide.md), and it wins where this draft differs. These choices below have changed for the embosser:
 >
+> - **Geometry:** the embosser prints by column, right column first, with a 279.4 mm page. See [`embosser_head.h`](../shared/embosser_head.h). The row offset and 33-line page below are the notetaker's.
+> - **Firmware:** `firmware-embosser/` has been rewritten for that head. Its [README](../firmware-embosser/README.md) replaces the pipeline and step-list notes below.
 > - **Head:** two pattern wheels and one press, five motors in all, not six punches and eight motors.
 > - **Power:** a 15 V plug-in supply, no battery. A stop button and window switches break the motor supply directly.
 > - **Local keys:** Stop, Paper, Go, and Info, plus a beeper. No longer headless.

@@ -1,14 +1,15 @@
 /*
- * Host-testable step list for the Spider's eight driver sockets.
- * Socket index is not a pin number. No ESP-IDF and no STM32 HAL.
+ * Host-testable step list for the twin-wheel head. No ESP-IDF, no STM32 HAL.
+ * A socket is the M number printed on the FYSETC Spider V2.3.
  *
- *   0     X carriage
- *   1     Y tractor
- *   2..7  emboss_1 .. emboss_6, dot bits 0..5
+ *   3  X carriage
+ *   4  Y tractor feed
+ *   5  wheel A, dots 1, 2, 3
+ *   6  wheel B, dots 4, 5, 6
+ *   7  press
  *
- * The named drive constants are the host-test defaults (200 full steps,
- * 16 microsteps, 40 mm X, 20 mm Y, 40 mm punch, 2 mm stroke). A different
- * pulley is a different emboss_axis_drive, not a code change.
+ * Which way counts as positive on each motor is settled on the bench, with the
+ * driver's direction setting.
  */
 
 #ifndef EMBOSS_STEPS_H
@@ -22,16 +23,22 @@
 extern "C" {
 #endif
 
-#define EMBOSS_STEPS_SOCKET_X 0u
-#define EMBOSS_STEPS_SOCKET_Y 1u
-#define EMBOSS_STEPS_SOCKET_EMBOSS_BASE 2u
+#define EMBOSS_STEPS_SOCKET_X 3u
+#define EMBOSS_STEPS_SOCKET_Y 4u
+#define EMBOSS_STEPS_SOCKET_WHEEL_A 5u
+#define EMBOSS_STEPS_SOCKET_WHEEL_B 6u
+#define EMBOSS_STEPS_SOCKET_PRESS 7u
 
 #define EMBOSS_STEPS_FULL_STEPS_PER_REV 200u
 #define EMBOSS_STEPS_MICROSTEPS 16u
 #define EMBOSS_STEPS_X_ROTATION_UM 40000u
-#define EMBOSS_STEPS_Y_ROTATION_UM 20000u
-#define EMBOSS_STEPS_PUNCH_ROTATION_UM 40000u
-#define EMBOSS_STEPS_PUNCH_STROKE_UM 2000u
+#define EMBOSS_STEPS_Y_ROTATION_UM 31750u /* from the 3D model; measure it */
+
+#define EMBOSS_STEPS_FACES 8
+#define EMBOSS_STEPS_PER_FACE \
+    ((int32_t)(EMBOSS_STEPS_FULL_STEPS_PER_REV * EMBOSS_STEPS_MICROSTEPS / EMBOSS_STEPS_FACES))
+#define EMBOSS_STEPS_PRESS_TURN \
+    ((int32_t)(EMBOSS_STEPS_FULL_STEPS_PER_REV * EMBOSS_STEPS_MICROSTEPS))
 
 typedef struct emboss_axis_drive {
     uint32_t rotation_distance_um;
@@ -39,24 +46,43 @@ typedef struct emboss_axis_drive {
     uint32_t microsteps;
 } emboss_axis_drive;
 
+/*
+ * Travel is added up in micrometres and the step target is worked out from the
+ * total, so a line that is not a whole number of steps never builds up an
+ * error. 10 mm on the tractor is 1007.87 steps.
+ */
+typedef struct emboss_axis {
+    emboss_axis_drive drive;
+    int64_t total_um;
+    int64_t total_steps;
+} emboss_axis;
+
 typedef struct emboss_steps {
-    emboss_axis_drive x_drive;
-    emboss_axis_drive y_drive;
-    emboss_axis_drive punch_drive;
-    uint32_t punch_stroke_um;
+    emboss_axis x;
+    emboss_axis y;
+    int face_a;
+    int face_b;
     void *user;
     void (*emit)(void *user, uint8_t socket, int32_t steps);
 } emboss_steps;
 
-/* Truncating division toward zero. 64-bit intermediate. Zero if the drive cannot step. */
-int32_t emboss_steps_from_um(int32_t delta_um, const emboss_axis_drive *drive);
+/* Nearest whole step to an absolute distance. Zero if the drive cannot step. */
+int64_t emboss_steps_from_um(int64_t um, const emboss_axis_drive *drive);
+
+/* Side of the wheel, 0..7, that carries column pattern 0..7. */
+int emboss_steps_face_of(uint8_t pattern);
 
 void emboss_steps_init(emboss_steps *steps, const emboss_axis_drive *x_drive,
-                       const emboss_axis_drive *y_drive, const emboss_axis_drive *punch_drive,
-                       uint32_t punch_stroke_um,
+                       const emboss_axis_drive *y_drive,
                        void (*emit)(void *user, uint8_t socket, int32_t steps), void *user);
 
-/* Fills travel_x, feed_y, and strike. set_enable stays NULL. */
+/* Call when homing has finished: wheels on the blank side, carriage at X = 0. */
+void emboss_steps_homed(emboss_steps *steps);
+
+/*
+ * Fills travel_x, feed_y, and press. set_enable and home stay NULL. The board
+ * must supply both, and its home has to call emboss_steps_homed.
+ */
 void emboss_steps_as_motor(emboss_steps *steps, emboss_motor *out);
 
 #ifdef __cplusplus

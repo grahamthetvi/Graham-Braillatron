@@ -5,31 +5,38 @@
 #include <stdio.h>
 #include <string.h>
 
-#define MAX_STRIKES 32
-#define WIRE_CAP 1024
-#define MAX_STATUS 16
-
-typedef struct strike {
-    uint8_t mask;
-    int32_t x_um;
-} strike;
-
-typedef struct recorder {
-    strike strikes[MAX_STRIKES];
-    size_t count;
-    int32_t y_fed_um;
-    int enabled;
-} recorder;
+#define MAX_PRESSES 4000
+#define WIRE_CAP 20000
 
 typedef struct wire {
     uint8_t bytes[WIRE_CAP];
     size_t len;
 } wire;
 
-typedef struct status_evt {
-    uint8_t state;
-    uint8_t fault;
-} status_evt;
+typedef struct press_evt {
+    uint8_t left;
+    uint8_t right;
+    int32_t x_um;
+    int64_t y_um;
+} press_evt;
+
+/* Both boards, the wires between them, and what the motors were told. */
+typedef struct bench {
+    emboss_pipeline pipeline;
+    emboss_spider spider;
+    emboss_radio radio;
+    embosser_link_parser back_parser;
+    wire forward;
+    wire back;
+    char status[64];
+    press_evt presses[MAX_PRESSES];
+    size_t count;
+    int64_t y_um;
+    int homes;
+    int enabled;
+    size_t stop_at; /* lose motor power during this press, counting from 1 */
+    uint64_t now_ms;
+} bench;
 
 static int failures = 0;
 
@@ -46,29 +53,44 @@ static void expect_true(int condition, const char *message)
     }
 }
 
-static void on_strike(void *user, uint8_t dot_mask, int32_t x_um)
+static void on_press(void *user, uint8_t left, uint8_t right, int32_t x_um)
 {
-    recorder *rec = user;
+    bench *b = user;
 
-    if (rec->count >= MAX_STRIKES) {
-        fail("strike recorder overflow");
+    if (b->count >= MAX_PRESSES) {
+        fail("press recorder overflow");
         return;
     }
-    rec->strikes[rec->count].mask = dot_mask;
-    rec->strikes[rec->count].x_um = x_um;
-    rec->count++;
+    b->presses[b->count].left = left;
+    b->presses[b->count].right = right;
+    b->presses[b->count].x_um = x_um;
+    b->presses[b->count].y_um = b->y_um;
+    b->count++;
+    if (b->count == b->stop_at) {
+        emboss_spider_set_motor_power(&b->spider, 0);
+    }
 }
 
 static void on_feed_y(void *user, int32_t delta_um)
 {
-    recorder *rec = user;
-    rec->y_fed_um += delta_um;
+    bench *b = user;
+
+    b->y_um += delta_um;
 }
 
 static void on_enable(void *user, int enabled)
 {
-    recorder *rec = user;
-    rec->enabled = enabled;
+    bench *b = user;
+
+    b->enabled = enabled;
+}
+
+static int on_home(void *user)
+{
+    bench *b = user;
+
+    b->homes++;
+    return 1;
 }
 
 static void on_tx(void *user, const uint8_t *frame, size_t len)
@@ -83,79 +105,81 @@ static void on_tx(void *user, const uint8_t *frame, size_t len)
     out->len += len;
 }
 
-static void setup(emboss_pipeline *pipeline, recorder *rec, emboss_radio *radio, wire *forward,
-                  emboss_spider *spider, wire *back, char *status, size_t status_len)
+static void setup(bench *b)
 {
     emboss_motor motor;
 
-    memset(rec, 0, sizeof *rec);
-    rec->enabled = -1;
-    memset(forward, 0, sizeof *forward);
-    memset(back, 0, sizeof *back);
+    memset(b, 0, sizeof *b);
+    b->enabled = -1;
     memset(&motor, 0, sizeof motor);
-    motor.user = rec;
-    motor.strike = on_strike;
+    motor.user = b;
+    motor.press = on_press;
     motor.feed_y = on_feed_y;
     motor.set_enable = on_enable;
-    emboss_pipeline_init(pipeline, &motor, status, status_len);
-    emboss_radio_init(radio, on_tx, forward);
-    emboss_spider_init(spider, pipeline, on_tx, back);
+    motor.home = on_home;
+    emboss_pipeline_init(&b->pipeline, &motor, b->status, sizeof b->status);
+    emboss_radio_init(&b->radio, on_tx, &b->forward);
+    emboss_spider_init(&b->spider, &b->pipeline, on_tx, &b->back);
+    embosser_link_parser_init(&b->back_parser);
 }
 
-static void pump(emboss_spider *spider, wire *forward, uint64_t now_ms)
+/* Carry frames both ways until the wires are quiet. */
+static void pump(bench *b)
 {
-    emboss_spider_rx(spider, forward->bytes, forward->len, now_ms);
-    forward->len = 0;
-}
+    static uint8_t copy[WIRE_CAP];
 
-static void feed_str(emboss_radio *radio, const char *text)
-{
-    emboss_radio_feed(radio, (const uint8_t *)text, strlen(text));
-}
+    while (b->forward.len > 0 || b->back.len > 0) {
+        size_t n = b->forward.len;
+        size_t i;
 
-static size_t parse_status(const wire *back, status_evt *out, size_t cap)
-{
-    embosser_link_parser parser;
-    size_t i;
-    size_t n = 0;
+        memcpy(copy, b->forward.bytes, n);
+        b->forward.len = 0;
+        emboss_spider_rx(&b->spider, copy, n, b->now_ms);
 
-    embosser_link_parser_init(&parser);
-    for (i = 0; i < back->len; i++) {
-        uint8_t opcode = 0;
-        uint8_t payload[EMBOSS_LINK_MAX_PAYLOAD];
-        uint8_t payload_len = 0;
+        n = b->back.len;
+        memcpy(copy, b->back.bytes, n);
+        b->back.len = 0;
+        for (i = 0; i < n; i++) {
+            uint8_t opcode = 0;
+            uint8_t payload[EMBOSS_LINK_MAX_PAYLOAD];
+            uint8_t len = 0;
 
-        if (!embosser_link_parser_feed(&parser, back->bytes[i], &opcode, payload, &payload_len)) {
-            continue;
+            if (!embosser_link_parser_feed(&b->back_parser, copy[i], &opcode, payload, &len)) {
+                continue;
+            }
+            if (opcode != EMBOSS_LINK_OP_STATUS || len != 2) {
+                fail("spider sent a frame that is not a status");
+                continue;
+            }
+            emboss_radio_on_status(&b->radio, (braillatron_job_state)payload[0],
+                                   (braillatron_fault_reason)payload[1]);
         }
-        if (opcode != EMBOSS_LINK_OP_STATUS || payload_len != 2) {
-            fail("spider sent a frame that is not a status");
-            continue;
-        }
-        if (n >= cap) {
-            fail("status recorder overflow");
-            continue;
-        }
-        out[n].state = payload[0];
-        out[n].fault = payload[1];
-        n++;
     }
-    return n;
 }
 
-static void expect_strike(const recorder *rec, size_t index, uint8_t mask, int32_t x_um,
-                          const char *message)
+static void beat(bench *b)
 {
-    if (index >= rec->count) {
-        fprintf(stderr, "FAIL: %s (only %zu strikes)\n", message, rec->count);
-        failures++;
-        return;
+    b->now_ms += 100;
+    emboss_radio_heartbeat(&b->radio);
+    pump(b);
+}
+
+/* Offer the text the way the USB task will: keep what was not taken. */
+static size_t send_text(bench *b, const char *text)
+{
+    size_t len = strlen(text);
+    size_t at = 0;
+
+    while (at < len) {
+        size_t took = emboss_radio_feed(&b->radio, (const uint8_t *)text + at, len - at);
+
+        at += took;
+        pump(b);
+        if (took == 0 && (b->radio.faulted || !b->radio.beating)) {
+            break;
+        }
     }
-    if (rec->strikes[index].mask != mask || rec->strikes[index].x_um != x_um) {
-        fprintf(stderr, "FAIL: %s got mask 0x%02x at %d um\n", message,
-                rec->strikes[index].mask, rec->strikes[index].x_um);
-        failures++;
-    }
+    return at;
 }
 
 static int feed_parser(embosser_link_parser *parser, const uint8_t *frame, size_t len,
@@ -205,236 +229,206 @@ static void test_roundtrip(void)
                 "the recovered frame is a heartbeat");
 }
 
-static void test_cell_without_heartbeat(void)
+static void test_nothing_moves_before_heartbeat(void)
 {
-    emboss_pipeline pipeline;
-    recorder rec;
-    emboss_radio radio;
-    emboss_spider spider;
-    wire forward;
-    wire back;
-    char status[64];
+    static bench b;
 
-    setup(&pipeline, &rec, &radio, &forward, &spider, &back, status, sizeof status);
-    expect_true(rec.enabled == 0, "spider init leaves motors off");
-    feed_str(&radio, "A");
-    expect_true(forward.len > 0, "the radio still emits the cell");
-    pump(&spider, &forward, 0);
-    expect_true(rec.count == 0, "a cell before heartbeat does not strike");
-    expect_true(emboss_pipeline_motors_enabled(&pipeline) == 0, "motors stay disabled");
-    expect_true(emboss_pipeline_x_um(&pipeline) == 0, "a ignored cell does not travel");
-}
+    setup(&b);
+    expect_true(b.enabled == 0, "spider init leaves motors off");
+    expect_true(send_text(&b, "= =") == 0, "the ESP32 holds the file until it has sent a heartbeat");
+    {
+        const uint8_t cell = 0x3F;
+        uint8_t frame[16];
+        size_t n = embosser_link_encode(frame, sizeof frame, EMBOSS_LINK_OP_CELL, &cell, 1);
 
-static void test_letter_a(void)
-{
-    emboss_pipeline pipeline;
-    recorder rec;
-    emboss_radio radio;
-    emboss_spider spider;
-    wire forward;
-    wire back;
-    char status[64];
-    status_evt events[MAX_STATUS];
-    size_t n;
-
-    setup(&pipeline, &rec, &radio, &forward, &spider, &back, status, sizeof status);
-    emboss_radio_heartbeat(&radio);
-    pump(&spider, &forward, 0);
-    expect_true(rec.enabled == 1, "heartbeat enables motors");
-    n = parse_status(&back, events, MAX_STATUS);
-    expect_true(n == 1 && events[0].state == BRAILLATRON_JOB_IDLE &&
-                    events[0].fault == BRAILLATRON_PRINT_FAULT_NONE,
-                "heartbeat reports idle");
-    back.len = 0;
-
-    feed_str(&radio, "A");
-    pump(&spider, &forward, 10);
-    expect_true(rec.count == 1, "A is one strike");
-    expect_strike(&rec, 0, 0x01, 0, "A is dot 1 at x 0");
-    expect_true(emboss_pipeline_x_um(&pipeline) == BRAILLATRON_CELL_PITCH_UM, "A advances one cell");
-    n = parse_status(&back, events, MAX_STATUS);
-    expect_true(n == 1 && events[0].state == BRAILLATRON_JOB_PRINTING &&
-                    events[0].fault == BRAILLATRON_PRINT_FAULT_NONE,
-                "a cell reports printing");
-}
-
-static void test_letter_b_needs_finish(void)
-{
-    emboss_pipeline pipeline;
-    recorder rec;
-    emboss_radio radio;
-    emboss_spider spider;
-    wire forward;
-    wire back;
-    char status[64];
-
-    setup(&pipeline, &rec, &radio, &forward, &spider, &back, status, sizeof status);
-    emboss_radio_heartbeat(&radio);
-    pump(&spider, &forward, 0);
-    forward.len = 0;
-
-    feed_str(&radio, "B");
-    expect_true(forward.len == 0, "a lone B is held in case it is BRF1");
-    emboss_radio_finish(&radio);
-    pump(&spider, &forward, 20);
-    expect_true(rec.count == 2, "B is two strikes once the job finishes");
-    expect_strike(&rec, 0, 0x01, 0, "B row A at x 0");
-    expect_strike(&rec, 1, 0x02, BRAILLATRON_ROW_B_OFFSET_UM, "B row B at 2500");
-    expect_true(emboss_pipeline_state(&pipeline) == BRAILLATRON_JOB_DONE, "finish reports done");
-}
-
-static void test_space_is_a_blank_cell(void)
-{
-    emboss_pipeline pipeline;
-    recorder rec;
-    emboss_radio radio;
-    emboss_spider spider;
-    wire forward;
-    wire back;
-    char status[64];
-
-    setup(&pipeline, &rec, &radio, &forward, &spider, &back, status, sizeof status);
-    emboss_radio_heartbeat(&radio);
-    pump(&spider, &forward, 0);
-    feed_str(&radio, "A ");
-    pump(&spider, &forward, 30);
-    expect_true(rec.count == 1, "a space adds no strike");
-    expect_true(emboss_pipeline_x_um(&pipeline) == 2 * BRAILLATRON_CELL_PITCH_UM,
-                "a space still advances one cell");
+        emboss_spider_rx(&b.spider, frame, n, 0);
+    }
+    expect_true(b.count == 0 && b.homes == 0, "a cell before the heartbeat moves nothing");
+    expect_true(emboss_pipeline_motors_enabled(&b.pipeline) == 0, "motors stay disabled");
 }
 
 static void test_heartbeat_gap_cuts_power(void)
 {
-    emboss_pipeline pipeline;
-    recorder rec;
-    emboss_radio radio;
-    emboss_spider spider;
-    wire forward;
-    wire back;
-    char status[64];
-    status_evt events[MAX_STATUS];
-    size_t n;
-    size_t strikes;
+    static bench b;
+    size_t before;
 
-    setup(&pipeline, &rec, &radio, &forward, &spider, &back, status, sizeof status);
-    emboss_radio_heartbeat(&radio);
-    pump(&spider, &forward, 0);
-    back.len = 0;
-
-    emboss_spider_poll(&spider, EMBOSS_LINK_HEARTBEAT_MS - 1u);
-    expect_true(emboss_pipeline_state(&pipeline) == BRAILLATRON_JOB_IDLE,
-                "a gap under 1000 ms stays armed");
-    expect_true(rec.enabled == 1, "motors stay on inside the window");
-
-    emboss_spider_poll(&spider, EMBOSS_LINK_HEARTBEAT_MS);
-    expect_true(emboss_pipeline_state(&pipeline) == BRAILLATRON_JOB_FAULT, "1000 ms is a safety cut");
-    expect_true(emboss_pipeline_motors_enabled(&pipeline) == 0, "the cut disables motors");
-    expect_true(rec.enabled == 0, "the cut calls set_enable false");
-    expect_true(strcmp(status, "BRFSTAT fault safety\n") == 0, "the cut publishes safety");
-    n = parse_status(&back, events, MAX_STATUS);
-    expect_true(n == 1 && events[0].state == BRAILLATRON_JOB_FAULT &&
-                    events[0].fault == BRAILLATRON_PRINT_FAULT_SAFETY,
-                "the cut reports fault safety");
-
-    strikes = rec.count;
-    feed_str(&radio, "A");
-    pump(&spider, &forward, EMBOSS_LINK_HEARTBEAT_MS + 10u);
-    expect_true(rec.count == strikes, "a cell after the cut is ignored");
-
-    emboss_radio_heartbeat(&radio);
-    pump(&spider, &forward, EMBOSS_LINK_HEARTBEAT_MS + 20u);
-    feed_str(&radio, "A");
-    pump(&spider, &forward, EMBOSS_LINK_HEARTBEAT_MS + 30u);
-    expect_true(rec.count == strikes, "a heartbeat during fault does not re-arm");
-    expect_true(rec.enabled == 0, "motors stay off while faulted");
+    setup(&b);
+    beat(&b);
+    expect_true(b.enabled == 1, "heartbeat enables motors");
+    send_text(&b, "= ");
+    before = b.count;
+    emboss_spider_poll(&b.spider, b.now_ms + EMBOSS_LINK_HEARTBEAT_MS - 1u);
+    expect_true(b.enabled == 1, "a gap under 1000 ms stays armed");
+    emboss_spider_poll(&b.spider, b.now_ms + EMBOSS_LINK_HEARTBEAT_MS);
+    expect_true(b.enabled == 0, "1000 ms is a safety cut");
+    expect_true(strcmp(b.status, "BRFSTAT fault safety\n") == 0, "the cut publishes safety");
+    beat(&b);
+    expect_true(b.count == before && b.enabled == 0, "a later heartbeat does not restart it");
 }
 
-static void test_header_form_feed(void)
+static void test_one_page_at_a_time(void)
 {
-    emboss_pipeline pipeline;
-    recorder rec;
-    emboss_radio radio;
-    emboss_spider spider;
-    wire forward;
-    wire back;
-    char status[64];
-    status_evt events[MAX_STATUS];
-    size_t n;
+    static bench b;
+    const char *text = "A\n\fB\n\fC\n";
+    size_t took;
 
-    setup(&pipeline, &rec, &radio, &forward, &spider, &back, status, sizeof status);
-    emboss_radio_heartbeat(&radio);
-    pump(&spider, &forward, 0);
-    back.len = 0;
-
-    feed_str(&radio, "BRF1 notes.brf\nA\f");
-    pump(&spider, &forward, 40);
-    expect_true(rec.count == 1, "the header is not punched");
-    expect_strike(&rec, 0, 0x01, 0, "the body cell is A");
-    expect_true(emboss_pipeline_y_line(&pipeline) == BRAILLATRON_PAGE_LINES,
-                "form feed ejects a page");
-    expect_true(rec.y_fed_um == BRAILLATRON_PAGE_LINES * BRAILLATRON_LINE_ADVANCE_UM,
-                "form feed travels 33 lines");
-    expect_true(emboss_pipeline_state(&pipeline) == BRAILLATRON_JOB_DONE, "form feed ends the job");
-    n = parse_status(&back, events, MAX_STATUS);
-    expect_true(n >= 1 && events[n - 1].state == BRAILLATRON_JOB_DONE &&
-                    events[n - 1].fault == BRAILLATRON_PRINT_FAULT_NONE,
-                "form feed reports done");
-    expect_true(events[0].state == BRAILLATRON_JOB_PRINTING, "the cell reports printing first");
+    setup(&b);
+    beat(&b);
+    took = emboss_radio_feed(&b.radio, (const uint8_t *)text, strlen(text));
+    expect_true(took == 3, "the ESP32 stops at the end of a page");
+    expect_true(emboss_radio_feed(&b.radio, (const uint8_t *)text + took, 1) == 0,
+                "and takes no more until that page is embossed");
+    pump(&b);
+    expect_true(emboss_radio_feed(&b.radio, (const uint8_t *)text + took, 1) == 1,
+                "done lets the next page start");
 }
 
-static void test_clear_fault_stays_dark(void)
+static void test_long_file(void)
 {
-    emboss_pipeline pipeline;
-    recorder rec;
-    emboss_radio radio;
-    emboss_spider spider;
-    wire forward;
-    wire back;
-    char status[64];
-    status_evt events[MAX_STATUS];
-    size_t n;
+    static bench b;
+    int line;
 
-    setup(&pipeline, &rec, &radio, &forward, &spider, &back, status, sizeof status);
-    emboss_radio_heartbeat(&radio);
-    pump(&spider, &forward, 0);
-    feed_str(&radio, "A");
-    pump(&spider, &forward, 10);
-    emboss_spider_poll(&spider, 10u + EMBOSS_LINK_HEARTBEAT_MS);
-    expect_true(rec.count == 1, "A struck before the gap");
-    back.len = 0;
+    /* 60 lines with no form feeds are three sheets. */
+    setup(&b);
+    beat(&b);
+    for (line = 0; line < 60; line++) {
+        send_text(&b, "= =\n");
+    }
+    emboss_radio_finish(&b.radio);
+    pump(&b);
+    expect_true(b.y_um == 3 * (int64_t)EMBOSSER_PAGE_LENGTH_UM, "60 lines are three sheets");
+    expect_true(emboss_pipeline_state(&b.pipeline) == BRAILLATRON_JOB_DONE, "the job is done");
+    /* Each line needs stops at 0, 2, 4 and 6 cells. */
+    expect_true(b.count == 60 * 4, "no cell was lost or repeated at a page break");
+}
 
-    emboss_radio_clear_fault(&radio);
-    pump(&spider, &forward, 2000);
-    expect_true(emboss_pipeline_state(&pipeline) == BRAILLATRON_JOB_IDLE, "clear leaves idle");
-    expect_true(emboss_pipeline_motors_enabled(&pipeline) == 0, "clear keeps motors off");
-    expect_true(rec.enabled == 0, "clear does not pulse enable");
-    n = parse_status(&back, events, MAX_STATUS);
-    expect_true(n == 1 && events[0].state == BRAILLATRON_JOB_IDLE &&
-                    events[0].fault == BRAILLATRON_PRINT_FAULT_NONE,
-                "clear reports idle");
+/* Stop at every possible press, then check the reprinted page is complete. */
+static void test_stop_anywhere(void)
+{
+    static bench clean;
+    static bench b;
+    const char *text = "ABC DEF\n=====\nQ R\n\fNEXT\n\f";
+    size_t page_one = 0;
+    size_t stop;
+    size_t i;
 
-    feed_str(&radio, "A");
-    pump(&spider, &forward, 2010);
-    expect_true(rec.count == 1, "a cell after clear and before heartbeat does not strike");
+    setup(&clean);
+    beat(&clean);
+    send_text(&clean, text);
+    while (page_one < clean.count && clean.presses[page_one].y_um < EMBOSSER_PAGE_LENGTH_UM) {
+        page_one++;
+    }
+    for (stop = 1; stop <= page_one; stop++) {
+        size_t at;
 
-    emboss_radio_heartbeat(&radio);
-    pump(&spider, &forward, 2020);
-    expect_true(rec.enabled == 1, "the next heartbeat enables motors");
-    feed_str(&radio, "A");
-    pump(&spider, &forward, 2030);
-    expect_true(rec.count == 2, "a cell after the new heartbeat strikes");
+        setup(&b);
+        emboss_spider_set_motor_power(&b.spider, 1);
+        beat(&b);
+        b.stop_at = stop;
+        at = send_text(&b, text);
+        expect_true(b.count == stop, "nothing is pressed after the stop");
+        expect_true(b.radio.faulted, "the ESP32 knows");
+
+        emboss_radio_resume(&b.radio);
+        pump(&b);
+        beat(&b);
+        expect_true(b.count == stop && b.radio.faulted, "Go is refused while Stop is still in");
+
+        emboss_spider_set_motor_power(&b.spider, 1);
+        beat(&b);
+        beat(&b);
+        expect_true(b.count == stop, "power coming back moves nothing");
+
+        emboss_radio_resume(&b.radio);
+        pump(&b);
+        beat(&b);
+        send_text(&b, text + at);
+        expect_true(b.homes == 2, "it finds zero again");
+        expect_true(b.count == stop + clean.count, "both pages are embossed in full");
+        for (i = 0; i < clean.count && stop + i < b.count; i++) {
+            const press_evt *want = &clean.presses[i];
+            const press_evt *got = &b.presses[stop + i];
+
+            if (got->left != want->left || got->right != want->right || got->x_um != want->x_um ||
+                got->y_um != want->y_um + EMBOSSER_PAGE_LENGTH_UM) {
+                fail("the reprint differs from a clean print one sheet later");
+                break;
+            }
+        }
+    }
+}
+
+static void test_stop_near_the_end_of_a_file(void)
+{
+    static bench b;
+
+    /* No form feed, and Stop lands on the last press, after finish was asked. */
+    setup(&b);
+    beat(&b);
+    send_text(&b, "=");
+    b.stop_at = 2;
+    emboss_radio_finish(&b.radio);
+    pump(&b);
+    expect_true(b.radio.faulted, "stopped on the last press");
+    emboss_spider_set_motor_power(&b.spider, 1);
+    emboss_radio_resume(&b.radio);
+    pump(&b);
+    beat(&b);
+    expect_true(b.count == 4, "the cell is made again, both halves");
+    expect_true(emboss_pipeline_state(&b.pipeline) == BRAILLATRON_JOB_DONE, "and the job ends");
+    expect_true(b.y_um == 2 * (int64_t)EMBOSSER_PAGE_LENGTH_UM, "spoiled sheet and good sheet");
+}
+
+static void test_cancel_and_paper(void)
+{
+    static bench b;
+
+    setup(&b);
+    beat(&b);
+    send_text(&b, "= = \n");
+    expect_true(emboss_radio_paper(&b.radio) == 0, "Paper is ignored during a job");
+    emboss_radio_cancel(&b.radio);
+    pump(&b);
+    expect_true(emboss_radio_paper(&b.radio) == 1, "after a cancel it ejects");
+    pump(&b);
+    expect_true(b.y_um == EMBOSSER_PAGE_LENGTH_UM, "to the next page top");
+    expect_true(emboss_radio_paper(&b.radio) == 1, "and again");
+    pump(&b);
+    expect_true(b.y_um == 2 * (int64_t)EMBOSSER_PAGE_LENGTH_UM, "one blank sheet");
+}
+
+static void test_cancel_after_stop(void)
+{
+    static bench b;
+    size_t before;
+
+    setup(&b);
+    beat(&b);
+    b.stop_at = 2;
+    send_text(&b, "==== ====\n");
+    before = b.count;
+    emboss_spider_set_motor_power(&b.spider, 1);
+    emboss_radio_cancel(&b.radio);
+    pump(&b);
+    beat(&b);
+    beat(&b);
+    expect_true(b.count == before, "a cancelled page is not repeated");
+    send_text(&b, "= \n\f");
+    expect_true(b.presses[before].y_um == EMBOSSER_PAGE_LENGTH_UM,
+                "the next job starts on a clean sheet");
 }
 
 int main(void)
 {
     test_roundtrip();
-    test_cell_without_heartbeat();
-    test_letter_a();
-    test_letter_b_needs_finish();
-    test_space_is_a_blank_cell();
+    test_nothing_moves_before_heartbeat();
     test_heartbeat_gap_cuts_power();
-    test_header_form_feed();
-    test_clear_fault_stays_dark();
+    test_one_page_at_a_time();
+    test_long_file();
+    test_stop_anywhere();
+    test_stop_near_the_end_of_a_file();
+    test_cancel_and_paper();
+    test_cancel_after_stop();
     if (failures != 0) {
         fprintf(stderr, "%d failure(s)\n", failures);
         return 1;

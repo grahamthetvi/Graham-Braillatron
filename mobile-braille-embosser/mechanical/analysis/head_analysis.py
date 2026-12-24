@@ -15,18 +15,24 @@ CELL, COL, ROW, LINE = 6.0, 2.5, 2.5, 10.0
 APOTHEM = 9.2          # wheel centre to a flat
 PIN_OUT = 1.3          # pin tip above the flat
 TIP_R = APOTHEM + PIN_OUT
-DOT = 0.5              # dot height
+DOT = 0.48             # dot height, Library of Congress NLS Specification 800
+DOT_BASE = 1.44        # dot width at the base, same source
 PAPER = 0.25           # sheet thickness, ASSUMED (about 200 gsm)
 DOT_CLEAR = 0.9        # gap that lets finished dots pass under the anvil
 WHEEL_TO_PIVOT = 32.0
 CAM_TO_PIVOT = 45.25
 WHEEL_STROKE = 2.5
-CELL_OFFSET = 4 * CELL + COL   # wheel B sits four cells and one column away
+CELL_OFFSET = 4 * CELL + COL   # wheel B sits four cells and one column to the right
+LEFT_DELAY = CELL_OFFSET - COL # wheel B prints first; wheel A needs this much more travel
+LINE_CELLS = 33
+BEAM_SPAN = 374.0      # length of the beams in the 3D model
+GROOVE = 2.0           # width of the anvil grooves
 
 # ---- loads --------------------------------------------------------------
 F_DOT = 30.0           # N per dot at full depth, ASSUMED until test 1
-SUPPLY = 13.0          # V, a fairly empty 4S pack
-CARRIAGE_KG = 1.0      # ASSUMED
+SUPPLY = 15.0          # V, the plug-in supply
+CARRIAGE_KG = 1.25     # ASSUMED, two arms, three motors, and the block
+SETTLE = 0.010         # s for the carriage to stop shaking, ASSUMED
 
 # ---- motors: hold torque N.m, rated A, ohm, H, rotor kg.m2 (check datasheets)
 M14 = dict(T=0.18, I=0.8, R=6.8, L=10e-3, J=1.2e-6)
@@ -47,15 +53,19 @@ def head(s):
 
 
 def punch_layout():
-    head("0. Where print_contract.h needs each punch to be on the head")
+    head("0. Where the print contract needs each punch to be on the head")
     target = {1: (0, 1), 2: (0, 2), 3: (0, 3), 4: (COL, 1), 5: (COL, 2), 6: (COL, 3)}
-    for name, late in (("Row A 1,3,5 / Row B 2,4,6 (today)", (2, 4, 6)),
+    for name, late in (("Row A 1,3,5 / Row B 2,4,6 (notetaker)", (2, 4, 6)),
                        ("left 1,2,3 / right 4,5,6 (columns)", (4, 5, 6))):
         where = {}
         for d, (x, row) in target.items():
             where.setdefault((x - (COL if d in late else 0), row), []).append(d)
         shared = [v for v in where.values() if len(v) > 1]
         print(f"  {name}: {len(where)} separate punch spots, shared by {shared}")
+    print(f"  twin wheels: right column first, left column {LEFT_DELAY:.0f} mm "
+          f"({LEFT_DELAY/CELL:.0f} cells) later")
+    print(f"  a {LINE_CELLS}-cell line needs {(LINE_CELLS-1)*CELL+LEFT_DELAY:.0f} mm of carriage travel, "
+          f"40 cells would need {39*CELL+LEFT_DELAY:.0f} mm")
 
 
 def direct_drive():
@@ -93,15 +103,16 @@ def press():
 
 
 def beams():
-    head("3. What holds the anvil still (300 mm span, load in the middle)")
+    head(f"3. What holds the anvil still ({BEAM_SPAN:.0f} mm span, load in the middle)")
     f = 6 * F_DOT
     rows = [("two 8 mm rods", 200e3, 2 * math.pi * 8 ** 4 / 64),
             ("12 x 12 steel bar", 200e3, 12 ** 4 / 12),
             ("2020 extrusion", 69e3, 6700.0),
             ("2040 extrusion on edge", 69e3, 46000.0)]
     for n, em, i in rows:
-        d = f * 300 ** 3 / (48 * em * i)
-        print(f"  {n:<24} bends {d:5.2f} mm" + ("" if d < 0.05 else "   <- eats the 0.5 mm dot" if d > .25 else "   <- marginal"))
+        d = f * BEAM_SPAN ** 3 / (48 * em * i)
+        share = 200 * d / DOT        # the upper and lower beams both give way
+        print(f"  {n:<24} bends {d:5.2f} mm, a pair gives up {share:3.0f}% of a {DOT} mm dot")
 
 
 def braille_columns(path):
@@ -176,24 +187,40 @@ def speed(cells, pos, left, right, frac):
     jw = M14["J"] + 1.5e-6
     ts = [0] + [move_time(math.radians(45 * k), lambda w: pullout(M14, w, 1.0), jw) for k in (1, 2, 3, 4)]
     print("  wheel turn 45/90/135/180 deg: " + "/".join(f"{t*1000:.0f}" for t in ts[1:]) + " ms")
+    print(f"  allowing {SETTLE*1000:.0f} ms for the carriage to settle (ASSUMED)")
     press_hz = 12.0
     total2 = total1 = 0.0
     off = 4
     seq = list(zip(left, right))
     for i in range(1, len(seq)):
-        la, lb = pos[left[i - 1]], pos[left[i]]
+        ra, rb = pos[right[i - 1]], pos[right[i]]
         j, k = max(i - off - 1, 0), max(i - off, 0)
-        sel = max(ts[turn(la, lb)], ts[turn(pos[right[j]], pos[right[k]])])
-        window = max(tx, sel)
+        sel = max(ts[turn(ra, rb)], ts[turn(pos[left[j]], pos[left[k]])])
+        window = max(tx_s, sel) + SETTLE
         total2 += max(window / frac, 1 / press_hz)
         # one wheel: left then right column, 2.5 then 3.5 mm steps
         for a, b in ((pos[right[i - 1]], pos[left[i]]), (pos[left[i]], pos[right[i]])):
-            total1 += max(max(tx * 0.8, ts[turn(a, b)]) / frac, 1 / press_hz)
+            total1 += max((max(tx_s * 0.8, ts[turn(a, b)]) + SETTLE) / frac, 1 / press_hz)
     n = len(seq) - 1
-    for name, t in (("one wheel", total1), ("two wheels", total2)):
-        cps = n / t
-        line = 33 / cps + 0.6
-        print(f"  {name:<10}: {cps:4.1f} cells/s, 33-cell line {line:4.1f} s, 25-line page {25*line/60:3.1f} min")
+    # The twin head makes four more stops at the end of each line, for the left
+    # columns still waiting, and both return the carriage (0.6 s, ASSUMED).
+    for name, t, extra in (("one wheel", total1, 0), ("two wheels", total2, off)):
+        line = (LINE_CELLS + extra) * t / n + 0.6
+        print(f"  {name:<10}: {n/t:4.1f} stops/s in mid-line, {LINE_CELLS}-cell line {line:4.1f} s, "
+              f"{LINE_CELLS/line:3.1f} cells/s overall, 25-line page {25*line/60:3.1f} min")
+
+
+def pin_tip():
+    head("8. Pin width for a standard dot")
+    # A dot is taken as a round cap DOT_BASE wide and DOT tall on the reading
+    # side. The pin is inside the sheet, so its radius is smaller by the paper.
+    cap = ((DOT_BASE / 2) ** 2 + DOT ** 2) / (2 * DOT)
+    for paper in (0.20, PAPER):
+        print(f"  {paper:.2f} mm paper: round tip about {2*(cap-paper):.2f} mm wide")
+    for tip in (1.0, 1.5):
+        print(f"  a {tip:.1f} mm pin leaves {(GROOVE-tip)/2:.2f} mm each side in a {GROOVE:.0f} mm groove, "
+              f"for {PAPER} mm paper")
+    print("  this ignores stretch and spring-back, so make both pins and let readers choose")
 
 
 def travelling_hammers():
@@ -254,3 +281,4 @@ if __name__ == "__main__":
     speed(cells, pos, l, r, frac)
     accuracy()
     travelling_hammers()
+    pin_tip()
