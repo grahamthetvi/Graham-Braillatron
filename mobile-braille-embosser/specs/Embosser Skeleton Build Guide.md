@@ -18,7 +18,7 @@ Building the full notetaker with keys and apps instead? Use the [Skeleton Protot
 | Wheel spacing, line length, and page length | [`embosser_head.h`](../shared/embosser_head.h) |
 | Messages between the two boards | [`embosser_link.h`](../shared/embosser_link.h) |
 
-Where this guide and the 3D model disagree about a part or a dimension, the model wins, apart from the carriage motor and the 24 V parts in Part 1. Tell the project lead so both can be corrected.
+Where this guide and the 3D model disagree about a part or a dimension, the model wins. Tell the project lead so both can be corrected.
 
 ---
 
@@ -55,7 +55,7 @@ Frame, printed parts, bearings, belts, and screws are on the shopping list in th
 
 **Check every part for 24 V DC.** A switch's DC rating is often much lower than its AC rating. Read the DC line on the data sheet for the stop button, relay, power switch, and all four guard switches. Fuses must be marked 32 V DC or more.
 
-**Check the 3D model's list.** It still shows the 34 mm carriage motor and the 15 V parts. For those parts, this guide wins for now.
+**Use the current 3D model.** Its list has shown the 40 mm carriage motor and the 24 V parts since December 24, 2026. An older copy or printout shows a 34 mm motor and 15 V parts, so don't buy from it.
 
 **Check the printer's bed.** The control panel and its body are 232 mm long in the December 24 model.
 
@@ -134,7 +134,7 @@ This assignment is new and untested. [`emboss_steps.h`](../firmware-embosser/emb
 | --- | --- | --- |
 | X_MIN | Wheel A zero | Slotted sensor |
 | Y_MIN | Wheel B zero | Slotted sensor |
-| Z_MIN | Pins clear, and press zero | Slotted sensor with a **wide notch** in its disc. Light passes only while the pins are clear of the paper. Unplugged must read "not clear". |
+| Z_MIN | Pins clear, and press zero | Slotted sensor with a **wide notch** in its disc. Light passes only while the pins are clear of the paper. The middle of the notch is press zero. Unplugged must read "not clear". |
 | X_MAX | Motor supply present | From PWR IN + through **75 kΩ**, with 10 kΩ and 100 nF from the input to ground. Use 1 % resistors. That gives about 2.8 V at 24 V, and 3.3 V at the board's 28 V limit. Measure 3.3 V or less before connecting it. **Do not use the 39 kΩ from the 15 V version:** it would put about 4.9 V on a 3.3 V pin. **Never connect 24 V to a board pin.** |
 | Y_MAX | Paper edge | Reflective sensor, 20.6 mm ahead of the feed pins. Once it sees no paper, at most one more 10 mm line feed is safe. |
 | Z_MAX | Carriage zero | Micro switch. This socket has a voltage-converting circuit, and a jumper sets its supply pin. Use only its signal and ground pins. |

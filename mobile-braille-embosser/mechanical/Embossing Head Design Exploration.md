@@ -81,13 +81,14 @@ Try these in order: emboss in both directions (saves about 0.3 s, but belt slack
 
 Above about 60 N, no speed is slow enough, and the press has to be resized.
 
-### Changes the 3D model still needs
+### Changes made in the 3D model
 
-The model has not been changed for this. It needs:
+The model was changed to match on December 24, 2026. It has been checked on a computer only.
 
-- A 40 mm carriage motor in place of the 34 mm one. The model's parts list says it fits.
-- A wide notch in the press disc that matches the part of the turn where the pins are clear. It has a 1.6 mm notch now.
-- The 24 V supply, relay, and converter in its parts list and build steps.
+- **Carriage motor:** 40 mm long in place of 34 mm. The longer motor ran into the wire clip behind it, so that clip is now a wider one with both screws at the back. Two holes in the floor panel moved with it.
+- **Press disc:** a notch 132° wide, centered on the sensor when the pins are at their lowest. The pins are clear for about 142° of the turn. The 10° difference allows for gluing the disc a little off.
+- **The old notch would not have worked.** The sensor's light beam crosses the disc 9.7 mm from the shaft, by the [sensor's data sheet](https://www.vishay.com/docs/83764/tcst1103.pdf). The old notch stopped 11 mm from the shaft, so the light never got through. The new one reaches in to 7.5 mm. Measure the sensor you buy.
+- **24 V:** the supply, relay, converter, and sensor resistor are changed in the parts list and build steps.
 
 ## What we know about the EmBraille
 
