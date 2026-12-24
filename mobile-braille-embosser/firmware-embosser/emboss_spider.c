@@ -65,16 +65,32 @@ static void handle(emboss_spider *spider, uint8_t opcode, const uint8_t *payload
             break;
         }
         emboss_pipeline_form_feed(spider->pipeline);
+        spider->sent_valid = 0;
         break;
     case EMBOSS_LINK_OP_FINISH:
         if (!spider->armed) {
             break;
         }
         emboss_pipeline_finish(spider->pipeline);
+        spider->sent_valid = 0;
         break;
     case EMBOSS_LINK_OP_CLEAR_FAULT:
-        emboss_pipeline_clear_fault_held(spider->pipeline);
-        spider->armed = 0;
+        if (spider->motor_power_known && !spider->motor_power) {
+            break;
+        }
+        if (emboss_pipeline_state(spider->pipeline) == BRAILLATRON_JOB_FAULT) {
+            emboss_pipeline_clear_fault_held(spider->pipeline);
+            spider->armed = 0;
+        }
+        break;
+    case EMBOSS_LINK_OP_CANCEL:
+        if (spider->motor_power_known && !spider->motor_power) {
+            break;
+        }
+        if (emboss_pipeline_state(spider->pipeline) == BRAILLATRON_JOB_FAULT) {
+            spider->armed = 0;
+        }
+        emboss_pipeline_cancel(spider->pipeline);
         break;
     default:
         break;
@@ -129,6 +145,15 @@ void emboss_spider_poll(emboss_spider *spider, uint64_t now_ms)
     spider->armed = 0;
     emboss_pipeline_safety_cut(spider->pipeline);
     emit_status(spider);
+}
+
+void emboss_spider_set_motor_power(emboss_spider *spider, int present)
+{
+    spider->motor_power_known = 1;
+    spider->motor_power = present ? 1 : 0;
+    if (!present) {
+        emboss_spider_stall(spider);
+    }
 }
 
 void emboss_spider_stall(emboss_spider *spider)

@@ -18,16 +18,17 @@ check: emboss_pipeline_test emboss_link_test emboss_steps_test
 	./emboss_steps_test
 
 emboss_pipeline_test: emboss_pipeline_test.c $(PIPELINE_SRCS) emboss_pipeline.h emboss_job.h \
-		../shared/print_contract.h
+		../shared/print_contract.h ../shared/embosser_head.h
 	$(CC) $(CFLAGS) $(CPPFLAGS) -o $@ emboss_pipeline_test.c $(PIPELINE_SRCS)
 
 emboss_link_test: emboss_link_test.c $(LINK_SRCS) emboss_radio.h emboss_spider.h \
-		../shared/embosser_link.h ../shared/protocol.h
+		../shared/embosser_link.h ../shared/protocol.h \
+		../shared/print_contract.h ../shared/embosser_head.h
 	$(CC) $(CFLAGS) $(CPPFLAGS) -o $@ emboss_link_test.c $(LINK_SRCS)
 
 emboss_steps_test: emboss_steps_test.c $(STEPS_SRCS) emboss_steps.h emboss_pipeline.h \
 		emboss_radio.h emboss_spider.h emboss_job.h \
-		../shared/embosser_link.h ../shared/protocol.h ../shared/print_contract.h
+		../shared/embosser_link.h ../shared/protocol.h ../shared/print_contract.h ../shared/embosser_head.h
 	$(CC) $(CFLAGS) $(CPPFLAGS) -o $@ emboss_steps_test.c $(STEPS_SRCS)
 
 clean:

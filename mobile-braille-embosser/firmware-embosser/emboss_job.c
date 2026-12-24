@@ -31,6 +31,85 @@ static void emit_form_feed(emboss_job *job)
     job->cbs.form_feed(job->cbs.user);
 }
 
+/*
+ * A full page ends only when something follows it. A form feed that arrives
+ * right after line 27 is then the same page end, not an extra blank sheet.
+ */
+static void break_full_page(emboss_job *job)
+{
+    if (job->row < EMBOSSER_PAGE_LINES) {
+        return;
+    }
+    emit_form_feed(job);
+    job->row = 0;
+}
+
+static void place_newline(emboss_job *job)
+{
+    break_full_page(job);
+    emit_newline(job);
+    job->row++;
+    job->col = 0;
+}
+
+static void place_word(emboss_job *job)
+{
+    int i;
+
+    if (job->word_len == 0) {
+        return;
+    }
+    if (job->col + job->blanks + job->word_len > EMBOSSER_LINE_CELLS &&
+        job->col + job->blanks > 0) {
+        if (job->col > 0) {
+            place_newline(job);
+        }
+        job->blanks = 0;
+    }
+    break_full_page(job);
+    for (; job->blanks > 0; job->blanks--) {
+        emit_cell(job, 0);
+        job->col++;
+    }
+    for (i = 0; i < job->word_len; i++) {
+        emit_cell(job, job->word[i]);
+        job->col++;
+    }
+    job->word_len = 0;
+}
+
+static void take_cell(emboss_job *job, uint8_t mask)
+{
+    if (mask == 0) {
+        place_word(job);
+        job->blanks++;
+        return;
+    }
+    if (job->word_len == EMBOSSER_LINE_CELLS) {
+        place_word(job);
+    }
+    job->word[job->word_len++] = mask;
+}
+
+static void take_newline(emboss_job *job)
+{
+    place_word(job);
+    job->blanks = 0;
+    place_newline(job);
+}
+
+static void take_form_feed(emboss_job *job)
+{
+    place_word(job);
+    job->blanks = 0;
+    job->col = 0;
+    job->row = 0;
+    emit_form_feed(job);
+    /* The next bytes may be a new job, with its own optional header line. */
+    job->hdr = EMBOSS_HDR_MAYBE;
+    job->line_len = 0;
+}
+
 static void accept_content_byte(emboss_job *job, uint8_t byte)
 {
     uint8_t mask = 0;
@@ -45,22 +124,22 @@ static void accept_content_byte(emboss_job *job, uint8_t byte)
         }
     }
     if (byte == '\r') {
-        emit_newline(job);
+        take_newline(job);
         job->swallow_lf = 1;
         return;
     }
     if (byte == '\n') {
-        emit_newline(job);
+        take_newline(job);
         return;
     }
     if (byte == BRAILLATRON_BRF_FORM_FEED) {
-        emit_form_feed(job);
+        take_form_feed(job);
         return;
     }
     if (!braillatron_brf_ascii_to_dot_mask((char)byte, &mask)) {
         return;
     }
-    emit_cell(job, mask);
+    take_cell(job, mask);
 }
 
 static void store_filename(emboss_job *job)
@@ -145,7 +224,7 @@ static void on_byte(emboss_job *job, uint8_t byte)
             job->swallow_lf = 1;
         }
         if (byte == BRAILLATRON_BRF_FORM_FEED) {
-            emit_form_feed(job);
+            take_form_feed(job);
         }
         return;
     }
@@ -212,4 +291,5 @@ void emboss_job_finish(emboss_job *job)
     if (job->hdr != EMBOSS_HDR_BODY) {
         close_first_line(job, 0);
     }
+    place_word(job);
 }

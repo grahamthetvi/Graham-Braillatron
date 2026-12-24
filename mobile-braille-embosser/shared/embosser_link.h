@@ -31,8 +31,12 @@ extern "C" {
 #define EMBOSS_LINK_OP_FORMFEED 0x04u    /* no payload */
 #define EMBOSS_LINK_OP_FINISH 0x05u      /* no payload; idle gap already elapsed */
 #define EMBOSS_LINK_OP_CLEAR_FAULT 0x06u /* no payload; motors stay off until heartbeat */
+#define EMBOSS_LINK_OP_CANCEL 0x08u      /* no payload; drop the job, clear any fault */
 
-/* Spider -> ESP32-S3 */
+/*
+ * Spider -> ESP32-S3. Sent when the state changes, and always after a form feed
+ * or finish: that done is what lets the ESP32 send the next page.
+ */
 #define EMBOSS_LINK_OP_STATUS 0x07u /* uint8 job state, uint8 fault reason */
 
 typedef struct embosser_link_parser {
