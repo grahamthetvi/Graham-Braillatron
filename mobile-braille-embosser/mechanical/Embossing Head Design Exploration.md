@@ -6,6 +6,14 @@
 
 > **Decision (December 2026):** the project lead chose concept D, the twin octagon-wheel head, over concept G, the EmBraille's layout with NEMA motors in place of its solenoids.
 
+## Pictures
+
+These show the model on December 24, 2026, after the safety review and before the control panel was added.
+
+![Four views of the embosser. Front and top views show a low teal and grey machine with a clear front window, a flat paper table, a tall beam across the middle with an orange braille nameplate, and a white reading easel behind it. A large red stop button on a yellow box sits at the front right. A vented control box is on the left side. The underside is closed by a floor panel with narrow vent slots.](images/embosser-views.png)
+
+![Eight frames from the model's demonstration. The top row shows paper on the machine, the wheel arms moving under the beam, and a finished group of braille dots. The bottom row shows one eight-sided wheel turning to a pattern, pressing up to raise a dot, and dropping away.](images/embossing-animation-frames.png)
+
 ## Recommendation
 
 Build a **twin octagon-wheel head**.
@@ -116,6 +124,20 @@ Still open:
 - **Metal fatigue** and the motor mount's temperature on a long run have not been checked.
 
 The V5.1 build guide and the hardware to-do list still describe a battery.
+
+## Controls on the printer
+
+The project lead chose these in December 2026. They replace the "no feed key and no cancel key" decision in the Two Product Draft. Stop is in the model. The rest are being added.
+
+| Control | Press | Hold |
+| --- | --- | --- |
+| Stop (red, latching) | Breaks the motor supply directly | |
+| Paper | Go to the top of the next page | |
+| Go | Continue after a stop, a jam, or running out of paper | Cancel the job |
+| Info | Beep the status | Emboss a status page: version, connection, network name and address, paper and fault state, and a full-cell test line. Never the Wi-Fi password. |
+| Power switch, beside the inlet | Turns off the motors and the electronics | |
+
+A beeper reports status. Only Go may restart motion after Stop is released. The firmware for all of this is still to be written.
 
 ## Changes this needs in the software
 
