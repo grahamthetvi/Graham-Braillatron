@@ -6,14 +6,16 @@ This V5.1 Prototype Guide is the **canonical wiring document** for the Graham Br
 
 | Domain | Source of truth |
 |--------|-----------------|
-| Power / keys / MPU / VMOT gate | **This guide** + `firmware-arduino/src/pins.h` — 12 physical keys, MPU INT **active-low latched FALLING on D7**, IP2368 **in parallel** on the WAGO bus, D12 high-side enable. Bench work that is still open: [Hardware Bring-Up To-Do](Hardware%20Bring-Up%20To-Do.md) |
+| Power / keys / MPU / VMOT gate | **This guide** + `firmware-arduino/src/pins.h` — 12 physical keys, MPU INT **active-low latched FALLING on D7**, **15 V plug-in supply, no battery**, D12 high-side enable. Bench work that is still open: [Hardware Bring-Up To-Do](Hardware%20Bring-Up%20To-Do.md) |
 | Monster8 pins / endstops / currents | `klipper/printer.cfg` **only** (Part 5). Do not copy pin excerpts from V9/V4.9. |
 
 V9 remains the software spec. Solenoid heads, MPU INT0 / active-high INT, series USB-C → IP2368 → BMS, and E0-STOP paper-edge wiring are retired.
 
+> **Power change, December 2026:** the machine runs from a plug-in supply and does not need to be portable. The 4S battery pack, BMS, IP2368 charger, USB-C charge port, and LTC2944 fuel gauge are retired. **Do not order them.** Where another document still describes a battery, follow this guide.
+
 | Tier | Board | Role |
 |------|-------|------|
-| 1 | Orange Pi 3B | Brain — DietPi, apps, Moonraker/Klipper host, I2S audio, I2C telemetry |
+| 1 | Orange Pi 3B | Brain — DietPi, apps, Moonraker/Klipper host, I2S audio, I2C haptics |
 | 2 | MKS Monster8 V2 | Klipper MCU — 8× TMC2209 stepper drivers, endstops, real-time motion |
 | 3 | Arduino Micro | Safety watchdog — 12-key scan, MPU6050 freefall, VMOT gate, USB CDC |
 
@@ -27,17 +29,15 @@ V9 remains the software spec. Solenoid heads, MPU INT0 / active-high INT, series
 
 | Component | Specifications / Description | Qty Required |
 | :---- | :---- | :---- |
-| **Power Source** | 4S1P Molicel P28A pack (14.8 V nominal, 16.8 V max). Commercial holders with Beryllium Copper contacts rated 15 A+. | 1 Pack |
-| **Battery Management (BMS)** | HiLetgo 4S 30 A Lithium BMS with active cell balancing. | 1 Board |
-| **Charge/Boost Controller** | IP2368 USB-C PD module (bi-directional, 100 W). | 1 Module |
-| **USB-C Panel Port** | Panel-mount USB-C receptacle (PD input) wired to IP2368 with short pigtails. | 1 Jack |
-| **Main Motor Fuse** | 15 A ATC inline blade fuse on 14.8 V motor rail. | 1 Fuse |
-| **Logic Fuse** | 5 A ATC inline blade fuse on 14.8 V buck input. | 1 Fuse |
+| **Power Supply** | Certified, enclosed desktop supply: 15 V DC, **8 A or more**. Example: Mean Well GST160A15 (15 V, 9.6 A). The 8 A figure is an estimate (Part 2.3). | 1 Supply |
+| **DC Inlet** | Panel-mount socket that matches the supply's plug, rated for its full current. The example supply uses a 4-pin power DIN plug. | 1 Socket |
+| **Main Motor Fuse** | 7.5 A ATC inline blade fuse on the 15 V motor rail. Do not fit a larger one. | 1 Fuse |
+| **Logic Fuse** | 5 A ATC inline blade fuse on the 15 V buck input. | 1 Fuse |
 | **Thermal Cutoff Fuse** | 85 °C non-resettable thermal fuse — **not installed on this skeleton prototype** (see Part 2.6). Production HAT **must** include it. | 0 on skeleton / 1 on production |
 | **Power Distribution** | 12-position dual-row screw terminal strip (star ground). 5-port WAGO lever nut (positive bus). | 1 Strip, 1 Nut |
-| **Motor-rail switch** | High-side break in Monster8 **VIN+**, after the 15 A fuse. Part is not selected. Arduino D12 is active-high enable (HIGH = motors on). Do **not** put an IRLZ44N in VIN− — USB ground bypasses it. See [Hardware Bring-Up To-Do](Hardware%20Bring-Up%20To-Do.md). | 1 |
-| **Spike Protection** | TVS diode 18–20 V clamp (e.g. SMBJ18A or P6KE18CA) — **optional for bench** (see Part 2.5). | 0–1 Diode |
-| **Heavy-Gauge Wire** | #12–#14 AWG solid copper for pack/BMS/motor returns; #18–#22 for logic. | 1 Spool |
+| **Motor-rail switch** | High-side break in Monster8 **VIN+**, after the 7.5 A fuse. Part is not selected. Arduino D12 is active-high enable (HIGH = motors on). Do **not** put an IRLZ44N in VIN− — USB ground bypasses it. See [Hardware Bring-Up To-Do](Hardware%20Bring-Up%20To-Do.md). | 1 |
+| **Spike Protection** | TVS diode 18–20 V clamp (e.g. SMBJ18A or P6KE18CA) — **fit it** (see Part 2.5). | 1 Diode |
+| **Heavy-Gauge Wire** | #14 AWG copper for the supply and motor wires; #18–#22 for logic. | 1 Spool |
 
 ### **2. Compute, Logic & UI Components**
 
@@ -46,7 +46,7 @@ V9 remains the software spec. Solenoid heads, MPU INT0 / active-high INT, series
 | **Primary Processor (Tier 1)** | Orange Pi 3B (4 GB LPDDR4, Rockchip RK3566). On-board Wi‑Fi/BT silicon is whatever that **board revision ships** — this repo does not pin a module PN. | 1 Unit |
 | **Motion Controller (Tier 2)** | MKS Monster8 V2 (32-bit STM32, Klipper MCU). | 1 Board |
 | **Safety Watchdog (Tier 3)** | Arduino Micro (ATmega32U4, 5 V native). | 1 Unit |
-| **Logic Power Supply** | Mini560 (TPS5430) buck — 14.8 V in, set to **5.1 V** under light load before the Pi is attached. | 1 Module |
+| **Logic Power Supply** | Mini560 (TPS5430) buck — 15 V in, set to **5.1 V** under light load before the Pi is attached. | 1 Module |
 | **Audio Amplifier** | MAX98357A I2S Class D mono breakout. | 1 Board |
 | **Integrated Speaker** | 8 Ω 3 W enclosed micro speaker capsule (primary). 3.5 mm lapel mic on Pi aux (dev/STT). Bluetooth audio optional. | 1 Capsule |
 | **Audio Filter Capacitors** | 470 µF 35 V electrolytic + 0.1 µF ceramic at MAX98357A. | 1 Set |
@@ -54,7 +54,7 @@ V9 remains the software spec. Solenoid heads, MPU INT0 / active-high INT, series
 | **Audio SD Resistor** | 100 kΩ pull-up on MAX98357A SD pin. | 1 Unit |
 | **Haptic UI Driver** | DRV2605L I2C + 10 mm LRA. | 1 Set |
 | **User Display** | ST7789 240×240 SPI panel (3.3 V logic). | 1 Panel |
-| **Sensors** | MPU6050 (Arduino I2C), LTC2944 (Pi I2C), TCRT5000 (paper edge), TCST2103 (Y home). | 1 Set |
+| **Sensors** | MPU6050 (Arduino I2C), TCRT5000 (paper edge), TCST2103 (Y home). | 1 Set |
 | **Keyboard** | 12× Cherry MX tactile switches — direct-pin to Arduino (no matrix, no diodes). | **12 Switches** |
 | **EMI Suppression** | Ferrite rings on motor bundles and Pi↔Monster8 USB. | 1 Set |
 
@@ -89,82 +89,69 @@ The following are **not specified** for this skeleton (do not invent CAD, photos
 ### **2.1 Master Wiring Diagram (ASCII)**
 
 ```
-                    [USB-C Panel Jack]
+    [wall outlet] ──► [15 V desktop supply, certified, enclosed]
                             │
-                     [IP2368 PD 100W]
-                      BAT+    BAT-
-                        │      │
-    ┌───────────────────┴──────┴───────────────────────────────────┐
-    │              CENTRAL POSITIVE (WAGO 5-port)                   │
-    │   from BMS P+ ──┬── IP2368 BAT+ ──┬── [15A fuse] ── motor bus  │
-    │                 │                 └── [5A fuse] ── logic bus   │
-    └─────────────────┴────────────────────────────────────────────┘
-                            │
-    [4× Molicel P28A 4S1P]──┬── BMS B- / B+
-         balance JST 5-pin   │      │
-                            │   BMS P- ──────────────┐
-                            │   BMS P+ ──(opt TVS)───┤
-                            │                        │
-    ┌───────────────────────┴────────────────────────┴───────────────┐
-    │           CENTRAL NEGATIVE STAR GROUND (terminal block)         │
-    │  BMS P- │ IP2368 BAT- │ Monster8 VIN- │ buck IN- │ Pi GND │
-    └────────────────────────────────────────────────────────────────┘
+                     [panel DC inlet]
+                       +          −
+                       │          │
+    ┌──────────────────┴──────────┼────────────────────────────────┐
+    │          CENTRAL POSITIVE (WAGO 5-port)                       │
+    │   inlet + ──┬── [7.5A fuse] ── motor bus                      │
+    │             ├── [5A fuse] ──── logic bus                      │
+    │             └── TVS cathode                                   │
+    └─────────────────────────────┼────────────────────────────────┘
+                                  │
+    ┌─────────────────────────────┴────────────────────────────────┐
+    │          CENTRAL NEGATIVE STAR GROUND (terminal block)        │
+    │  inlet − │ TVS anode │ Monster8 VIN- │ buck IN- │ Pi GND       │
+    └──────────────────────────────────────────────────────────────┘
 
-Motor bus (after 15 A fuse):
-    P+ ──► [opt 85°C thermal fuse] ──► [high-side switch] ──► Monster8 VIN+
+Motor bus (after 7.5 A fuse):
+    15 V ──► [opt 85°C thermal fuse] ──► [high-side switch] ──► Monster8 VIN+
     Monster8 VIN- ──► star ground (same net as USB GND — no FET here)
     Arduino D12 HIGH = switch on; LOW = VIN+ open
 
 Logic bus (after 5 A fuse):
-    P+ ──► Mini560 IN+ / IN- to star ground
+    15 V ──► Mini560 IN+ / IN- to star ground
     Mini560 OUT+ ──► Pi pin 2 (5 V) + Arduino 5 V
     Mini560 OUT- ──► Pi pin 6 (GND) + Arduino GND
     *** Pi is powered ONLY from Mini560 — not from Monster8 VMOT or USB backfeed ***
-
-[LTC2944] across BMS P+ / P- (high-side sense), I2C to Pi pins 3/5 (I2C2)
 
 Tier data:
     Pi ═══ USB ═══ Monster8 (Klipper MCU, 5 V logic from USB jumper only)
     Pi ═══ USB ═══ Arduino (keyboard + safety CDC @ 115200)
     Pi I2S1 M1 ──► MAX98357A ──► 8 Ω speaker (BCLK = pin 12, not pin 38)
     Pi SPI3 ──► ST7789 (CS = pin 24 / spidev3.0)
-    Pi pins 3/5 (I2C2) ──► LTC2944, DRV2605L
+    Pi pins 3/5 (I2C2) ──► DRV2605L
 ```
 
-### **2.2 BMS Wiring Walkthrough (Step-by-Step)**
+### **2.2 Power Wiring Walkthrough (Step-by-Step)**
 
-**Parts:** 4× Molicel P28A in 4S1P holder, HiLetgo 4S 30 A BMS, IP2368, WAGO, terminal block, fuses, Mini560, Monster8, and a high-side motor switch (part not selected — [Hardware Bring-Up To-Do](Hardware%20Bring-Up%20To-Do.md)).
+**Parts:** 15 V desktop supply, panel DC inlet, WAGO, terminal block, fuses, TVS diode, Mini560, Monster8, and a high-side motor switch (part not selected — [Hardware Bring-Up To-Do](Hardware%20Bring-Up%20To-Do.md)).
 
-#### Step 1 — Cell pack to BMS (B- / B+ only)
+Keep the supply **unplugged from the machine** for every step below unless a step says otherwise. Leave both fuses out until Step 6.
 
-1. Wire pack **main negative** to BMS pad **B-** with **#14 AWG**.
-2. Wire pack **main positive** to BMS pad **B+** with **#14 AWG**.
-3. Connect the **5-pin balance JST-XH** to cell taps:
-   - Pin 1 (black) → Cell 1 negative (0 V)
-   - Pin 2 (white) → Cell 1/2 junction (~3.7 V)
-   - Pin 3 (yellow) → Cell 2/3 junction (~7.4 V)
-   - Pin 4 (blue) → Cell 3/4 junction (~11.1 V)
-   - Pin 5 (red) → Cell 4 positive (~14.8 V)
-4. **Do not** connect loads to B- / B+ — only to **P-** / **P+**.
+#### Step 1 — DC inlet to distribution
 
-#### Step 2 — BMS output to distribution
+1. Look up which inlet pins are positive and negative in the supply's datasheet. Plug the supply into the wall on its own and confirm with a multimeter: about 15 V, right way round. Then unplug it.
+2. Inlet **negative** → terminal block **position 1** (#14 AWG) — this is the **star ground anchor**.
+3. Inlet **positive** → WAGO **port 1** (#14 AWG). Keep this wire as short as possible, because it comes before the fuses.
+4. If the plug has two pins for each side, use both.
+5. Insulate every inlet terminal and strain-relief the wires.
 
-1. BMS **P-** → terminal block **position 1** (#14 AWG) — this is the **star ground anchor**.
-2. BMS **P+** → WAGO **port 1** (#14 AWG).
-3. Optional: **SMBJ18A** TVS cathode to P+, anode to P- at the BMS output (see §2.5).
+#### Step 2 — TVS diode
 
-#### Step 3 — IP2368 charge path
+1. **SMBJ18A** cathode to the WAGO, anode to the terminal block (see §2.5).
 
-1. IP2368 **BAT+** → WAGO (same positive bus as BMS P+).
-2. IP2368 **BAT-** → terminal block (same star ground as BMS P-).
-3. Panel-mount **USB-C** to IP2368 **USB-C pads** (short leads; strain-relief the jack).
-4. When USB PD is present, the module charges the pack through the shared bus. When on battery, the module can source USB-C output (bi-directional path).
+#### Step 3 — No charging circuit
+
+There is no battery, BMS, IP2368, or USB-C charge port. Do not connect a battery to this bus.
 
 #### Step 4 — Motor fuse → high-side switch → Monster8 VIN+
 
-1. WAGO → **15 A ATC fuse** → motor **P+** node.
-2. Optional skeleton thermal fuse in series on P+ (see §2.6).
-3. Motor **P+** → **high-side switch input** → switch output → Monster8 **VIN+** (#14 AWG).
+1. WAGO → **7.5 A ATC fuse** holder → motor **+15 V** node.
+2. Optional skeleton thermal fuse in series on +15 V (see §2.6).
+3. Motor **+15 V** → **high-side switch input** → switch output → Monster8 **VIN+** (#14 AWG).
 4. Monster8 **VIN-** → terminal block star ground (#14 AWG). Do not insert a MOSFET in this return. USB ground is the same net, so a low-side FET is bypassed.
 5. Arduino **D12** enables the switch. HIGH = motors on, LOW = motors off. Pulldown the enable input so a floating Micro reset stays off.
 6. Firmware keeps D12 low until the first Pi heartbeat, and latches it low on freefall or a 3 s heartbeat gap until the Pi sends `CLEAR_FAULT`. The ISR itself is a port write; the MPU free-fall counter is about 20 ms (`FF_DUR`).
@@ -173,16 +160,20 @@ Tier data:
 
 1. WAGO → **5 A fuse** → Mini560 **IN+** (#18 AWG).
 2. Mini560 **IN-** → terminal block (#18 AWG).
-3. Adjust Mini560 trim to **5.1 V** under light load before attaching Pi.
+3. Do not attach the Pi or Arduino yet. Set the Mini560 trim to **5.1 V** under light load during Step 6.
 4. Mini560 **OUT+** → Pi **pin 2** (5 V) and Arduino **5 V** pin.
 5. Mini560 **OUT-** → Pi **pin 6** (GND) and Arduino **GND**.
 6. **Do not** power the Pi from the Monster8 buck or VMOT rail.
 
-#### Step 6 — LTC2944 fuel gauge
+#### Step 6 — First power-up check
 
-1. Mount LTC2944 on the **high-side battery rail** after BMS **P+** / **P-** (sense full pack voltage).
-2. I2C to Pi **pin 3 (SDA2)** and **pin 5 (SCL2)**. Those pins are I2C2, not I2C1. Address `0x64`. Confirm the `/dev/i2c-N` node on the image before trusting `telemetry.conf` ([Hardware Bring-Up To-Do](Hardware%20Bring-Up%20To-Do.md)).
-3. Calibrate SOC in software: 16.8 V = 100 %, 12.0 V = 0 % (`telemetry.conf`). After one full charge/discharge cycle, optionally set `battery_full_charge_counts` / `battery_empty_charge_counts` for coulomb counting.
+1. With the supply unplugged, check that 15 V and star ground are not shorted, on both sides of each fuse holder.
+2. Fit the **5 A logic fuse** only. Plug in the supply. Confirm about 15 V at the WAGO, then set the Mini560 to 5.1 V under light load **before** the Pi is attached.
+3. Unplug, wire the Pi and Arduino as in Step 5, and finish Step 7. Do not fit the 7.5 A motor fuse until section 1 of the [Hardware Bring-Up To-Do](Hardware%20Bring-Up%20To-Do.md) is checked.
+4. Once the motor fuse is in, watch the 15 V rail as D12 turns the motors on. Charging the Monster8 capacitors can pull the supply down for a moment. If the Pi restarts, stop and add inrush limiting at the high-side switch.
+5. Measure the supply current with all motors holding and with six dots firing. If it passes about 80 % of the supply's rating, fit a larger supply.
+
+Have someone qualified in electrical safety check the wiring before the motors are powered.
 
 #### Step 7 — Monster8 logic power
 
@@ -190,31 +181,32 @@ Tier data:
 2. Set Monster8 **5 V source jumper to USB only**. Remove the VIN-derived 5 V jumper. Both fitted will fight the Mini560 from the motor rail. STM32 logic then comes from the Pi USB port, which is fed by the Mini560, separate from VIN+.
 3. Connect **shielded USB-C (Monster8) → USB-A (Pi)** for Klipper serial. That cable's ground is why the motor cut has to be on VIN+, not VIN−.
 
-### **2.3 IP2368 Bi-Directional Power Path**
+### **2.3 Plug-In Supply**
 
-The IP2368 sits **in parallel** on the battery bus (BAT+ / BAT- tied to WAGO / star ground). It is not in series with the load. **Do not** wire USB-C → IP2368 → BMS as a series chain (older V4.9/V9 ASCII drawings looked like that).
+- **Why 15 V:** it is close to the old 14.8 V pack, so the motor currents in `printer.cfg` and the Mini560 input stay as they were. Product listings give the Monster8 V2 input as 12–24 V DC. Check the board's own manual.
+- **Why 8 A or more:** a rough estimate of 4 to 6 A for eight motors at the `printer.cfg` currents plus the Pi, Arduino, and speaker, with some to spare. The NEMA 14 part is not chosen, so this cannot be pinned down yet. Step 6 measures it.
+- **Buy, do not build:** use a sealed supply with a recognized safety mark (such as UL or ETL). An open-frame or bare-board supply puts wall voltage where hands can reach it.
+- **No backup:** pulling the plug stops the machine at once and unsaved work can be lost. Save and shut down first.
 
-- **Charging:** USB-C PD input → IP2368 → raises BAT+ to charge the 4S pack through the BMS.
-- **On battery:** IP2368 can boost/export USB-C power from the pack (useful for bench accessories).
-- **Shared bus:** BMS P+, IP2368 BAT+, fused motor rail, and fused logic rail all meet at the WAGO positive node.
+**Software note:** leave the LTC2944 off the bus. Without it, `braillatron-sentinel` reports the battery level as unknown and does not run the 20 % / 5 % shutdown policy. With one fitted, `telemetry.conf` would read this supply as a part-used battery, and a dip below about 12.2 V would shut the machine down.
 
-### **2.4 USB-C Panel Mount**
+### **2.4 DC Inlet Panel Mount**
 
-Use a **panel-mount USB-C receptacle** screwed to the enclosure, with 6–8 in pigtails to the IP2368 module. Keep the IP2368 module fixed inside the chassis; only the jack moves with the panel. This avoids flex fatigue on PD power traces.
+Screw the inlet to the enclosure so that pulling the cable loads the panel and not the wiring. Put it at the back, clear of the paper path. Do not feed 15 V into any USB port.
 
-### **2.5 TVS Diode (Not Battery Percentage)**
+### **2.5 TVS Diode**
 
-A TVS diode does **not** measure state of charge. It **clamps voltage spikes** on the 14.8 V rail caused by motor back-EMF, fuse blow, or inductive switching.
+A TVS diode **clamps voltage spikes** on the 15 V rail caused by motor back-EMF, fuse blow, or inductive switching.
 
-- **Recommended part:** SMBJ18A or P6KE18CA across P+ and P- at the distribution node (cathode to P+, anode to P-).
-- **Skeleton:** Optional — skip for first bench bring-up if budget is tight; add before mobile testing.
+- **Recommended part:** SMBJ18A or P6KE18CA across 15 V and star ground at the distribution node (cathode to 15 V, anode to ground).
+- **Fit it on the skeleton too.** A battery can absorb the energy that slowing motors push back. A plug-in supply usually cannot.
 
 ### **2.6 Thermal Fuse (Skeleton Prototype vs Production)**
 
-This V5.1 skeleton is a **prototype / breadboard without** the production thermal fuse. Drivers and cells use **individual heatsinks**, not a unified bar.
+This V5.1 skeleton is a **prototype / breadboard without** the production thermal fuse. Drivers use **individual heatsinks**, not a unified bar.
 
 - **Production (custom PCB / HAT):** unified aluminum bar across all eight TMC2209 drivers + **required** 85 °C non-resettable thermal fuse on the motor rail. Do not ship production hardware without it. V4.9/V9 still own that requirement; deferring it here does not cancel it.
-- **Skeleton:** **Defer** the 85 °C series thermal fuse, or place one only on the highest-risk conductor (BMS P+ lead) if you want a belt-and-suspenders prototype.
+- **Skeleton:** **Defer** the 85 °C series thermal fuse, or place one only on the highest-risk conductor (the motor +15 V lead) if you want a belt-and-suspenders prototype.
 
 ### **2.7 Motor-rail switch (high-side on VIN+)**
 
@@ -222,7 +214,7 @@ Monster8 VIN−, USB ground, and Pi ground are one net once the Klipper USB cabl
 
 | Node | Connection |
 |------|------------|
-| Switch input | Motor P+ after the 15 A fuse |
+| Switch input | Motor +15 V after the 7.5 A fuse |
 | Switch output | Monster8 VIN+ |
 | Monster8 VIN− | Star ground, directly |
 | Enable | Arduino D12, active high, with a pulldown |
@@ -307,8 +299,7 @@ Keep MPU wiring **under 10 cm** (24–26 AWG).
 
 | Device | Address | Pins |
 |--------|---------|------|
-| LTC2944 | 0x64 | SDA pin 3, SCL pin 5 |
-| DRV2605L | 0x5A | same bus |
+| DRV2605L | 0x5A | SDA pin 3, SCL pin 5 |
 
 Header pins 3 and 5 are **SDA2/SCL2 (I2C2)**. Bootstrap appends overlay `i2c1` to `/boot/dietpiEnv.txt` (not `armbianEnv.txt`). That overlay name does not match this header mux. Confirm with `i2cdetect` before using `/dev/i2c-1` ([Hardware Bring-Up To-Do](Hardware%20Bring-Up%20To-Do.md)).
 
@@ -362,7 +353,7 @@ Enable SPI3 + spidev overlay. Recommended wiring:
         ├── USB CDC ──► Arduino (protocol v1 @ 115200)
         │      HEARTBEAT + TELEMETRY relay
         │
-        └── I2C telemetry (LTC2944), I2S audio, SPI display
+        └── I2C haptics (DRV2605L), I2S audio, SPI display
 ```
 
 - **MotionService** (Pi) should emit **Klipper commands** via Moonraker's Unix socket or `~/printer_data/comms/moonraker.sock` — not Pi UART step pulses. Example mappings:
@@ -379,7 +370,7 @@ Authoritative: `shared/protocol.h`, `shared/protocol.md`.
 | Opcode | Direction | Purpose |
 |--------|-----------|---------|
 | `0x01` KEYBOARD_MATRIX | Arduino → Pi | Edge function keys |
-| `0x02` TELEMETRY | Pi → Arduino | Battery %, temp, limit flags |
+| `0x02` TELEMETRY | Pi → Arduino | Battery % and temp (sent as unknown on plug-in power), limit flags |
 | `0x03` SAFETY | Arduino → Pi | Freefall, comms loss, sensor failure |
 | `0x04` HEARTBEAT | Pi → Arduino | 500 ms liveness (`braillatron-ui`) |
 | `0x06` CHORD | Arduino → Pi | Braille dot mask |
@@ -387,7 +378,7 @@ Authoritative: `shared/protocol.h`, `shared/protocol.md`.
 
 **USB heartbeat:** `braillatron-ui` opens the Arduino CDC device and sends `HEARTBEAT` on the configured interval. The rail stays off until the first heartbeat. If heartbeats then stop for more than 3 s, the Arduino cuts the rail and latches that off until `CLEAR_FAULT`. A later heartbeat does not turn it back on.
 
-**TELEMETRY relay:** `braillatron-ui` reads `/run/braillatron/telemetry.json` (from `braillatron-sentinel`) and sends `TELEMETRY` frames to Arduino every 500 ms with battery and limit flags.
+**TELEMETRY relay:** `braillatron-ui` reads `/run/braillatron/telemetry.json` (from `braillatron-sentinel`) and sends `TELEMETRY` frames to Arduino every 500 ms with limit flags. Battery and temperature go out as unknown, because no fuel gauge is fitted.
 
 ### **4.3 Watchdog Keyboard & Debounce**
 
@@ -445,14 +436,14 @@ When `dev_mode=true` (bench builds), the app opens directly. On production image
 | Motor emboss dot 1–6 | `emboss_1` … `emboss_6` buzz |
 | Speaker 440 hertz sine | `speaker-test -f 440` |
 | Arduino button matrix | Prompts for physical key presses on the co-processor |
-| Battery percent | LTC2944 / `/run/braillatron/telemetry.json` |
-| Charging state | USB PD / IP2368 charge path |
-| LTC2944 temperature | Fuel-gauge die temp |
+| Battery percent | Not used on plug-in power. Expect `Battery: unread`. |
+| Charging state | Not used on plug-in power. Expect `no`. |
+| LTC2944 temperature | Not used on plug-in power. No gauge is fitted. |
 | Paper endstops (Klipper) | Moonraker `query_endstops` (`y_home`, `paper_edge`) |
 | DRV2605L haptic pulse | Output Hub haptic boundary effect |
 | Motion gate status | Reports `MotionGate::block_reason()` when blocked |
 
-Motor and emboss tests are **skipped** when MotionGate is blocked (freefall, comms loss, battery critical, etc.) except for status, telemetry, speaker, and button tests. Charging test: apply USB PD and confirm IP2368 charge LED plus rising cell voltage on LTC2944.
+Motor and emboss tests are **skipped** when MotionGate is blocked (freefall, comms loss, etc.) except for status, telemetry, speaker, and button tests.
 
 ### **4.9 Configuration Flags**
 
