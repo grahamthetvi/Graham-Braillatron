@@ -245,7 +245,7 @@ The project lead chose these in December 2026. They replace the "no feed key and
 | Info | Beep and pulse the status | Emboss a status page: version, connection, network name and address, paper and fault state, and a full-cell test line. Never the Wi-Fi password. |
 | Power switch, beside the inlet | Turns off the motors and the electronics | |
 
-A beeper and the pulse pad report status. Only Go may restart motion after Stop is released. The motor board's part of this is written and tested on a simulated machine. The buttons, beeper, and pulse pad are still to be written.
+A beeper and the pulse pad report status. Only Go may restart motion after Stop is released. This is written for both boards and tested on simulated ones, not on a real machine.
 
 ## Changes this needed in the software
 

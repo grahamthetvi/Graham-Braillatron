@@ -27,6 +27,7 @@ static void emit_status(emboss_spider *spider)
     spider->sent_state = state;
     spider->sent_fault = fault;
     spider->sent_valid = 1;
+    spider->pages_done += state == BRAILLATRON_JOB_DONE;
     spider->tx(spider->user, frame, n);
 }
 

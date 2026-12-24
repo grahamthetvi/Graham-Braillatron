@@ -27,6 +27,7 @@ typedef struct emboss_spider {
     braillatron_job_state sent_state;
     braillatron_fault_reason sent_fault;
     int sent_valid;
+    uint8_t pages_done;
     void *user;
     void (*tx)(void *user, const uint8_t *frame, size_t len);
 } emboss_spider;

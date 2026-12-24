@@ -131,16 +131,67 @@ static void queue_put(emboss_machine *machine, uint8_t opcode, uint8_t mask)
     machine->queue_len++;
 }
 
+static uint8_t report_bits(const emboss_machine *machine)
+{
+    return (uint8_t)((machine->power_seen ? EMBOSS_REPORT_POWER : 0u) |
+                     (machine->powered ? EMBOSS_REPORT_READY : 0u) |
+                     (machine->queue_len > 0 || machine->working ? EMBOSS_REPORT_BUSY : 0u));
+}
+
+static void report(emboss_machine *machine)
+{
+    uint8_t payload[EMBOSS_REPORT_BYTES];
+    uint8_t frame[16];
+    size_t n;
+
+    payload[0] = (uint8_t)emboss_pipeline_state(&machine->pipeline);
+    payload[1] = (uint8_t)machine->pipeline.fault;
+    payload[2] = report_bits(machine);
+    payload[3] = machine->spider.pages_done;
+    payload[4] = (uint8_t)machine->page_ops;
+    payload[5] = (uint8_t)(machine->page_ops >> 8);
+    machine->reported = payload[2] & (EMBOSS_REPORT_POWER | EMBOSS_REPORT_READY);
+    n = embosser_link_encode(frame, sizeof frame, EMBOSS_LINK_OP_REPORT, payload, sizeof payload);
+    machine->hal.link_write(machine->hal.user, frame, n);
+}
+
+/* Zero, and a fault, if some of the page never arrived. */
+static int whole_page(emboss_machine *machine, const uint8_t *payload, uint8_t len)
+{
+    unsigned got = machine->page_ops;
+
+    machine->page_ops = 0;
+    if (len != 2 || (payload[0] | (unsigned)payload[1] << 8) == got ||
+        emboss_pipeline_state(&machine->pipeline) == BRAILLATRON_JOB_FAULT) {
+        return 1;
+    }
+    machine->queue_len = 0;
+    emboss_pipeline_fault(&machine->pipeline, BRAILLATRON_PRINT_FAULT_MOTION);
+    return 0;
+}
+
 static void take_message(emboss_machine *machine, uint8_t opcode, const uint8_t *payload,
                          uint8_t len)
 {
     switch (opcode) {
     case EMBOSS_LINK_OP_HEARTBEAT:
         emboss_spider_message(&machine->spider, opcode, payload, len, now_ms(machine));
+        report(machine);
         break;
     case EMBOSS_LINK_OP_CELL:
         if (len == 1) {
+            machine->page_ops++;
             queue_put(machine, opcode, payload[0]);
+        }
+        break;
+    case EMBOSS_LINK_OP_NEWLINE:
+        machine->page_ops++;
+        queue_put(machine, opcode, 0);
+        break;
+    case EMBOSS_LINK_OP_FORMFEED:
+    case EMBOSS_LINK_OP_FINISH:
+        if (whole_page(machine, payload, len)) {
+            queue_put(machine, opcode, 0);
         }
         break;
     case EMBOSS_LINK_OP_CLEAR_FAULT:
@@ -148,9 +199,11 @@ static void take_message(emboss_machine *machine, uint8_t opcode, const uint8_t 
             break; /* a repeat of one that has already worked */
         }
         machine->queue_len = 0;
+        machine->page_ops = 0;
         queue_put(machine, opcode, 0);
         break;
     case EMBOSS_LINK_OP_CANCEL:
+        machine->page_ops = 0;
         machine->queue_len = 0; /* it belongs to the page that was stopped */
         queue_put(machine, opcode, 0);
         break;
@@ -247,6 +300,9 @@ static void service(void *user)
     read_link(machine);
     watch_paper(machine);
     emboss_spider_poll(&machine->spider, now_ms(machine));
+    if ((report_bits(machine) & (EMBOSS_REPORT_POWER | EMBOSS_REPORT_READY)) != machine->reported) {
+        report(machine);
+    }
     if (machine->motion.guard) {
         machine->motion.guard = 0;
         emboss_pipeline_fault(&machine->pipeline, BRAILLATRON_PRINT_FAULT_MOTION);
@@ -314,10 +370,17 @@ void emboss_machine_run(emboss_machine *machine)
     }
     opcode = machine->queue[machine->queue_head].opcode;
     mask = machine->queue[machine->queue_head].mask;
+    if (!machine->spider.armed && opcode != EMBOSS_LINK_OP_CLEAR_FAULT &&
+        opcode != EMBOSS_LINK_OP_CANCEL &&
+        emboss_pipeline_state(&machine->pipeline) != BRAILLATRON_JOB_FAULT) {
+        return; /* the page waits for a heartbeat; without one it would be lost */
+    }
     machine->queue_head = (machine->queue_head + 1) % EMBOSS_QUEUE;
     machine->queue_len--;
     set_idling(machine, 0);
+    machine->working = 1;
     emboss_spider_message(&machine->spider, opcode, &mask,
                           opcode == EMBOSS_LINK_OP_CELL ? 1 : 0, now_ms(machine));
+    machine->working = 0;
     machine->busy_us = now_us(machine);
 }

@@ -39,6 +39,10 @@ typedef struct emboss_radio {
     int finish_wanted;
     int faulted;
     int repeat_wanted;
+    int beats;          /* heartbeats since the page was complete */
+    uint8_t spider_done; /* pages the Spider has finished, as far as we heard */
+    int spider_done_known;
+    uint8_t pages_done; /* pages finished here; it wraps */
 } emboss_radio;
 
 void emboss_radio_init(emboss_radio *radio,
@@ -62,11 +66,23 @@ void emboss_radio_finish(emboss_radio *radio);
 void emboss_radio_on_status(emboss_radio *radio, braillatron_job_state state,
                             braillatron_fault_reason fault);
 
+/*
+ * Every report frame from the Spider goes here. It makes up for a lost message:
+ * a fault or a go-ahead we did not hear, a finished page we did not hear about,
+ * or a page end that never reached the Spider.
+ */
+void emboss_radio_on_report(emboss_radio *radio, const uint8_t *payload, uint8_t len);
+
+/* Zero when everything taken so far has been embossed. */
+int emboss_radio_busy(const emboss_radio *radio);
+
 /* Someone pressed Go after a fault. Clears it and repeats the page. */
 void emboss_radio_resume(emboss_radio *radio);
 
 /* Someone held Go. Forgets the job and clears any fault. */
 void emboss_radio_cancel(emboss_radio *radio);
+/* Forgets the job and tells the Spider nothing. */
+void emboss_radio_forget(emboss_radio *radio);
 
 /* Someone pressed Paper. Ejects to the next page top. Zero if a job is under way. */
 int emboss_radio_paper(emboss_radio *radio);

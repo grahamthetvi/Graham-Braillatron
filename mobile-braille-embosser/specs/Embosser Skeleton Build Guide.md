@@ -4,7 +4,7 @@
 
 Building the full notetaker with keys and apps instead? Use the [Skeleton Prototype V5.1 Build Guide](Skeleton%20Prototype%20V5.1%20Build%20Guide.md). The parts lists are different, so do not mix them.
 
-> **Status, December 2026:** designed, not built. The motor firmware for this head is written, but it has run only on simulated machines, never on a real board or motor. Do not power the motors on the assembled machine until Part 6 says so. The 30 N per dot behind every motor and beam size is an assumption, so start with Stage 1.
+> **Status, December 2026:** designed, not built. The firmware for both boards is written, but it has run only on simulated machines, never on a real board or motor. Do not power the motors on the assembled machine until Part 6 says so. The 30 N per dot behind every motor and beam size is an assumption, so start with Stage 1.
 
 ## Where each answer lives
 
@@ -153,16 +153,17 @@ This assignment is proposed and untested. These inputs are shared with the drive
 
 ### Buttons and beeper, on the ESP32-S3
 
-| Signal | Notes |
-| --- | --- |
-| Paper, Info | Switch to ground |
-| Go | The second pole of the Go switch, to ground. It must not touch the relay pole, which carries 24 V. |
-| Beeper | Use a switched 5 V output, not a bare pin |
-| Pulse pad | Two coin motors from 5 V, each through its own 27 Ω, ½ W resistor, switched together by a transistor with a diode across the motors. Never run them straight from a pin. The resistor assumes about 75 mA per motor, so measure 3.0 V or less across each one while it runs. |
-| Link to the Spider | Three wires to the Spider's Raspberry Pi plug: the ESP32-S3's TX to **RX (PA10)**, its RX to **TX (PA9)**, and ground. That plug also carries 5 V. Leave those pins empty. 115200 baud, frames in `embosser_link.h`. |
-| Computer | The rear USB socket, data wires only |
+| Signal | Pin | Notes |
+| --- | --- | --- |
+| Paper | GPIO4 | Switch to ground |
+| Info | GPIO5 | Switch to ground |
+| Go | GPIO6 | The second pole of the Go switch, to ground. It must not touch the relay pole, which carries 24 V. |
+| Beeper | GPIO7 | Use a switched 5 V output, not a bare pin. High means on. |
+| Pulse pad | GPIO15 | Two coin motors from 5 V, each through its own 27 Ω, ½ W resistor, switched together by a transistor with a diode across the motors. Never run them straight from a pin. The resistor assumes about 75 mA per motor, so measure 3.0 V or less across each one while it runs. |
+| Link to the Spider | GPIO17, GPIO18 | Three wires to the Spider's Raspberry Pi plug: **GPIO17 to RX (PA10)**, **GPIO18 to TX (PA9)**, and ground. That plug also carries 5 V. Leave those pins empty. 115200 baud, frames in `embosser_link.h`. |
+| Computer | GPIO19 (D−), GPIO20 (D+) | The rear USB socket, data wires only. On a DevKitC-1 this is the socket marked **USB**, not the one marked UART. |
 
-The ESP32-S3 pins are **not chosen yet**. Write them here once they have been tried on the bench.
+These pins are proposed and untested. They are for an ESP32-S3-DevKitC-1. The buttons need no resistors, because the firmware switches on the board's own. The pins are set at the top of [`main.cpp`](../firmware-embosser/esp32/src/main.cpp).
 
 ### What the controls do
 
@@ -188,6 +189,7 @@ The ribbed pad just behind Go shakes with the beeper, so a deaf-blind user can f
 | Two short pulses every 5 seconds | Out of paper. Load more, then press Go. |
 | Two long pulses every 5 seconds | A fault. Something needs checking before Go. |
 | Three short pulses, once | Page finished |
+| One short pulse, then one long | The answer to a button when nothing is wrong and there is nothing to do |
 
 Pressing Info repeats the current pattern straight away. The status page needs working paper, so when paper is the problem, holding Info must give the paper or fault pattern instead.
 
@@ -245,7 +247,7 @@ The code in [`firmware-embosser/`](../firmware-embosser/) has two halves:
 | Board | State |
 | --- | --- |
 | Spider (motors and sensors) | **Written, but never run on a real board.** It has printed correct pages on a simulated machine, and the finished program has run on a simulated chip. |
-| ESP32-S3 (files, buttons, beeper) | The page logic is written and tested. The buttons, beeper, pulse pad, USB, and Wi-Fi are **still to be written**, so the machine cannot print a file yet. |
+| ESP32-S3 (files, buttons, beeper) | **Written, but never run on a real board.** The finished program has run on a simulated chip and printed a file through the simulated machine, with Go and Stop. That simulated chip has no USB or Wi-Fi, so those two have only been compiled. The web page has been tried in a browser. |
 
 ### What the code does now
 
@@ -272,20 +274,20 @@ These rules have tests. Change one and a test should fail.
 | Stop if the press sensor changes at the wrong angle | The press motor has slipped. |
 | Lower the holding current after 1 minute with nothing to print | So the motors do not sit and heat up. |
 | Send the Spider one page at a time | The ESP32-S3 keeps that page until the Spider says it is done, so it can repeat it. |
+| Count the cells and lines of each page on both boards | If a message is lost on the wires, the counts differ, and the page is printed again after Go. |
+| Ignore a Go that was already down when the machine stopped, or when Stop was released | The relay does not cover someone already holding Go. They have to let go and press again. |
+| After Go, ask the Spider for up to 2 seconds | The relay and the drivers need about half a second to be ready. |
+| Beep and pulse for 1.1 seconds before every job, and after every Go | So hands can move away. |
+| Never clear a fault over USB or Wi-Fi | Only a person at the machine may start it again. |
+| Store the whole file before printing, one file at a time, and wipe it afterwards | A lost connection cannot leave half a document on paper. |
+| Refuse Word, PDF, and other files that are not braille | They would print as nonsense. |
 
 The timing is in [`emboss_cycle`](../firmware-embosser/emboss_cycle.h). On a simulated machine, 33 cells of sample text take 4.33 seconds and 33 full cells take 4.62 seconds. With the real step pulses added, a page averages 4.47 seconds a line. Those use design figures, not measurements.
 
-### Still to be written
+### Still to do
 
-All of this is on the ESP32-S3, except the last row.
-
-| Needed | Why |
-| --- | --- |
-| Read the buttons. Ignore a Go that was pressed or held before the stop. | The relay does not cover someone already holding Go. |
-| After Go, send clear-fault again every 0.2 s for up to 2 s, until the Spider answers | The Spider refuses it until the relay has closed and the drivers are set up, which takes about half a second. |
-| Beep and pulse for at least 1 second when Go is accepted | The Spider holds still for that time, but it has no beeper. |
-| Receive files over USB and Wi-Fi | |
-| Measure the paper moved by one feed motor turn | The code uses 31.75 mm, from the 3D model. |
+- Measure the paper moved by one feed motor turn. The code uses 31.75 mm, from the 3D model.
+- Try USB and Wi-Fi on a real board.
 
 ### Putting the firmware on the Spider
 
@@ -315,6 +317,52 @@ This needs the bootloader the board is sold with. FYSETC moved its start address
 
 If a motor turns the wrong way, set `.reverse = 1` for it in [`emboss_machine.c`](../firmware-embosser/emboss_machine.c). Check that each driver's two sense resistors are marked `R110`. If not, change `sense_mohm` there, or the motor current will be wrong.
 
+### Putting the firmware on the ESP32-S3
+
+Load both boards from the same copy of this project. The messages between them must match.
+
+1. Install [PlatformIO](https://platformio.org/): `pip install platformio`. It works on Windows, Mac, and Linux.
+2. Take the board out of the machine, or switch the machine off and unplug the Spider's link.
+3. Plug the computer into the socket marked **UART**. In `firmware-embosser/esp32/`, run `pio run -t upload`.
+4. Move the cable to the socket marked **USB**. That one is for printing.
+
+If your board has only one USB socket, hold its BOOT button while you plug it in, then upload. Later on, send `BRFSET update` first instead.
+
+### Sending it a file
+
+Files are braille files that end in `.brf`, up to 2 MB, laid out for 33 cells and 27 lines.
+
+| Way | How |
+| --- | --- |
+| **USB cable** | Send the file to the embosser's serial port. On Windows, find the COM number in Device Manager, then run `copy /b file.brf \\.\COM5` in Command Prompt. On a Mac or Linux, use the command below. The file ends after 1.5 seconds of quiet. Wait until it has printed before you send the next one. |
+| **Web page** | Open `http://braillatron.local` on the same network. Choose the file, then Print. The page works with a keyboard and has labels for a screen reader. |
+| **Port 9100** | For programs that print to a network address. The file ends when the connection closes. |
+
+On Linux the port is usually `/dev/ttyACM0`. On a Mac it starts with `/dev/cu.usbmodem`. `raw -echo` stops the computer from changing the file.
+
+```bash
+(stty raw -echo; cat file.brf) < /dev/ttyACM0 > /dev/ttyACM0
+```
+
+If the machine is ready, it gives one long pulse and starts. If it is stopped, the file waits for Go.
+
+**Use the USB cable for private student documents.** Files sent over Wi-Fi are not encrypted, and anyone on the same network can print. The embosser never sends a file back out, and it wipes each one after printing.
+
+### Setting up Wi-Fi
+
+Open the embosser's serial port in a serial terminal. The speed does not matter. Type a line and press Enter. The answers are plain text, and each starts with `BRFSAY`.
+
+| Type this | What it does |
+| --- | --- |
+| `BRFSET` | Lists these commands |
+| `BRFSET network NAME` | Saves the network name |
+| `BRFSET password PASSWORD` | Saves its password, 8 to 63 characters |
+| `BRFSET info` | Shows the state, the network, and the web address. Never the password. |
+| `BRFSET forget` | Forgets the network and turns Wi-Fi off |
+| `BRFSET update` | Gets a board with one USB socket ready for new firmware |
+
+It joins ordinary 2.4 GHz networks with a name and a password. It cannot join a school network that asks each person to sign in. Ask the school's IT staff for a guest or device network, and do not use your own login. The password is kept on the board without encryption, so use `BRFSET forget` before the machine changes hands.
+
 **Bench checks before the firmware may run the assembled machine**, all with loose motors:
 
 - [ ] Each motor turns the right way and the right distance.
@@ -323,8 +371,10 @@ If a motor turns the wrong way, set `.reverse = 1` for it in [`emboss_machine.c`
 - [ ] The carriage switch changes about 1 mm before the carriage's stop, with room to spare. The firmware parks the carriage 1 mm past that point at the end of every line.
 - [ ] Stop kills all five motors in the middle of a move. Releasing it moves nothing for a full minute, until Go is pressed. The same is true of each window switch and each feed cover switch.
 - [ ] Turning the power off and on moves nothing until Go is pressed.
+- [ ] Holding Go while Stop is released, a window is closed, or the power is switched on moves nothing.
+- [ ] Every start comes with a long pulse of at least 1 second before anything moves.
 - [ ] Unplugging the link between the boards stops the motors.
-- [ ] A one-page file finishes with the right number of cells and lines.
+- [ ] A one-page file finishes with the right number of cells and lines, over USB, over the web page, and through port 9100. A 100-page file over USB loses nothing.
 - [ ] Stop in the middle of a page, then Go: that sheet comes out, and the whole page prints again.
 - [ ] A braille reader finds no half-made cells and no shifted columns on a page of full cells.
 - [ ] Each pulse pattern can be felt and told apart with the panel screwed down.
@@ -431,9 +481,8 @@ By calculation, this puts the middle of the first line about 9 mm below the top 
 
 - The real force for one dot, and the pin width (Stage 1)
 - The cell spacing. This build uses 6.0 mm cells with 2.5 mm between dots. The Library of Congress book standard uses 6.2 mm and 2.34 mm. Changing it means new wheel holes, new groove spacing, and a new wheel gap, so have braille readers decide before those are made.
-- The ESP32-S3 pin numbers
 - Whether the cover and window switches need to be safety interlock switches, which the qualified person decides
 - Exact stop button, relay, switches, inlet, converter, and motor part numbers
 - Real supply current
 - Whether the pulse pad can be felt clearly through the finished panel. Have deaf-blind users judge it on the bench, and choose the patterns with them.
-- How a user gives the machine its Wi-Fi details. The current plan sends them over USB.
+- An easier way to give the machine its Wi-Fi details than typing them over USB

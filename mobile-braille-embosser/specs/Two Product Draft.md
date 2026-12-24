@@ -205,7 +205,7 @@ The motor section is chosen: a FYSETC Spider for the steps, one ESP32-S3 for Wi-
 
 1. **Spider UART.** The frame is landed in `shared/embosser_link.h`. Still open: which Spider UART pins the cable uses. The step ISR that clocks a cell out is also still open; the counts it must emit are in `emboss_steps.h`.
 2. **Octopus as the alternate.** Decided. Use a BTT Octopus only when a Spider cannot be sourced. The step list addresses sockets 0–7, not one board’s silkscreen names.
-3. **Wi-Fi bring-up.** Decided. Credentials arrive over the USB serial link. An access point is not part of this slice. The join itself is still unwritten.
+3. **Wi-Fi bring-up.** Decided. Credentials arrive over the USB serial link. An access point is not part of this slice. The code is in `firmware-embosser/esp32/`, and has not run on a real board.
 4. **Job size.** Decided. Stream line by line. `queued` stays reserved for a later spool. There is no flash chip in this slice.
 5. **Local keys.** Decided. Headless. No feed key and no cancel key.
 6. **Sensors.** Decided: the same TCST2103 home and TCRT5000 paper-edge parts. `emboss_pipeline_set_paper_present(0)` faults the job and emits no steps. Until that call, no sensor is fitted and motion runs. Endstop pin numbers, and reverse-to-edge homing, stay open.

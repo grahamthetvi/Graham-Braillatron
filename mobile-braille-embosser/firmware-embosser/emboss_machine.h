@@ -5,6 +5,8 @@
  * Messages are read all the time, even in the middle of a move. A heartbeat is
  * taken at once. Cells wait in a queue that holds a full page. Clear-fault and
  * cancel throw away what is still waiting, because it belongs to the old page.
+ * A page whose end does not match what was received has lost a message. That is
+ * a fault, so nobody is handed a page with a missing cell.
  *
  * Nothing moves until motor power is there, all five drivers have confirmed
  * their settings, someone has pressed Go (clear-fault), and a heartbeat has
@@ -57,6 +59,9 @@ typedef struct emboss_machine {
     } queue[EMBOSS_QUEUE];
     size_t queue_head;
     size_t queue_len;
+    uint16_t page_ops;     /* cells and newlines received of a page that has not ended */
+    int working;           /* a message is being carried out */
+    uint8_t reported;      /* the power bits in the last report */
     int powered;           /* motor power is there and the drivers are set up */
     int power_low_run;
     int power_seen;

@@ -35,6 +35,21 @@ jobs:
       - name: Compile the embosser's motor board firmware
         run: make -C mobile-braille-embosser/firmware-embosser spider
 
+  esp32:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PlatformIO
+        run: pip install platformio==6.2.0
+
+      - name: Compile the embosser's ESP32-S3 firmware
+        run: make -C mobile-braille-embosser/firmware-embosser esp32
+
   firmware:
     runs-on: ubuntu-latest
     steps:
