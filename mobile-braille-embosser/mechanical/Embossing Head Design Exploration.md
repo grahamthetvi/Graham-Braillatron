@@ -94,6 +94,29 @@ Do stage 1 first. It needs no motors and takes an afternoon. If a dot needs much
 
 Dot quality should be judged by braille readers, not only with calipers. The target is the Library of Congress book standard: 0.48 mm tall and 1.44 mm wide at the base.
 
+## Safety review of the concept D model
+
+A design review in December 2026 looked for ways the machine could hurt someone or start a fire. It is not an engineer's approval, it can miss things, and nothing has been built. Someone qualified in electrical and machine safety should check the machine before it is powered, and again before a student uses it.
+
+| Found | Changed in the model or build steps |
+| --- | --- |
+| Lithium pack with unfused wires near the cells, an unsettled charger, and no place to mount it | Certified 15 V, 5 to 6 A plug-in supply, no battery, 5 A motor fuse. The project lead confirmed the machine does not need to be portable. |
+| No stop control drawn or listed, and windows that came off by hand | Latching stop button that breaks the motor supply directly, a switch on each window, and screws that need a tool |
+| A 12 mm gap behind the reading easel, 13 mm slots under the windows, an open underside, and an open 21 mm motor hole | Easel closed down to the rear bar, vented floor panel added, hole removed. The widest opening found is now 3.2 mm, apart from the 3 mm paper slit. |
+| Raw metal edge where a reader's hands and forearms rest | Edge rolled over a 9.5 mm radius, and a step to round every cut edge |
+| Hardened pins driven in with a mallet | Pressed with a vise and soft jaws, wearing safety glasses |
+
+Still open:
+
+- **Stop button rating.** The listed contacts take about 4 to 5 A for motor loads, and the motors are estimated to draw 4 to 5 A. Measure the real current, or choose a higher-rated button, before relying on it.
+- **Restart.** The new firmware must not start motion by itself when motor power comes back after a stop.
+- **Window switches.** Someone can hold one in by hand with the window off. Press stop and unplug first.
+- **Bought parts.** Button, switch, inlet, fuse holder, and controller sizes are typical figures. Measure the real parts before printing either box.
+- **Press travel.** Clearance was sampled at 13 press positions, not proven for the whole turn.
+- **Metal fatigue** and the motor mount's temperature on a long run have not been checked.
+
+The V5.1 build guide and the hardware to-do list still describe a battery.
+
 ## Changes this needs in the software
 
 None of these have been made.
