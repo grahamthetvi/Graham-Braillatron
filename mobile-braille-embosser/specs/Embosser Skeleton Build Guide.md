@@ -38,7 +38,7 @@ Where this guide and the 3D model disagree about a part or a dimension, the mode
 | Zero the carriage | KW11 micro switch | 1 |
 | See the edge of the paper | TCRT5000 reflective sensor | 1 |
 | Cut motor power | 40 mm red latching stop button with two normally closed contacts | 1 |
-| Cut motor power when a window is off | 10 A micro switch | 2 |
+| Cut motor power when a window is off or a feed cover is open | Micro switch with a lever, 10 A at 30 V **DC** | 4 |
 | Keep the motors off until someone presses Go | Two-pole relay and socket, contacts rated at least 10 A at 24 V DC, coil rated by its maker for continuous 15 V, with a diode across the coil | 1 |
 | Turn the machine off | Latching rocker switch rated at least 10 A at 24 V **DC** | 1 |
 | Protect the wiring | 5 A slow-blow fuse (all power), 1 A slow-blow fuse (electronics), both 32 V DC or more | 1 each |
@@ -55,7 +55,7 @@ Frame, printed parts, bearings, belts, and screws are on the shopping list in th
 
 **Check the printer's bed.** The control panel and its body are 232 mm long in the December 24 model.
 
-**Do not print from the model yet.** Its paper path is being reworked. Ask the project lead which version to build.
+**Do Stage 1 before you print or cut anything.** The model's paper path is finished, but the pin width, dot size, and cell spacing wait for the one-dot test and for braille readers.
 
 **Measure the stop button's load.** Small stop buttons are often rated for only 4 to 5 A with motors, and these motors are estimated to draw about that much. Buy one with a higher DC rating, or measure the real current first.
 
@@ -73,20 +73,22 @@ Frame, printed parts, bearings, belts, and screws are on the shopping list in th
               │
        [power switch]
               │
-              ├──► [stop button] ──► [front window switch] ──► [rear window switch] ──► [relay] ──► Spider PWR IN +
-              │      both contacts in series                                                          (five motors)
+              ├──► [left cover switch] ──► [right cover switch] ──► [stop button, both contacts in series] ──┐
+              │                                                                                              │
+              │      ┌───────────────────────────────────────────────────────────────────────────────────────┘
+              │      └──► [front window switch] ──► [rear window switch] ──► [relay] ──► Spider PWR IN + (five motors)
               │
               └──► [1 A fuse] ──► [15 V to 5 V converter] ──► USB 5 V ──► ESP32-S3
                                                                     └──► Spider USB (logic only)
 ```
 
-**What the relay does.** Its coil is fed only from the wire after the rear window switch. That feed goes through either the relay's own second contact or one pole of the Go button. When Stop, a window switch, or the power switch opens, the relay drops out and is meant to stay out. Closing the switch again should do nothing until someone presses Go. Its limit: if someone is holding Go down while Stop is released, the relay pulls in straight away.
+**What the relay does.** Its coil is fed only from the wire after the rear window switch. That feed goes through either the relay's own second contact or one pole of the Go button. When Stop, a cover switch, a window switch, or the power switch opens, the relay drops out and is meant to stay out. Closing the switch again should do nothing until someone presses Go. Its limit: if someone is holding Go down while Stop is released or a feed cover is closed, the relay pulls in straight away.
 
 So the motors have no power each time the machine is switched on. **Press Go once to make it ready.**
 
 Rules that keep the stop button working:
 
-1. **PWR IN + is reached only through the stop button, both window switches, and the relay.** No bypass wire or program may stand in for any of them, and the relay never replaces the stop button's own contacts.
+1. **PWR IN + is reached only through both cover switches, the stop button, both window switches, and the relay.** No bypass wire or program may stand in for any of them, and the relay never replaces the stop button's own contacts.
 2. **Leave BED IN empty.** It is for a heated bed.
 3. **Leave the 24V / 48V / GND plug beside motor sockets M1 and M2 empty.** On the V2.3 diagram it is a separate supply for those two sockets. This build uses M3 to M7 instead.
 4. **Set the Spider's 5 V jumper to USB5V, not DC5V.** Fit one position only. The board's logic then stays on when Stop is pressed, and no motor power is needed to keep it running.
@@ -98,8 +100,8 @@ These rules were read from FYSETC's [V2.3 wiring and pinout diagrams](https://gi
 ### Running the wires
 
 - Use 18 AWG for the motor supply. Keep the button and sensor wires away from it.
-- **Keep the wire going out to Stop apart from the wire coming back from the rear window switch.** Give each its own sleeve and its own hole. If those two rub through and touch, Stop and both window switches are bypassed, and nothing shows it.
-- Tie every wire down, clear of the carriage, belts, and wheels over their full travel. Follow the route in the model.
+- **Keep the wire going out to Stop apart from the wire coming back from the rear window switch.** Give each its own sleeve and its own hole. If those two rub through and touch, Stop and both window switches are bypassed, and nothing shows it. The same goes for the wire to the left cover switch: if it touches any later wire in the chain, every switch between them is bypassed.
+- Tie every wire down, clear of the carriage, belts, and wheels over their full travel. Follow the route in the model. The wire between the two cover switches runs along the five clips under the front bar.
 - Connect the metal frame to minus at **one** point beside the inlet, on bare metal. A bare + wire that touches the frame should then blow a fuse. Bond any metal part that paint or plastic insulates from the frame.
 
 ---
@@ -128,7 +130,7 @@ This assignment is new and untested. [`emboss_steps.h`](../firmware-embosser/emb
 | Y_MIN | Wheel B zero | Slotted sensor |
 | Z_MIN | Press zero | Slotted sensor |
 | X_MAX | Motor supply present | From PWR IN + through 39 kΩ, with 10 kΩ and 100 nF from the input to ground. That gives about 3.1 V at 15 V. Measure 3.3 V or less before connecting it. **Never connect 15 V to a board pin.** |
-| Y_MAX | Paper edge | Reflective sensor |
+| Y_MAX | Paper edge | Reflective sensor, 20.6 mm ahead of the feed pins. Once it sees no paper, at most one more 10 mm line feed is safe. |
 | Z_MAX | Carriage zero | Micro switch. This socket has a voltage-converting circuit, and a jumper sets its supply pin. Use only its signal and ground pins. |
 
 This assignment is proposed and untested. These inputs are shared with the drivers' DIAG pins, so leave the DIAG jumpers off.
@@ -198,8 +200,8 @@ Stage 3 can run at the same time as Stages 1 and 2, with different students. Fin
 
 Do these with the supply unplugged and a multimeter that beeps. Take the fuses out when you finish.
 
-1. Fit both fuses and turn the power switch on. Hold in both window switches. Inlet + to the relay's input terminal should beep.
-2. Press Stop. It should go quiet. Release Stop, then let go of each window switch in turn. Each one should make it go quiet.
+1. Fit both fuses and turn the power switch on. Hold in both window switches and close both feed covers. Inlet + to the relay's input terminal should beep.
+2. Press Stop. It should go quiet. Release Stop, then let go of each window switch and lift each feed cover, one at a time. Each one should make it go quiet.
 3. With everything closed, inlet + to PWR IN + should stay quiet, because the relay is open.
 4. With Stop pressed, inlet + to the converter's input should still beep.
 5. Turn the power switch off. Both paths should go quiet.
@@ -214,7 +216,7 @@ Do these with the supply unplugged and a multimeter that beeps. Take the fuses o
 2. Check for 5.0 to 5.1 V at the converter's output.
 3. Release Stop. The wire to PWR IN + should stay at 0 V.
 4. Press Go. That wire should read about 15 V and stay there.
-5. Press Stop, then release it. The wire should drop to 0 V and stay there until Go is pressed again. Repeat with each window switch and with the power switch.
+5. Press Stop, then release it. The wire should drop to 0 V and stay there until Go is pressed again. Repeat with each window switch, each feed cover, and the power switch.
 
 ---
 
@@ -257,7 +259,7 @@ These rules have tests. Change one and a test should fail.
 
 - [ ] Each motor turns the right way and the right distance.
 - [ ] Each sensor and button is read correctly, including when unplugged.
-- [ ] Stop kills all five motors in the middle of a move. Releasing it moves nothing for a full minute, until Go is pressed. The same is true of each window switch.
+- [ ] Stop kills all five motors in the middle of a move. Releasing it moves nothing for a full minute, until Go is pressed. The same is true of each window switch and each feed cover switch.
 - [ ] Turning the power off and on moves nothing until Go is pressed.
 - [ ] Unplugging the link between the boards stops the motors.
 - [ ] A one-page file finishes with the right number of cells and lines.
@@ -271,7 +273,8 @@ These rules have tests. Change one and a test should fail.
 ## Part 7: Before anyone uses it
 
 - [ ] A person qualified in electrical and machine safety has checked the finished machine **before it is first powered**, and again before a student uses it.
-- [ ] Every guard, window, and cover is on and held by screws that need a tool.
+- [ ] Every guard, window, and fixed cover is on and held by screws that need a tool. Only the two feed covers open by hand.
+- [ ] Lifting either feed cover stops all five motors before a 6 mm drill shank fits under its inside edge. Closing it moves nothing until Go is pressed.
 - [ ] Every cut metal edge is rounded. A cloth run along it does not snag.
 - [ ] The carriage motor's mount has been checked for heat on a long run. Stop above 70 °C.
 - [ ] The stop test above has been repeated on the assembled machine, in the middle of a page.
@@ -280,29 +283,69 @@ These rules have tests. Change one and a test should fail.
 
 **Every time it is switched on:** press Go, wait for it to be ready, then press Stop and release it. Nothing should move until Go is pressed again. If anything does, turn it off and do not use it.
 
-**Before opening it, every time:** press Stop, turn the power switch off, and pull the plug out of the machine. Wait a minute, because motors can be hot. The window switches are a backup, not a way to turn it off.
+**To load paper:** press Stop, then open only the two feed covers.
+
+**Before opening anything that takes a tool, every time:** press Stop, turn the power switch off, and pull the plug out of the machine. Wait a minute, because motors can be hot. The switches on the windows and feed covers are a backup, not a way to turn it off.
 
 ---
 
-## Unfinished: the paper path in the 3D model
+## The paper path
 
-**None of these changes are in the model yet.** Settle them before making the feed parts. Distances are measured from the model, with the embossing bar at zero.
+The 3D model now has a finished paper path (December 24, 2026). It has been checked on a computer only. Nothing has been built, and no real paper has been through it. Distances are measured from the embossing bar, back toward the front of the machine.
 
-| Problem | Change needed |
+![The feed table seen from above and in front. Two yellow covers sit over the orange feed wheels, one at each side. The right one is folded open and lies flat on the table, so its wheel's pins show. The left one is closed.](../mechanical/images/feed-covers.png)
+
+| Problem | What the model has now |
 | --- | --- |
-| The paper sensor sits after the feed pins (34 mm before the bar, with the pins 48 mm before it). When the paper runs out, the sheet can leave the pins and stall before the sensor sees its end. | Move the sensor ahead of the pins. |
-| Nothing holds the paper up across the 27 mm between the two paper tables, except where the 66 mm wide shoe is. | Support the paper there without getting in the way of the moving carriage. |
-| The covers over the feed pins are screwed on, so nobody can load paper without a tool. | Covers that open by hand and can be found and used by touch. |
-| The paper cannot be moved by hand. | A hand knob, if it can be done as described below. |
+| The paper sensor sat after the feed pins, so a sheet could leave the pins before the sensor saw its end. | The sensor is 68.6 mm before the bar, 20.6 mm ahead of the pins (48 mm before the bar). By calculation, one 10 mm line feed is still safe after the sensor sees the end. |
+| Nothing held the paper up across the 27 mm between the two tables, except at the 66 mm wide shoe (the small moving plate that carries the paper under the bar). | Both tables reach in, which leaves a 16 mm gap. The shoe is narrower from front to back, with 1 mm to each table. The easel's edge slopes down 0.7 mm, so slightly curled paper should ride up over it. |
+| The covers over the feed pins needed a tool. | Two hinged covers open by hand. Each has a ribbed tab at the front, folds flat on the table, and clicks when it is closed. |
+| The paper could not be moved by hand. | **No knob.** See below. |
 
-Two hazards to design out at the same time:
+**Stiffeners.** The table edges now pass about 1 mm above the moving arms. By a computer strength estimate, a firm 50 N push (about 5 kg) would have bent the easel's edge 1.5 mm and the feed table's 0.8 mm. A length of aluminum angle (an L-shaped bar) under each one brings that down to about 0.6 mm and 0.4 mm. The estimate treats each angle and its table as one piece, so press on the real ones while someone pushes the carriage by hand.
 
-- **Open covers.** The present guards need a tool, and only the front and rear windows have cut-off switches. Measure what a finger can reach with a cover open. If it can reach anything that moves, give each cover a switch in the same loop as the window switches.
-- **The knob.** The feed motor would turn it, so it could move under a hand or catch a sleeve or hair. Use a smooth, shrouded knob that connects only while it is pushed in, or leave it out.
+**Why there is no knob.** Both ends of the feed shaft are closed in: one by the belt and the control panel, the other by the power box. A knob that connects only while it is pushed in would need a moving clutch through one of those boxes. Anywhere else, it would be a turning part near hands. With a cover open, the motors are meant to have no power, so the feed wheels can be turned with a finger instead. How easily they turn has not been tested. The Paper button also feeds a page.
 
-The feed pins sit before the bar, so they cannot pull the last sheet of a stack all the way through. Load at least one spare sheet.
+### What a finger can reach
 
-The model's saved safety check is older than the control panel and does not cover these changes. When the model changes, update the paper-loading steps here and the cover check in Part 7.
+These were measured in the model with balls 5.6, 8.6, and 12 mm wide, standing in for fingertips.
+
+| Feed covers | Feed pins and shaft | Moving carriage |
+| --- | --- | --- |
+| Old screwed-on covers | The smallest ball touched the pins through a slot | Not touched |
+| Closed | Not touched. The nearest is 3.3 mm away, through the cover. | Not touched |
+| Lifted 10 degrees | The smallest ball touched them. The other two did not. | Not touched |
+| Open | **All three touched them** | Not touched |
+
+So each cover has its own switch in the motor supply loop, and lifting a cover is meant to cut the power to all five motors. Set each switch so it lets go before a 6 mm drill shank fits under the cover's inside edge. That gap is worked out from the model. The real switch's travel is not known, so measure it.
+
+What the switches do not cover:
+
+- A pencil or a thin tool can press a switch through its small hole while the cover is open.
+- An ordinary snap switch can stick closed. The qualified person must decide whether these need to be safety interlock switches, a kind whose contacts are forced apart when the cover opens.
+- If someone is holding Go while the last cover closes, the relay pulls in straight away. It does the same when Stop is released.
+
+### Loading paper by touch
+
+1. Press **Stop**.
+2. Slide a hand along the table's front edge, in from each side, until you find a ribbed tab. Lift each one up and out until its cover lies flat.
+3. With a fingertip, turn the feed wheels until a pin on each stands straight up beside the raised line on the block next to it.
+4. Count five holes down from the paper's top edge, on both sides. Put the fifth holes on those two pins. The top edge slides in under the guards.
+5. Press the other holes onto their pins, and smooth the sheet flat.
+6. Press each cover down until it clicks. If the paper stops it, start again.
+7. Twist Stop to release it, then press **Go**.
+
+By calculation, this puts the middle of the first line about 9 mm below the top edge. That assumes holes 1/2 in apart, with the first one 1/4 in from the fold. The 1/4 in was not confirmed, so measure your paper. If it differs, count to the hole that puts the edge about 9 mm past the bar.
+
+**Leave a spare sheet on the stack.** The pins sit before the bar, so they cannot pull the last loose sheet all the way through. By calculation, about the last 6 of its 27 lines would be lost.
+
+### Check on the real machine
+
+- [ ] Ten sheets of the real paper, including curled ones, cross the bar without catching on the easel or the shoe.
+- [ ] The sensor sees the end of the paper while the pins still hold it.
+- [ ] Each cover switch lets go before a 6 mm shank fits under the cover.
+- [ ] Nothing rubs when someone presses on either table and the carriage is pushed from end to end by hand.
+- [ ] Blind users can find, open, load, and close the covers without help, and turn the feed wheels with a finger.
 
 ---
 
@@ -311,6 +354,7 @@ The model's saved safety check is older than the control panel and does not cove
 - The real force for one dot, and the pin width (Stage 1)
 - The cell spacing. This build uses 6.0 mm cells with 2.5 mm between dots. The Library of Congress book standard uses 6.2 mm and 2.34 mm. Changing it means new wheel holes, new groove spacing, and a new wheel gap, so have braille readers decide before those are made.
 - The ESP32-S3 pin numbers, and which of the Spider's serial ports links to the ESP32-S3
+- Whether the cover and window switches need to be safety interlock switches, which the qualified person decides
 - Exact stop button, relay, switches, inlet, converter, and motor part numbers
 - Real supply current
 - Whether the pulse pad can be felt clearly through the finished panel. Have deaf-blind users judge it on the bench, and choose the patterns with them.

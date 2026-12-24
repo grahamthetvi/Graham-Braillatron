@@ -118,7 +118,7 @@ A design review in December 2026 looked for ways the machine could hurt someone 
 
 ### Second review, after the control panel
 
-The panel, the power switch, and the board wiring changed after that review, so they were reviewed again on December 24, 2026. The electrical changes are in the [build guide](../specs/Embosser%20Skeleton%20Build%20Guide.md). The 3D model now has these changes. **It is not ready to print or wire from:** its paper path is being reworked, and that work has not been through a safety review.
+The panel, the power switch, and the board wiring changed after that review, so they were reviewed again on December 24, 2026. The electrical changes are in the [build guide](../specs/Embosser%20Skeleton%20Build%20Guide.md). The 3D model now has these changes. The paper path was finished after this review and is covered in the third one below.
 
 | Found | Change |
 | --- | --- |
@@ -128,15 +128,32 @@ The panel, the power switch, and the board wiring changed after that review, so 
 | Twisting Stop to release it could spin the whole button, and it had no braille label | A key that is meant to stop it turning, and STOP in braille and print |
 | A deaf-blind user had no way to tell that the machine had stopped or was about to move | A pulse pad near Go that vibrates with the beeper |
 
+### Third review, after the paper path
+
+The paper path was changed and reviewed again on December 24, 2026, by the same AI assistant that made the changes, so it is not an independent check. The [build guide](../specs/Embosser%20Skeleton%20Build%20Guide.md#the-paper-path) has the measurements and the loading steps.
+
+| Found | Change |
+| --- | --- |
+| With a feed cover open, a finger can touch the feed pins | A switch on each cover, in the same motor supply loop as Stop and the windows |
+| A small finger could touch the pins through a slot in the old covers | The new covers have a closed groove |
+| A firm hand on either table could bend its edge down onto the moving arms | An aluminum angle under each table, and a thinner edge on both |
+| Thinning the easel's edge would have left it about 0.2 mm thick, like a blade | The edge stays 0.6 mm thick and is rounded by hand |
+| A knob on the feed shaft would turn near hands | Left out |
+
+Overlaps were looked for with the carriage, press, feed, and covers moved one at a time (14 places each), and with the carriage, press, and feed moved together (24 combinations). None were found. An exact check also passed for the covers, carriage, and feed on their own, on a version from just before the stiffeners were added. The exact check of the press with the carriage was too big for the tool to finish.
+
 Still open:
 
+- **Cover switches.** They are ordinary snap switches, which can stick, and a thin tool can press one through its hole.
+- **Curled paper.** The new gap and the sloped edge have not been tried with real paper.
+- **Table stiffness.** The estimates treat each angle and its table as one piece.
 - **Stop button rating.** The listed contacts take about 4 to 5 A for motor loads, and the motors are estimated to draw 4 to 5 A. Measure the real current, or choose a higher-rated button, before relying on it.
 - **Restart.** The relay is untested. The new firmware must also not start motion by itself when motor power comes back.
 - **Relay.** No part has been confirmed for 15 V on its coil all the time. Many 12 V relays stop at about 13.2 V.
 - **Hard hits on Stop.** The panel and its body were calculated for a push of 150 N (factors 5.9 and 5.3) and 500 N (1.8 and 1.6), for a typical print. A poor print could still break.
 - **Window switches.** Someone can hold one in by hand with the window off. Press stop and unplug first.
 - **Bought parts.** Button, switch, inlet, fuse holder, and controller sizes are typical figures. Measure the real parts before printing either box.
-- **Press travel.** Clearance was sampled at 13 press positions, not proven for the whole turn.
+- **Press travel.** Clearance was sampled, not proven for the whole turn.
 - **Metal fatigue** and the motor mount's temperature on a long run have not been checked.
 
 The notetaker's hardware to-do list still describes a battery.
