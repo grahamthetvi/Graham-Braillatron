@@ -4,7 +4,7 @@
 
 **3D model of concept D:** <https://claude.ai/artifact/XQTyAhsZALr7VTEjXjr1hB> (private to the project lead until shared). The part sizes in the model win over this note where they differ.
 
-> **Open decision.** The project lead asked for the EmBraille's layout with NEMA motors in place of its solenoids. That is concept G below. This note recommends concept D instead. The project lead has not chosen yet.
+> **Decision (December 2026):** the project lead chose concept D, the twin octagon-wheel head, over concept G, the EmBraille's layout with NEMA motors in place of its solenoids.
 
 ## Recommendation
 
