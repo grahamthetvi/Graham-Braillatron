@@ -42,6 +42,7 @@ Where this guide and the 3D model disagree about a part or a dimension, the mode
 | Turn the machine off | Latching rocker switch rated at least 10 A at 24 V **DC** | 1 |
 | Protect the wiring | 5 A slow-blow fuse (all power), 1 A slow-blow fuse (electronics), both 32 V DC or more | 1 each |
 | Local controls | Momentary buttons for Paper, Go, and Info, plus a small beeper. Go has two separate poles. | 3 + 1 |
+| Let the user feel the status | Flat coin vibration motor, 10 × 3 mm, 3 V DC, with leads (BOJACK, already bought), under a soft-mounted pad | 2 |
 | Connect a computer | Panel-mount USB socket, with its 5 V wire cut and insulated | 1 |
 | Enclose the electronics | Filament rated UL 94 V-0 at the printed wall thickness, for the power box, its lid, and the control panel | |
 
@@ -132,6 +133,7 @@ This assignment is proposed and untested. These inputs are shared with the drive
 | Paper, Info | Switch to ground |
 | Go | The second pole of the Go switch, to ground. It must not touch the relay pole, which carries 15 V. |
 | Beeper | Use a switched 5 V output, not a bare pin |
+| Pulse pad | Two coin motors from 5 V, each through its own 27 Ω, ½ W resistor, switched together by a transistor with a diode across the motors. Never run them straight from a pin. The resistor assumes about 75 mA per motor, so measure 3.0 V or less across each one while it runs. |
 | Link to the Spider | Three wires: TX, RX, ground. Frames are in `embosser_link.h`. |
 | Computer | The rear USB socket, data wires only |
 
@@ -149,6 +151,19 @@ The ESP32-S3 pins and the Spider's serial port are **not chosen yet**. Write the
 Paper, Go, and Info are not safety stops. Only the red button is.
 
 After Go is pressed, the machine must beep and wait at least 1 second before anything moves, so hands can move away.
+
+### What the pulse pad says
+
+The ribbed pad near Go shakes with the beeper, so a deaf-blind user can follow what the machine is doing. It is not a button.
+
+| Pulse | Meaning |
+| --- | --- |
+| One long pulse, at least 1 second | About to move |
+| One short pulse every 5 seconds | Stopped, waiting for Go |
+| Two short pulses every 5 seconds | Out of paper, or a fault |
+| Three short pulses, once | Page finished |
+
+**No pulse does not mean it is safe to reach in.** The pad is also still when the power is off or something has failed.
 
 ---
 
@@ -219,6 +234,7 @@ The current code in [`firmware-embosser/`](../firmware-embosser/) handles files,
 - [ ] Turning the power off and on moves nothing until Go is pressed.
 - [ ] Unplugging the link between the boards stops the motors.
 - [ ] A one-page file finishes with the right number of cells and lines.
+- [ ] Each pulse pattern can be felt and told apart with the panel screwed down.
 - [ ] The supply current is measured with all motors running, and it is within the ratings of the fuse, supply, stop button, and switches.
 
 ---
@@ -245,5 +261,5 @@ The current code in [`firmware-embosser/`](../firmware-embosser/) handles files,
 - The ESP32-S3 pin numbers, and which of the Spider's serial ports links to the ESP32-S3
 - Exact stop button, relay, switches, inlet, converter, and motor part numbers
 - Real supply current
-- How a deaf-blind user can tell that the machine has stopped or is about to move. It only beeps today.
+- Whether the pulse pad can be felt clearly through the finished panel. Have deaf-blind users judge it on the bench, and choose the patterns with them.
 - How a user gives the machine its Wi-Fi details. The current plan sends them over USB.
