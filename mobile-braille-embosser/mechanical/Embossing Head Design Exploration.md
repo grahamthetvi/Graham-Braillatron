@@ -6,7 +6,7 @@
 
 > **Decision (December 2026):** the project lead chose concept D, the twin octagon-wheel head, over concept G, the EmBraille's layout with NEMA motors in place of its solenoids.
 
-> **Lower-cost proposal:** [Low-Metal Version](Low-Metal%20Version.md) replaces most of the custom metal with printed parts and stock. It is not drawn yet, so this note still describes the machined version.
+> **Next version:** the project lead wants people without a machinist to be able to build this. The [Low-Metal Version](Low-Metal%20Version.md) plan replaces most of the custom metal with printed parts and stock. It is not drawn yet, so this note still describes the machined version.
 
 ## Pictures
 

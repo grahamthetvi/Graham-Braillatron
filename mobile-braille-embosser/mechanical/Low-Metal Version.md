@@ -1,8 +1,17 @@
-# Low-metal version: a proposal
+# Low-metal version
 
-**Status:** proposal, December 24, 2026. Nothing here is drawn or built yet. The [build guide](../specs/Embosser%20Skeleton%20Build%20Guide.md) and the [head design](Embossing%20Head%20Design%20Exploration.md) still describe the machined version.
+**Status:** the chosen direction, not drawn or built yet (December 24, 2026). The project lead wants people without a machinist to be able to build the embosser. The [build guide](../specs/Embosser%20Skeleton%20Build%20Guide.md) and the [head design](Embossing%20Head%20Design%20Exploration.md) still describe the machined version.
 
 The goal is to cut the custom metalwork, estimated at $500 to $1,200 a machine, without changing how the embosser works. The wheels, press, motors, electronics, firmware, and controls all stay the same.
+
+## What a builder should need
+
+| | Limit |
+| --- | --- |
+| Printer | An ordinary open printer with a 256 mm bed. The project lead's is a Bambu Lab A1. |
+| Plastic | PETG, flame-rated PETG, and a little TPU. **No ASA or ABS.** Bambu [advises against printing them on the A1](https://wiki.bambulab.com/en/a1/manual/faq) except in a well-ventilated room, away from people. |
+| Tools | Hacksaw, file, hand drill, screwdrivers, and a small vise |
+| Ordered metal | Flat laser-cut shapes from an online shop. No milling, turning, or bending. |
 
 ## The answer
 
@@ -16,14 +25,14 @@ Yes, most of it can be printed. The model has **23 custom metal pieces**. This p
 | Everything else | $521 to $846 | $521 to $846 |
 | **Whole machine** | **About $1,020 to $2,050** | **About $670 to $1,140** |
 
-These are rough estimates, not quotes. If a college shop would make the parts for the price of the material, the machined version may cost much less than shown here.
+These are rough estimates, not quotes.
 
 ## What happens to each piece
 
 | Piece | Count | Its job | Replacement |
 | --- | --- | --- | --- |
 | Side plates | 2 | Hold the beams apart | Print, 12 mm thick |
-| Carriage base, front, middle, and motor plates | 4 | Hold the wheels, press, and three motors | Print as one stiff box, in a heat-resistant plastic such as ASA |
+| Carriage base, front, middle, and motor plates | 4 | Hold the wheels, press, and three motors | Print in PETG as one stiff box, with an air gap behind each motor |
 | Press shaft, turned off center | 1 | Pushes the pins up | A plain 8 mm steel rod with a printed off-center sleeve inside 15 mm bearings |
 | Wheel spindles | 2 | Back up the pins | 5 mm steel rod, cut to length, with flats filed by hand |
 | Pivot pins | 2 | The arms rock on them | 8 mm steel dowel pins, held by printed caps |
@@ -64,10 +73,10 @@ The last two columns are dot heights in the middle of the page, with the anvil s
 ## What gets worse
 
 - **Wear is unknown.** The target is 10 million presses. No usable figure was found for how printed PETG holds up that long. Glue a steel strip where each bearing rolls if an arm is printed, and treat the printed sleeve and carriage as parts to inspect and reprint.
-- **Heat.** Aluminum plates carry heat away from the motors. Plastic does not. Check motor and mount temperatures on a long run.
+- **Heat is the biggest open problem.** Aluminum plates carry heat away from the motors, and PETG does not. PETG also softens early: one flame-rated kind [lists a softening point of 70 °C](https://www.3djake.com/spectrum/pet-g-fr-v0-black), and motors can run that hot. The plan is metal spacers that leave an air gap, less motor current where there is strength to spare, and a long heat test before the design is final. The current model also has two ASA parts, the carriage motor's mount and the wide wire clip, and both need the same treatment.
 - **Creep.** Plastic slowly gives way under a tight screw. Use wide washers or metal inserts, and check the screws again after the first week.
-- **Safety has to be reviewed again.** The metal frame is part of the wiring safety: a loose + wire touching it is meant to blow a fuse. Plastic plates break that path, so every metal part left needs its own bond wire. The side plates also form a wall of the power box and control panel, so they need filament rated UL 94 V-0. A qualified person must check this version before it has power.
-- **Printer size.** The tables should each be a middle piece about 245 mm wide with two narrow side pieces. The seams then fall outside the 9.5 in (241 mm) paper, where a reader's fingers should not meet them. That needs a printer bed of at least 250 mm.
+- **Safety has to be reviewed again.** The metal frame is part of the wiring safety: a loose + wire touching it is meant to blow a fuse. Plastic plates break that path, so every metal part left needs its own bond wire. The side plates also form a wall of the power box and control panel, so they need filament rated UL 94 V-0. Check for a real UL certificate: some makers say their "V0" filament is not certified. A qualified person must check this version before it has power.
+- **Printer size.** The tables should each be a middle piece about 245 mm wide with two narrow side pieces. The seams then fall outside the 9.5 in (241 mm) paper, where a reader's fingers should not meet them. The A1's 256 mm bed should fit that.
 
 ## Order of work
 
@@ -75,7 +84,7 @@ The last two columns are dot heights in the middle of the page, with the anvil s
 2. **One wheel, one printed arm, and the printed press sleeve on a bench plate.** It shows whether the sleeve lasts.
 3. **Laser-cut arms.** Compare them with the printed ones.
 4. **Redraw the carriage, then the frame and tables,** using the measured force.
-5. **New safety review, parts list, and build steps.** Then this becomes the default version.
+5. **New safety review, parts list, and build steps.** Then the build guide can switch to this version.
 
 If a dot needs much more than 30 N, the arms, sleeve, and beams all have to be worked out again. That is why the one-dot test comes first.
 
@@ -85,6 +94,7 @@ If a dot needs much more than 30 N, the arms, sleeve, and beams all have to be w
 | --- | --- |
 | Feeler stock, 0.5 mm × 1/2 in × 12 in | [$3.95 each at Penn Tool](https://penntoolco.com/spi-thickness-gage-feeler-stock-0-5mm-thickness-91-406-9). Four needed. |
 | Laser-cut flat parts | [SendCutSend](https://sendcutsend.com/) has no minimum count. Other sites mention a $29 minimum order, which was not confirmed. Upload the shapes for a real quote. |
+| Certified flame-rated PETG | [Prusament PETG V0](https://www.3djake.com/prusa/prusament-petg-v0-natural-nfc), about $58 for 1 kg. For the side plates, power box, and control panel. |
 | Bearings, 15 × 24 × 5 mm (6802-2RS) | Common size. Four needed, in place of the 12 × 21 × 5 mm ones. |
 
 ## The archive
