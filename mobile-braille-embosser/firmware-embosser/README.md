@@ -1,5 +1,7 @@
 # Embosser firmware
 
+> **This code still describes the older six-punch head.** The current design uses two pattern wheels and one press, so this must not run the assembled machine. The [Embosser Skeleton Build Guide](../specs/Embosser%20Skeleton%20Build%20Guide.md#part-6-firmware-still-to-be-written) lists what has to change.
+
 Host-testable C for the cheaper Braillatron embosser. It streams a North American BRF job, splits each cell into Row A and Row B, and publishes `BRFSTAT` lines. The working motor section is a FYSETC Spider for the steps and one ESP32-S3 for Wi-Fi and USB (see the two-product draft). `emboss_steps` turns those moves into socket step counts. There is no step ISR and no ESP-IDF port here yet. Motor output is a struct of function pointers (`strike`, `travel_x`, `feed_y`, `set_enable`).
 
 A sender still uses the cable grammar in [`shared/print_contract.h`](../shared/print_contract.h): 115200 8N1, optional first line `BRF1 filename.brf`, form feed (`0x0C`) or a caller-side 1500 ms idle gap to close the job. Status toward that sender is one line, `BRFSTAT <state>` or `BRFSTAT fault <reason>`. The pipeline does not keep a whole document in RAM.

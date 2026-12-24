@@ -2,7 +2,9 @@
 
 **Project Lead:** Addison Graham | **Phase:** 2-Month "Coffee Table" Breadboard & 3-Tier Architecture Integration
 
-This V5.1 Prototype Guide is the **canonical wiring document** for the Graham Braillatron skeleton. It integrates the industrial-grade 3-tier architecture:
+> **Looking for the printer?** The project's default build is the printer-only embosser: see the [Embosser Skeleton Build Guide](Embosser%20Skeleton%20Build%20Guide.md). This guide is for the full Braillatron **notetaker**, with braille keys, apps, speech, and a screen.
+
+This V5.1 Prototype Guide is the **canonical wiring document** for the Graham Braillatron notetaker skeleton. It integrates the industrial-grade 3-tier architecture:
 
 | Domain | Source of truth |
 |--------|-----------------|

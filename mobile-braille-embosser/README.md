@@ -2,6 +2,8 @@
 
 Repository overview: [../README.md](../README.md)
 
+> **Building the printer-only embosser?** That is the project's default build. Go to the [Embosser Skeleton Build Guide](specs/Embosser%20Skeleton%20Build%20Guide.md). The rest of this page is developer setup for the **notetaker**, the version with braille keys and apps.
+
 Software for the Braillatron portable braille embosser: Pi-side UI daemon, motion/telemetry services, and Arduino co-processor firmware.
 
 This guide gets you from a fresh clone to a working UI on a Linux dev machine using **only a standard USB keyboard** — no Orange Pi, Arduino, or mechanical key matrix required.
