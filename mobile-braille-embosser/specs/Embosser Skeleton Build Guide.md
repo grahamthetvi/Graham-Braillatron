@@ -203,7 +203,7 @@ Do not start a stage until the one before it passes. Early mistakes are cheap he
 
 | Stage | Build | Move on when |
 | --- | --- | --- |
-| **1. One dot** | Pins 1.0 mm and 1.5 mm wide, one grooved scrap, a kitchen scale, and the real paper. No motors. | Braille readers have picked a pin without being told which is which, and you know the force for a good dot. Up to about 3 kg: carry on. More than that: stop, and have the press, arms, and beams worked out again. |
+| **1. One dot** | Pins 1.0 mm and 1.5 mm wide, a groove, a kitchen scale, and the real paper. No motors. A [printed test press](https://claude.ai/artifact/KTrvKYYG2onJtviNnaxSpR) with build steps is drawn for this, but nobody has built it yet. The link is private, so ask the project lead for access. | Braille readers have picked a pin without being told which is which, and you know the force for a good dot. Up to about 3 kg: carry on. More than that: stop, and have the press, arms, and beams worked out again. |
 | **2. One wheel** | One wheel, one arm, the press, and the anvil, turned by hand | All eight patterns read cleanly at the left, middle, and right of the anvil |
 | **3. Bench electronics** | Both boards, five loose motors, sensors, and buttons on a table, not in the machine | Part 5 and every firmware check in Part 6 pass |
 | **4. Full machine** | Second arm, carriage, paper feed, controls, and every guard | A qualified person has checked it, and ten pages in a row still end on their perforations |

@@ -1,6 +1,6 @@
 # Low-metal version
 
-**Status:** the chosen direction, not drawn or built yet (December 24, 2026). The project lead wants people without a machinist to be able to build the embosser. The [build guide](../specs/Embosser%20Skeleton%20Build%20Guide.md) and the [head design](Embossing%20Head%20Design%20Exploration.md) still describe the machined version.
+**Status:** the chosen direction, not built yet (December 24, 2026). Only the one-dot test press is drawn. The project lead wants people without a machinist to be able to build the embosser. The [build guide](../specs/Embosser%20Skeleton%20Build%20Guide.md) and the [head design](Embossing%20Head%20Design%20Exploration.md) still describe the machined version.
 
 The goal is to cut the custom metalwork, estimated at $500 to $1,200 a machine, without changing how the embosser works. The wheels, press, motors, electronics, firmware, and controls all stay the same.
 
@@ -66,7 +66,7 @@ The last two columns are dot heights in the middle of the page, with the anvil s
 ## Bonuses
 
 - **The anvil can follow the cell-spacing decision.** Rows of 2.5 mm or 2.34 mm need only a different printed spacer. The machined strip would have to be made again.
-- **The one-dot test needs no milling.** Four feeler strips and printed spacers in a vise make the groove.
+- **The one-dot test needs no milling or metal cutting.** Four ready-made feeler blades and printed spacers make the groove.
 - **No turning job.** The off-center shaft was the hardest part to have made, and it spins off balance in the lathe.
 - **A lighter carriage,** which should not hurt the line speed.
 
@@ -80,7 +80,7 @@ The last two columns are dot heights in the middle of the page, with the anvil s
 
 ## Order of work
 
-1. **One-dot test, with the feeler-strip anvil.** It costs little, and settles the real force and pin width before anything big is printed.
+1. **One-dot test, with the feeler-strip anvil.** The [test press](https://claude.ai/artifact/KTrvKYYG2onJtviNnaxSpR) is drawn, with build steps, but not built. The link is private, so ask the project lead for access. It stands on a kitchen scale, is printed in about 360 g of PETG, and needs no metal cutting. It settles the real force and pin width before anything big is printed.
 2. **One wheel, one printed arm, and the printed press sleeve on a bench plate.** It shows whether the sleeve lasts.
 3. **Laser-cut arms.** Compare them with the printed ones.
 4. **Redraw the carriage, then the frame and tables,** using the measured force.
@@ -93,6 +93,7 @@ If a dot needs much more than 30 N, the arms, sleeve, and beams all have to be w
 | Part | What was found on December 24, 2026 |
 | --- | --- |
 | Feeler stock, 0.5 mm × 1/2 in × 12 in | [$3.95 each at Penn Tool](https://penntoolco.com/spi-thickness-gage-feeler-stock-0-5mm-thickness-91-406-9). Four needed. |
+| Feeler blades for the test press, 0.020 in × 1/2 in × 5 in | [Precision Brand 19R20](https://www.tequipment.net/Precision-Brand/19R20/Feeler-Gage/), a pack of 10. A search showed about $29. Check the price before you order. |
 | Laser-cut flat parts | [SendCutSend](https://sendcutsend.com/) has no minimum count. Other sites mention a $29 minimum order, which was not confirmed. Upload the shapes for a real quote. |
 | Certified flame-rated PETG | [Prusament PETG V0](https://www.3djake.com/prusa/prusament-petg-v0-natural-nfc), about $58 for 1 kg. For the side plates, power box, and control panel. |
 | Bearings, 15 × 24 × 5 mm (6802-2RS) | Common size. Four needed, in place of the 12 × 21 × 5 mm ones. |
