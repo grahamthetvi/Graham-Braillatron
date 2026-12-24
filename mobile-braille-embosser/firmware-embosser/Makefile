@@ -11,14 +11,29 @@ STEPS_SRCS := emboss_steps.c emboss_pipeline.c emboss_job.c emboss_radio.c embos
 	../shared/embosser_link.c ../shared/protocol.c
 
 CYCLE_SRCS := emboss_cycle.c emboss_steps.c $(PIPELINE_SRCS)
+MACHINE_SRCS := emboss_machine.c emboss_motion.c emboss_tmc2209.c emboss_cycle.c $(STEPS_SRCS)
+BENCH_SRCS := emboss_bench.c $(MACHINE_SRCS)
+# emboss_machine_test runs whole pages, so its parts run side by side.
+MACHINE_PARTS := $(addprefix machine-part-,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14)
 
-.PHONY: check clean
+.PHONY: check clean check-machine $(MACHINE_PARTS) spider
 
-check: emboss_pipeline_test emboss_link_test emboss_steps_test emboss_cycle_test
+check: emboss_pipeline_test emboss_link_test emboss_steps_test emboss_cycle_test emboss_bench_test \
+		emboss_machine_test
 	./emboss_pipeline_test
 	./emboss_link_test
 	./emboss_steps_test
 	./emboss_cycle_test
+	./emboss_bench_test
+	$(MAKE) -j4 check-machine
+
+check-machine: $(MACHINE_PARTS)
+$(MACHINE_PARTS): machine-part-%: emboss_machine_test
+	./emboss_machine_test $*
+
+# The real program for the motor board. Needs gcc-arm-none-eabi.
+spider:
+	$(MAKE) -C spider all
 
 emboss_pipeline_test: emboss_pipeline_test.c $(PIPELINE_SRCS) emboss_pipeline.h emboss_job.h \
 		../shared/print_contract.h ../shared/embosser_head.h
@@ -38,5 +53,13 @@ emboss_cycle_test: emboss_cycle_test.c $(CYCLE_SRCS) emboss_cycle.h emboss_steps
 		emboss_pipeline.h emboss_job.h ../shared/print_contract.h ../shared/embosser_head.h
 	$(CC) $(CFLAGS) $(CPPFLAGS) -o $@ emboss_cycle_test.c $(CYCLE_SRCS)
 
+emboss_machine_test: emboss_machine_test.c $(MACHINE_SRCS) $(wildcard *.h ../shared/*.h)
+	$(CC) $(CFLAGS) -O2 $(CPPFLAGS) -o $@ emboss_machine_test.c $(MACHINE_SRCS) -lm
+
+emboss_bench_test: emboss_bench_test.c $(BENCH_SRCS) $(wildcard *.h ../shared/*.h)
+	$(CC) $(CFLAGS) -O2 $(CPPFLAGS) -o $@ emboss_bench_test.c $(BENCH_SRCS) -lm
+
 clean:
-	rm -f emboss_pipeline_test emboss_link_test emboss_steps_test emboss_cycle_test
+	$(MAKE) -C spider clean
+	rm -f emboss_pipeline_test emboss_link_test emboss_steps_test emboss_cycle_test \
+		emboss_machine_test emboss_bench_test

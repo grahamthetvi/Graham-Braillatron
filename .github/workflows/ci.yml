@@ -22,6 +22,19 @@ jobs:
       - name: Run liblouis self-test
         run: make check-liblouis
 
+  spider:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install the ARM compiler
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-arm-none-eabi libnewlib-arm-none-eabi
+
+      - name: Compile the embosser's motor board firmware
+        run: make -C mobile-braille-embosser/firmware-embosser spider
+
   firmware:
     runs-on: ubuntu-latest
     steps:

@@ -4,7 +4,7 @@ A braille embosser that students and teachers can build: send it a braille file,
 
 ![The embosser from four sides: a low machine with a flat paper table, a beam with an orange braille nameplate, a sloped surface where the finished page comes out, and a control panel on the right with a large red stop button](mobile-braille-embosser/mechanical/images/embosser-views.png)
 
-**New here? Start with the [Embosser Skeleton Build Guide](mobile-braille-embosser/specs/Embosser%20Skeleton%20Build%20Guide.md).** The printer-only embosser is the default build. It is designed but not built yet, and its motor firmware is still to be written.
+**New here? Start with the [Embosser Skeleton Build Guide](mobile-braille-embosser/specs/Embosser%20Skeleton%20Build%20Guide.md).** The printer-only embosser is the default build. It is designed but not built yet, and its motor firmware has run only on simulated machines.
 
 ## Two builds, one project
 
@@ -25,7 +25,7 @@ Both stay in the project and share the same [print contract](mobile-braille-embo
 Graham Braillatron/
 ├── mobile-braille-embosser/
 │   ├── mechanical/            Embosser: head design, pictures, and sizing math
-│   ├── firmware-embosser/     Embosser: host-testable BRF pipeline, link, step list, and timing
+│   ├── firmware-embosser/     Embosser: BRF pipeline, link, timing, and motor control
 │   ├── README.md              Notetaker: developer setup (bench keyboard, build, run)
 │   ├── daemon-dietpi/         Notetaker: Pi UI, motion, keyboard, and connect daemons
 │   ├── firmware-arduino/      Notetaker: Arduino Micro safety co-processor

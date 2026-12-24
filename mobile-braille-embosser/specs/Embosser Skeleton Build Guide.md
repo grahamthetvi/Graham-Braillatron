@@ -4,7 +4,7 @@
 
 Building the full notetaker with keys and apps instead? Use the [Skeleton Prototype V5.1 Build Guide](Skeleton%20Prototype%20V5.1%20Build%20Guide.md). The parts lists are different, so do not mix them.
 
-> **Status, December 2026:** designed, not built. The firmware works out and times every move for this head but cannot run a motor yet. Do not power the motors on the assembled machine until Part 6 says so. The 30 N per dot behind every motor and beam size is an assumption, so start with Stage 1.
+> **Status, December 2026:** designed, not built. The motor firmware for this head is written, but it has run only on simulated machines, never on a real board or motor. Do not power the motors on the assembled machine until Part 6 says so. The 30 N per dot behind every motor and beam size is an assumption, so start with Stage 1.
 
 ## Where each answer lives
 
@@ -138,12 +138,16 @@ This assignment is new and untested. [`emboss_steps.h`](../firmware-embosser/emb
 
 | Socket | Signal | Notes |
 | --- | --- | --- |
-| X_MIN | Wheel A zero | Slotted sensor |
-| Y_MIN | Wheel B zero | Slotted sensor |
+| X_MIN | Wheel A zero | Slotted sensor. It pulls the signal to ground when light passes through the notch. |
+| Y_MIN | Wheel B zero | Same as X_MIN |
 | Z_MIN | Pins clear, and press zero | Slotted sensor with a **wide notch** in its disc. Light passes only while the pins are clear of the paper. The middle of the notch is press zero. Unplugged must read "not clear". |
 | X_MAX | Motor supply present | From PWR IN + through **75 kΩ**, with 10 kΩ and 100 nF from the input to ground. Use 1 % resistors. That gives about 2.8 V at 24 V, and 3.3 V at the board's 28 V limit. Measure 3.3 V or less before connecting it. **Do not use the 39 kΩ from the 15 V version:** it would put about 4.9 V on a 3.3 V pin. **Never connect 24 V to a board pin.** |
-| Y_MAX | Paper edge | Reflective sensor, 20.6 mm ahead of the feed pins. Once it sees no paper, at most one more 10 mm line feed is safe. |
-| Z_MAX | Carriage zero | Micro switch. This socket has a voltage-converting circuit, and a jumper sets its supply pin. Use only its signal and ground pins. |
+| Y_MAX | Paper edge | Reflective sensor, 20.6 mm ahead of the feed pins. It pulls the signal to ground when it sees paper. Once it sees no paper, at most one more 10 mm line feed is safe. |
+| Z_MAX | Carriage zero | Micro switch, from the signal pin to ground, on its **normally closed** contact. Then a broken wire reads as "pressed" and the machine stops. This socket has a voltage-converting circuit, and a jumper sets its supply pin. Use only its signal and ground pins. |
+
+**Set the limit-switch supply jumper to 3.3 V before you plug in a sensor.** The board can also put 5 V or 24 V on those supply pins. 24 V would destroy a sensor, and could reach the processor.
+
+Each optical sensor's light needs its own resistor from the 3.3 V pin. Start with 150 Ω for a slotted sensor and 100 Ω for the paper sensor, and check them against the data sheet for the parts you bought. The firmware switches on the board's own pull-ups, so the signal wire needs none.
 
 This assignment is proposed and untested. These inputs are shared with the drivers' DIAG pins, so leave the DIAG jumpers off.
 
@@ -155,10 +159,10 @@ This assignment is proposed and untested. These inputs are shared with the drive
 | Go | The second pole of the Go switch, to ground. It must not touch the relay pole, which carries 24 V. |
 | Beeper | Use a switched 5 V output, not a bare pin |
 | Pulse pad | Two coin motors from 5 V, each through its own 27 Ω, ½ W resistor, switched together by a transistor with a diode across the motors. Never run them straight from a pin. The resistor assumes about 75 mA per motor, so measure 3.0 V or less across each one while it runs. |
-| Link to the Spider | Three wires: TX, RX, ground. Frames are in `embosser_link.h`. |
+| Link to the Spider | Three wires to the Spider's Raspberry Pi plug: the ESP32-S3's TX to **RX (PA10)**, its RX to **TX (PA9)**, and ground. That plug also carries 5 V. Leave those pins empty. 115200 baud, frames in `embosser_link.h`. |
 | Computer | The rear USB socket, data wires only |
 
-The ESP32-S3 pins and the Spider's serial port are **not chosen yet**. Write them here once they have been tried on the bench.
+The ESP32-S3 pins are **not chosen yet**. Write them here once they have been tried on the bench.
 
 ### What the controls do
 
@@ -236,7 +240,12 @@ Before you start, plug the supply into the wall on its own and measure it. It sh
 
 ## Part 6: Firmware
 
-The code in [`firmware-embosser/`](../firmware-embosser/) now describes this head. It works out every press, move, and page, and its tests run on a normal computer. **It cannot move a motor yet.** The part that sends pulses to the motors, and the part that reads the sensors and buttons, are still to be written.
+The code in [`firmware-embosser/`](../firmware-embosser/) has two halves:
+
+| Board | State |
+| --- | --- |
+| Spider (motors and sensors) | **Written, but never run on a real board.** It has printed correct pages on a simulated machine, and the finished program has run on a simulated chip. |
+| ESP32-S3 (files, buttons, beeper) | The page logic is written and tested. The buttons, beeper, pulse pad, USB, and Wi-Fi are **still to be written**, so the machine cannot print a file yet. |
 
 ### What the code does now
 
@@ -256,30 +265,62 @@ These rules have tests. Change one and a test should fail.
 | Check carriage zero and both wheels after every line, before the paper feeds | A missed step cannot carry into the next line. |
 | Stop with a `motion` fault if a sensor disagrees or a move is late | The page is ejected and printed again. |
 | Refuse Go while motor power is off, and do nothing when it returns | Only a new press of Go may start motion. |
+| Turn everything off within 1 ms of losing motor power, and about a second after the link goes quiet | The relay is the main protection. This is the second one. |
+| Set up all five motor drivers each time motor power returns, and check their answers | They lose their settings with the power. Until all five confirm, the motors cannot be switched on. |
+| Wait 1.2 seconds before the first move after Go | So hands can move away. |
+| Check the press sensor on every step of the carriage, wheels, and paper | If the pins are not clear, everything stops within three steps. |
+| Stop if the press sensor changes at the wrong angle | The press motor has slipped. |
+| Lower the holding current after 1 minute with nothing to print | So the motors do not sit and heat up. |
 | Send the Spider one page at a time | The ESP32-S3 keeps that page until the Spider says it is done, so it can repeat it. |
 
-The timing is in [`emboss_cycle`](../firmware-embosser/emboss_cycle.h). On a simulated machine, 33 cells of sample text take 4.33 seconds and 33 full cells take 4.62 seconds. Those use design figures, not measurements.
+The timing is in [`emboss_cycle`](../firmware-embosser/emboss_cycle.h). On a simulated machine, 33 cells of sample text take 4.33 seconds and 33 full cells take 4.62 seconds. With the real step pulses added, a page averages 4.47 seconds a line. Those use design figures, not measurements.
 
 ### Still to be written
 
+All of this is on the ESP32-S3, except the last row.
+
 | Needed | Why |
 | --- | --- |
-| Step pulses for the five motors | `emboss_cycle` says what to move, when, and how fast. Something has to turn that into pulses. Start slower than its design figures. |
-| The homing routine, in the order above | The code asks for it and stops the job if a sensor is not found. |
-| Read the motor supply, paper, zero, and pins-clear sensors | The code has a place for each one. |
-| Do nothing when motor power returns until Go is newly pressed | The relay is the main protection. This is the second one. |
-| Turn the motors' holding current down after 1 minute with nothing to print | So they do not sit and heat up |
-| Set up the motor drivers again when motor power returns, with SpreadCycle for the press and carriage | They lose their settings when it goes. |
 | Read the buttons. Ignore a Go that was pressed or held before the stop. | The relay does not cover someone already holding Go. |
-| Beep, pulse, and wait at least 1 second before moving | So hands can move away. |
-| Room for 6 KB of incoming messages on the Spider, and act on a stop without waiting for them | A full page arrives in half a second and takes minutes to print. |
-| Measure the paper moved by one feed motor turn | The code uses 31.75 mm, from the 3D model. |
+| After Go, send clear-fault again every 0.2 s for up to 2 s, until the Spider answers | The Spider refuses it until the relay has closed and the drivers are set up, which takes about half a second. |
+| Beep and pulse for at least 1 second when Go is accepted | The Spider holds still for that time, but it has no beeper. |
 | Receive files over USB and Wi-Fi | |
+| Measure the paper moved by one feed motor turn | The code uses 31.75 mm, from the 3D model. |
+
+### Putting the firmware on the Spider
+
+There are three versions. **Use them in this order.**
+
+| Version | What it does |
+| --- | --- |
+| `bench` | Turns one loose motor at a time from typed commands. It does **not** check that the pins are clear, so never use it on the assembled machine. |
+| `slow` | The embosser at half speed, about 9 seconds a line |
+| `fast` | The embosser at its design speed |
+
+1. On a Linux computer, install `gcc-arm-none-eabi` and `libnewlib-arm-none-eabi`. In `firmware-embosser/`, run `make spider`.
+2. Copy `spider/build/bench/firmware.bin` onto a micro SD card. Keep the name `firmware.bin`.
+3. With the board off, put the card in the Spider, then power the board. FYSETC says to wait about 30 seconds while the light beside the card blinks.
+4. Join a USB serial adapter to the Raspberry Pi plug, in place of the ESP32-S3. It must be a **3.3 V** one. Connect only TX, RX, and ground, crossed as above.
+5. Open a serial terminal at 115200 baud, type `help`, and press Enter. The answers are plain lines of text, so a screen reader can read them.
+
+This needs the bootloader the board is sold with. FYSETC moved its start address on June 23, 2021. An older board needs the newer bootloader first.
+
+| Command | What it does |
+| --- | --- |
+| `sensors` | Reads all five sensors and the motor supply |
+| `drivers` | Sets up the five drivers and names any that do not answer |
+| `turn 3 3200` | Turns M3 one turn. `turn 3 -3200` turns it back. |
+| `home 5` | Finds zero on M5. Also works for M3, M6, and M7. |
+| Any key | Stops the motor |
+
+If a motor turns the wrong way, set `.reverse = 1` for it in [`emboss_machine.c`](../firmware-embosser/emboss_machine.c). Check that each driver's two sense resistors are marked `R110`. If not, change `sense_mohm` there, or the motor current will be wrong.
 
 **Bench checks before the firmware may run the assembled machine**, all with loose motors:
 
 - [ ] Each motor turns the right way and the right distance.
-- [ ] Each sensor and button is read correctly, including when unplugged.
+- [ ] Each sensor and button is read correctly, including when unplugged. The bench version's `sensors` command shows the sensors.
+- [ ] Each driver is marked `R110`, and `drivers` finds all five.
+- [ ] The carriage switch changes about 1 mm before the carriage's stop, with room to spare. The firmware parks the carriage 1 mm past that point at the end of every line.
 - [ ] Stop kills all five motors in the middle of a move. Releasing it moves nothing for a full minute, until Go is pressed. The same is true of each window switch and each feed cover switch.
 - [ ] Turning the power off and on moves nothing until Go is pressed.
 - [ ] Unplugging the link between the boards stops the motors.
@@ -390,7 +431,7 @@ By calculation, this puts the middle of the first line about 9 mm below the top 
 
 - The real force for one dot, and the pin width (Stage 1)
 - The cell spacing. This build uses 6.0 mm cells with 2.5 mm between dots. The Library of Congress book standard uses 6.2 mm and 2.34 mm. Changing it means new wheel holes, new groove spacing, and a new wheel gap, so have braille readers decide before those are made.
-- The ESP32-S3 pin numbers, and which of the Spider's serial ports links to the ESP32-S3
+- The ESP32-S3 pin numbers
 - Whether the cover and window switches need to be safety interlock switches, which the qualified person decides
 - Exact stop button, relay, switches, inlet, converter, and motor part numbers
 - Real supply current

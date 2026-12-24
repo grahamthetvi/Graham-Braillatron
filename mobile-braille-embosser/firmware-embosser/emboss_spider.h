@@ -35,6 +35,12 @@ void emboss_spider_init(emboss_spider *spider, emboss_pipeline *pipeline,
                         void (*tx)(void *user, const uint8_t *frame, size_t len), void *user);
 
 void emboss_spider_rx(emboss_spider *spider, const uint8_t *data, size_t len, uint64_t now_ms);
+/*
+ * One message that has already been checked. The board uses this so that a
+ * heartbeat can be taken at once while cells wait their turn.
+ */
+void emboss_spider_message(emboss_spider *spider, uint8_t opcode, const uint8_t *payload,
+                           uint8_t len, uint64_t now_ms);
 void emboss_spider_poll(emboss_spider *spider, uint64_t now_ms);
 
 /*
