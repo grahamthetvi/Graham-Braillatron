@@ -29,6 +29,66 @@ There are 24 fixed pins and no sliding pins. The head needs three motors instead
 
 The wheels sit under the paper and push up, so the dots rise on the top face. A reader can feel the line as soon as the carriage moves off it.
 
+## Speed and reliability strategy
+
+The goal is a full 33-cell line in under 5 seconds, every time. **Keep one twin-wheel head, and fix its timing.** All of these times are calculated. Nothing has been built.
+
+| Change, added in order | Full 33-cell line |
+| --- | --- |
+| As first designed: 34 mm carriage motor, press turning at one steady speed, 15 V | 5.9 to 7.7 s |
+| 40 mm carriage motor | 5.2 to 7.1 s |
+| The press waits for the carriage, then turns fast (10 presses a second) | 4.6 to 5.4 s |
+| **24 V supply, up to 12 presses a second** | **4.1 to 4.8 s** |
+
+Each range covers 10 to 30 ms for the head to stop shaking after a move. **Settling has to stay under 30 ms**, so the build guide tests it. With a 1.6 kg head in place of 1.25 kg, the last row becomes 4.3 to 5.0 s.
+
+**Why waiting helps most.** The pins are clear of the paper for only 40% of a turn. A press at one steady speed must run its whole turn slowly enough for the carriage to finish in that 40%. A press that waits is slow only while the pins are clear. This needs no new parts, and the timing code is in [`emboss_cycle`](../firmware-embosser/emboss_cycle.h).
+
+### Would more wheels or rollers help?
+
+| | One twin-wheel head | Two twin-wheel heads |
+| --- | --- | --- |
+| Full line | 4.1 to 4.8 s | 3.3 to 3.8 s |
+| Motors | 5 | 8, which fills every socket on the board |
+| Moving weight | About 1.25 kg | About 2.5 kg |
+| Peak force on the beams | 180 N | 360 N |
+| Dot height that could be lost mid-page | Up to 26% | Up to 43% |
+| Machine width | As modelled | About 7 cm more |
+
+- **A second head** saves about 1 second a line, but it doubles the parts that can fail and makes dots in the middle of the page fainter. Keep it for a later version.
+- **More paper rollers** gain almost nothing. Feeding the paper takes about 0.1 second a line.
+
+### Rules for reliability
+
+1. **Emboss left to right only.** Every dot is then approached from the same side, so belt slack does not shift the columns.
+2. **Check zero on every line.** The carriage switch and both wheels are checked after each return, before the paper feeds. A missed step cannot carry into the next line.
+3. **Prove the pins are clear.** A wide notch in the press disc lets light through only while the pins are clear. The carriage and wheels may not start without it. An unplugged sensor must read "not clear".
+4. **Stop on any mismatch.** The firmware reports a `motion` fault, ejects the sheet, and prints that page again.
+5. **Plan for wear.** A page of full lines takes about 1,000 presses. The arm was checked for a million presses, which is only about 1,000 pages. Aim for 10 million, and recheck the arms, bearings, and pins for that.
+
+### If the real machine is slower than 5 seconds
+
+Try these in order: emboss in both directions (saves about 0.3 s, but belt slack then matters), a longer press stroke so the pins are clear for more of the turn, then a second head.
+
+**Dot force can change the answer.** At 24 V, the press can turn this fast and keep a 2x torque margin:
+
+| Force for one dot | Quickest press |
+| --- | --- |
+| 30 N (assumed) | 20.0 a second |
+| 40 N | 17.0 a second |
+| 50 N | 13.8 a second |
+| 60 N | 11.2 a second, which is short of 12 |
+
+Above about 60 N, no speed is slow enough, and the press has to be resized.
+
+### Changes the 3D model still needs
+
+The model has not been changed for this. It needs:
+
+- A 40 mm carriage motor in place of the 34 mm one. The model's parts list says it fits.
+- A wide notch in the press disc that matches the part of the turn where the pins are clear. It has a 1.6 mm notch now.
+- The 24 V supply, relay, and converter in its parts list and build steps.
+
 ## What we know about the EmBraille
 
 The [EmBraille manual](https://viewplus.com/downloads/docs/manuals/VPEmBrailleUserManual_2020Aug.pdf) shows a print head that slides left and right and says it carries two "hammering solenoids". A roller moves the paper. The manual does not say what the roller's surface looks like. The original Tiger patent, [US 5,823,691](https://patents.google.com/patent/US5823691A/en), describes the same layout with a patterned roller about 40 mm across that the punches strike against. Google Patents lists that patent as expired in 2017.
@@ -45,17 +105,17 @@ The closest published design to concepts C and D is by Electronic Brailler: [US 
 
 ## Concepts compared
 
-| Concept | Motors in head | Moving pins | Speed | Verdict |
+| Concept | Motors in head | Moving pins | Full 33-cell line | Verdict |
 | --- | --- | --- | --- | --- |
 | A. Six direct punches (current spec) | 6 | 6 | Not calculated | Layout conflict, weak, heavy |
 | B. Rolling wheel, steppers flick pin selectors left or right | 3 | 72 pins and 72 sliders on a 12-cell wheel | Likely fastest | Hard to print: about 1 mm of plastic between pins, and any one can jam |
-| C. One octagon wheel, two presses per cell | 2 | 0 | About 3 cells/s | **Build first**, as the bench rig |
-| **D. Two octagon wheels, one press per cell** | **3** | **0** | **About 5 cells/s** | **Recommended** |
+| C. One octagon wheel, two presses per cell | 2 | 0 | About 7.1 s | **Build first**, as the bench rig |
+| **D. Two octagon wheels, one press per cell** | **3** | **0** | **About 4.5 s** | **Recommended** |
 | E. Typewriter-style barrel with all 64 cells | 3 | 0 | Not calculated | 192 pins on a long, heavy barrel that must slide and turn |
 | F. Coded wheel that lifts pins, then a dimpled roller presses them (OpenBraille style) | Not sized | 3 | Slow | Proven by a hobbyist, but selecting and pressing are separate passes |
-| G. Sliding head with one NEMA 14 hammer per dot row, striking a 3D-printed dimpled roller (the EmBraille layout) | 3 | 3 | About 5 cells/s | Workable. Simplest to explain, and can place a dot anywhere for tactile graphics |
+| G. Sliding head with one NEMA 14 hammer per dot row, striking a 3D-printed dimpled roller (the EmBraille layout) | 3 | 3 | About 6.6 s | Workable. Simplest to explain, and can place a dot anywhere for tactile graphics |
 
-Speeds for C, D, and G are calculated from motor torque and contracted braille text. C and D use the slim carriage motor in the parts list, 10 ms for the carriage to settle, and the four extra stops D makes at the end of each line. G has not been redone that way, so its figure is too kind by comparison. An earlier version said 9 cells/s for D, which left those out. Expect the first build to be slower. D prints a 33-cell line in about 7 seconds and a 25-line page in about 3 minutes. C and D include a 0.9 mm gap that lets finished dots pass under the anvil. G does too.
+Times for C, D, and G are calculated from motor torque and sample braille text. All three use a 24 V supply, a 40 mm carriage motor, a press or hammer that waits for the carriage, and 20 ms to settle. D includes the four extra stops at the end of each line. G assumes a 1.0 kg head. Expect the first build to be slower. At 4.5 seconds a line, D prints a full 25-line page in about 2 minutes. C and D include a 0.9 mm gap that lets finished dots pass under the anvil. G does too.
 
 C and D use the same wheel, arm, and motor, so C is the first half of D rather than throwaway work.
 
@@ -63,8 +123,8 @@ C and D use the same wheel, arm, and motor, so C is the first half of D rather t
 
 One cell takes one turn of the press shaft:
 
-1. **Bottom of the stroke.** The pins are clear of the paper for about 40% of the turn. The carriage steps 6 mm and both wheels turn to their next pattern.
-2. **Rising.** The eccentric lifts both arms, and the pins push the paper into the anvil's grooves.
+1. **Bottom of the stroke.** The pins are clear of the paper for about 40% of the turn. The carriage steps 6 mm and both wheels turn to their next pattern. The press slows down here until they have stopped and settled.
+2. **Rising.** The press speeds up. The eccentric lifts both arms, and the pins push the paper into the anvil's grooves.
 3. **Top.** All the dots are formed. The eccentric is near dead center here, which is why the motor needs only 8 N·cm to make 180 N.
 4. **Falling.** Springs pull the arms down, and a printed shoe holds the paper back so it peels off the pins.
 
@@ -110,7 +170,7 @@ A design review in December 2026 looked for ways the machine could hurt someone 
 
 | Found | Changed in the model or build steps |
 | --- | --- |
-| Lithium pack with unfused wires near the cells, an unsettled charger, and no place to mount it | Certified 15 V, 5 to 6 A plug-in supply, no battery, 5 A motor fuse. The project lead confirmed the machine does not need to be portable. |
+| Lithium pack with unfused wires near the cells, an unsettled charger, and no place to mount it | Certified 15 V, 5 to 6 A plug-in supply, no battery, 5 A motor fuse. The supply has since changed to 24 V, which this review did not cover. The project lead confirmed the machine does not need to be portable. |
 | No stop control drawn or listed, and windows that came off by hand | Latching stop button that breaks the motor supply directly, a switch on each window, and screws that need a tool |
 | A 12 mm gap behind the reading easel, 13 mm slots under the windows, an open underside, and an open 21 mm motor hole | Easel closed down to the rear bar, vented floor panel added, hole removed. The widest opening found is now 3.2 mm, apart from the 3 mm paper slit. |
 | Raw metal edge where a reader's hands and forearms rest | Edge rolled over a 9.5 mm radius, and a step to round every cut edge |
@@ -149,12 +209,14 @@ Still open:
 - **Table stiffness.** The estimates treat each angle and its table as one piece.
 - **Stop button rating.** The listed contacts take about 4 to 5 A for motor loads, and the motors are estimated to draw 4 to 5 A. Measure the real current, or choose a higher-rated button, before relying on it.
 - **Restart.** The relay is untested. The new firmware must also not start motion by itself when motor power comes back.
-- **Relay.** No part has been confirmed for 15 V on its coil all the time. Many 12 V relays stop at about 13.2 V.
+- **24 V wiring.** The supply changed from 15 V to 24 V after these reviews. A qualified person has to check the wiring again.
+- **Relay.** The part is not chosen yet. Relays with 24 V coils are common, which was not true for 15 V.
+- **Braking.** A motor that slows down sends energy back to the supply line. Check that this never lifts it past the motor board's 28 V limit.
 - **Hard hits on Stop.** The panel and its body were calculated for a push of 150 N (factors 5.9 and 5.3) and 500 N (1.8 and 1.6), for a typical print. A poor print could still break.
 - **Window switches.** Someone can hold one in by hand with the window off. Press stop and unplug first.
 - **Bought parts.** Button, switch, inlet, fuse holder, and controller sizes are typical figures. Measure the real parts before printing either box.
 - **Press travel.** Clearance was sampled, not proven for the whole turn.
-- **Metal fatigue** and the motor mount's temperature on a long run have not been checked.
+- **Metal fatigue** (see the 10-million-press target above) and the motor mount's temperature on a long run have not been checked.
 
 The notetaker's hardware to-do list still describes a battery.
 
@@ -182,7 +244,7 @@ These are made in [`embosser_head.h`](../shared/embosser_head.h) and [`firmware-
 4. Lines stop at 33 cells, which needs 216 mm of travel. The carriage has about 225 mm.
 5. A page is exactly 279.4 mm.
 
-Still to do: at `max_accel: 500`, one 6 mm step takes 219 ms. The slim carriage motor in the parts list should manage about 60 ms. The [build guide](../specs/Embosser%20Skeleton%20Build%20Guide.md#part-6-firmware) lists the rest.
+Still to do: at `max_accel: 500`, one 6 mm step takes 219 ms. The 40 mm carriage motor should manage about 37 ms, plus settling. The [build guide](../specs/Embosser%20Skeleton%20Build%20Guide.md#part-6-firmware) lists the rest.
 
 ## Open questions
 

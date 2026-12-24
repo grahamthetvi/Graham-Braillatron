@@ -82,13 +82,18 @@ static void turn_wheel(emboss_steps *steps, uint8_t socket, int *face, uint8_t p
     send(steps, socket, turn * EMBOSS_STEPS_PER_FACE);
 }
 
+void emboss_steps_turn_wheels(emboss_steps *steps, uint8_t left, uint8_t right)
+{
+    turn_wheel(steps, EMBOSS_STEPS_SOCKET_WHEEL_A, &steps->face_a, left);
+    turn_wheel(steps, EMBOSS_STEPS_SOCKET_WHEEL_B, &steps->face_b, right);
+}
+
 static void steps_press(void *user, uint8_t left, uint8_t right, int32_t x_um)
 {
     emboss_steps *steps = user;
 
     (void)x_um;
-    turn_wheel(steps, EMBOSS_STEPS_SOCKET_WHEEL_A, &steps->face_a, left);
-    turn_wheel(steps, EMBOSS_STEPS_SOCKET_WHEEL_B, &steps->face_b, right);
+    emboss_steps_turn_wheels(steps, left, right);
     send(steps, EMBOSS_STEPS_SOCKET_PRESS, EMBOSS_STEPS_PRESS_TURN);
 }
 

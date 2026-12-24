@@ -30,14 +30,29 @@ GROOVE = 2.0           # width of the anvil grooves
 
 # ---- loads --------------------------------------------------------------
 F_DOT = 30.0           # N per dot at full depth, ASSUMED until test 1
-SUPPLY = 15.0          # V, the plug-in supply
+SUPPLY = 24.0          # V, the plug-in supply
 CARRIAGE_KG = 1.25     # ASSUMED, two arms, three motors, and the block
-SETTLE = 0.010         # s for the carriage to stop shaking, ASSUMED
+SETTLE = 0.020         # s for the carriage to stop shaking, ASSUMED
+RUN = 0.7              # motor current the drivers start at, as a share of the rating
+MARGIN = 2.0           # motor torque over load torque, the usual stepper allowance
+PRESS_HZ = 12.0        # quickest press turn the design uses
+X_SPEED = 0.6          # m/s, top speed of the carriage
+FEED = 0.10            # s to feed one line, after the carriage zero is checked
 
 # ---- motors: hold torque N.m, rated A, ohm, H, rotor kg.m2 (check datasheets)
 M14 = dict(T=0.18, I=0.8, R=6.8, L=10e-3, J=1.2e-6)
 M17P = dict(T=0.45, I=1.5, R=2.3, L=4.0e-3, J=5.4e-6)
-M17S = dict(T=0.13, I=1.0, R=3.7, L=4.5e-3, J=1.6e-6)
+M17M = dict(T=0.26, I=1.0, R=3.5, L=4.5e-3, J=3.5e-6)   # 34 mm body, typical, no part chosen
+
+
+def at_supply(volts, fn, *args):
+    """Run fn with another supply voltage."""
+    global SUPPLY
+    old, SUPPLY = SUPPLY, volts
+    try:
+        return fn(*args)
+    finally:
+        SUPPLY = old
 
 
 def pullout(m, w, run=1.0):
@@ -93,7 +108,7 @@ def press():
             need = t.max()
     print(f"  eccentric offset e = {e:.2f} mm for {WHEEL_STROKE} mm at the wheel")
     for hz in (5, 8, 10, 12):
-        a = pullout(M17P, 2 * math.pi * hz, 0.8)
+        a = pullout(M17P, 2 * math.pi * hz, RUN)
         print(f"  {hz:>2} presses/s: motor can give {a*100:4.1f} N.cm, margin {a/need:3.1f}x")
     # clear window: pin tip below the gap finished dots pass through
     clear = lift < WHEEL_STROKE - DOT - PAPER - DOT_CLEAR
@@ -175,39 +190,116 @@ def move_time(dist, tmax_at, inertia):
     return 0.4
 
 
+R_PULLEY = 0.040 / (2 * math.pi)     # m, GT2 20-tooth pulley, 40 mm/rev
+
+
+def carriage_time(mm, motor, kg):
+    d = mm / 1000
+    inertia = kg * R_PULLEY ** 2 + motor["J"]
+    t = move_time(d / R_PULLEY, lambda w: pullout(motor, w, RUN), inertia)
+    if 2 * d / t <= X_SPEED:
+        return t
+    accel = 0.5 * pullout(motor, X_SPEED / R_PULLEY, RUN) / inertia * R_PULLEY
+    return d / X_SPEED + X_SPEED / accel
+
+
+def wheel_times():
+    """Seconds to turn a wheel by 0 to 4 sides."""
+    inertia = M14["J"] + 1.5e-6
+    return [0] + [move_time(math.radians(45 * k), lambda w: pullout(M14, w, RUN), inertia)
+                  for k in (1, 2, 3, 4)]
+
+
+def line_time(lines, pos, frac, motor, settle, waits, hz=PRESS_HZ, wheels=2, heads=1, gap=22,
+              kg=None):
+    """Slowest full line, from the first move to ready for the next line.
+
+    waits: the press goes slowly while the pins are clear, so it can wait for
+    the carriage, and quickly while they are in the paper. Without it the press
+    turns at one steady speed, and that speed is set by the clear part.
+    heads: twin heads on one carriage, gap cells apart.
+    """
+    kg = kg or CARRIAGE_KG * heads
+    ts = wheel_times()
+    cells = LINE_CELLS if heads == 1 else gap
+    delay = round(LEFT_DELAY / CELL)
+    worst = 0
+    for line in lines:
+        line = line + [(0, 0)] * (heads * cells - len(line))
+        parts = [line[h * cells:(h + 1) * cells] for h in range(heads)]
+        stops = []                  # carriage step, then the side each wheel needs
+        if wheels == 1:
+            for a, b in parts[0]:
+                stops += [(CELL - COL, [pos[a]]), (COL, [pos[b]])]
+        else:
+            for i in range(cells + delay):
+                sides = []
+                for part in parts:
+                    sides += [pos[part[i][1]] if i < cells else 0,
+                              pos[part[i - delay][0]] if 0 <= i - delay < cells else 0]
+                stops.append((CELL, sides))
+        step = {mm: carriage_time(mm, motor, kg) for mm in {m for m, _ in stops}}
+        t, last = 0.0, [0] * len(stops[0][1])
+        for mm, sides in stops:
+            window = max([step[mm]] + [ts[turn(a, b)] for a, b in zip(sides, last)]) + settle
+            last = sides
+            if waits:
+                t += max(window, frac / hz) + (1 - frac) / hz
+            else:
+                t += max(window / frac, 1 / hz)
+        travel = sum(mm for mm, _ in stops[1:])
+        worst = max(worst, t + carriage_time(travel, motor, kg) + FEED)
+    return worst
+
+
 def speed(cells, pos, left, right, frac):
     head("5. Speed")
-    r = 0.040 / (2 * math.pi)               # GT2 20-tooth pulley, 40 mm/rev
-    jx = CARRIAGE_KG * r * r + M17P["J"]
-    tx = move_time(CELL / 1000 / r, lambda w: pullout(M17P, w, 0.8), jx)
-    tx_s = move_time(CELL / 1000 / r, lambda w: pullout(M17S, w, 0.85), CARRIAGE_KG * r * r + M17S["J"])
-    print(f"  6 mm carriage step: {tx*1000:.0f} ms with the 17HS15, {tx_s*1000:.0f} ms with the slim 17HS08")
-    a_cfg = 0.5
-    print(f"  the same step at printer.cfg max_accel 500: {2*math.sqrt(0.006/a_cfg)*1000:.0f} ms")
-    jw = M14["J"] + 1.5e-6
-    ts = [0] + [move_time(math.radians(45 * k), lambda w: pullout(M14, w, 1.0), jw) for k in (1, 2, 3, 4)]
-    print("  wheel turn 45/90/135/180 deg: " + "/".join(f"{t*1000:.0f}" for t in ts[1:]) + " ms")
-    print(f"  allowing {SETTLE*1000:.0f} ms for the carriage to settle (ASSUMED)")
-    press_hz = 12.0
-    total2 = total1 = 0.0
-    off = 4
     seq = list(zip(left, right))
-    for i in range(1, len(seq)):
-        ra, rb = pos[right[i - 1]], pos[right[i]]
-        j, k = max(i - off - 1, 0), max(i - off, 0)
-        sel = max(ts[turn(ra, rb)], ts[turn(pos[left[j]], pos[left[k]])])
-        window = max(tx_s, sel) + SETTLE
-        total2 += max(window / frac, 1 / press_hz)
-        # one wheel: left then right column, 2.5 then 3.5 mm steps
-        for a, b in ((pos[right[i - 1]], pos[left[i]]), (pos[left[i]], pos[right[i]])):
-            total1 += max((max(tx_s * 0.8, ts[turn(a, b)]) + SETTLE) / frac, 1 / press_hz)
-    n = len(seq) - 1
-    # The twin head makes four more stops at the end of each line, for the left
-    # columns still waiting, and both return the carriage (0.6 s, ASSUMED).
-    for name, t, extra in (("one wheel", total1, 0), ("two wheels", total2, off)):
-        line = (LINE_CELLS + extra) * t / n + 0.6
-        print(f"  {name:<10}: {n/t:4.1f} stops/s in mid-line, {LINE_CELLS}-cell line {line:4.1f} s, "
-              f"{LINE_CELLS/line:3.1f} cells/s overall, 25-line page {25*line/60:3.1f} min")
+    lines = [seq[i:i + LINE_CELLS] for i in range(0, len(seq) - LINE_CELLS + 1, LINE_CELLS)]
+    print(f"  6 mm carriage step: {carriage_time(CELL, M17P, CARRIAGE_KG)*1000:.0f} ms with a 40 mm "
+          f"motor, {carriage_time(CELL, M17M, CARRIAGE_KG)*1000:.0f} ms with a 34 mm one")
+    print(f"  the same step at printer.cfg max_accel 500: {2*math.sqrt(0.006/0.5)*1000:.0f} ms")
+    print("  wheel turn 45/90/135/180 deg: " + "/".join(f"{t*1000:.0f}" for t in wheel_times()[1:]) + " ms")
+    print(f"  {'a full 33-cell line, by time to settle':<52} 10 ms  20 ms  30 ms")
+    rows = [
+        ("34 mm motor, steady press, 15 V", 15, M17M, dict(waits=False)),
+        ("40 mm motor, steady press, 15 V", 15, M17P, dict(waits=False)),
+        ("40 mm motor, press waits, 15 V, 10 presses/s", 15, M17P, dict(waits=True, hz=10)),
+        ("40 mm motor, press waits, 24 V, 12 presses/s", 24, M17P, dict(waits=True)),
+        ("  the same with a 1.6 kg head", 24, M17P, dict(waits=True, kg=1.6)),
+        ("  the same with one wheel", 24, M17P, dict(waits=True, wheels=1)),
+        ("  the same with two twin heads, 2.5 kg", 24, M17P, dict(waits=True, heads=2)),
+    ]
+    for name, volts, motor, kw in rows:
+        t = [at_supply(volts, lambda s=s: line_time(lines, pos, frac, motor, s, **kw))
+             for s in (0.010, 0.020, 0.030)]
+        print(f"  {name:<52}" + "".join(f"{x:5.1f}  " for x in t) + "s")
+    print("  settling, head weight, and motor data are ASSUMED until measured")
+
+
+def press_margin(need):
+    head("9. Quickest press turn that keeps a 2x torque margin")
+    for force in (30, 40, 50, 60):
+        out = []
+        for volts in (15, 24):
+            ok = [hz / 4 for hz in range(4, 81)
+                  if at_supply(volts, pullout, M17P, 2 * math.pi * hz / 4, RUN)
+                  >= MARGIN * need * force / F_DOT]
+            out.append(f"{volts} V: " + (f"{max(ok):4.1f}/s" if ok else "none"))
+        print(f"  {force} N per dot   " + "   ".join(out))
+    limit = F_DOT * M17P["T"] * RUN / (MARGIN * need)
+    print(f"  above about {limit:.0f} N per dot there is no such speed: resize the press")
+
+
+def two_heads():
+    head("10. Beams with two twin heads, 132 mm apart")
+    f, e, i, a = 6 * F_DOT, 69e3, 46000.0, BEAM_SPAN / 2 - 66
+    one = f * BEAM_SPAN ** 3 / (48 * e * i)
+    two = f * a * (3 * BEAM_SPAN ** 2 - 4 * a ** 2) / (24 * e * i)
+    for name, d in (("one head", one), ("two heads", two)):
+        print(f"  {name}: each beam bends {d:.2f} mm, a pair gives up {200*d/DOT:.0f}% of a dot")
+    presses = (LINE_CELLS + 4) * 27
+    print(f"  a full page is {presses} presses, so a million presses is {1e6/presses:.0f} pages")
 
 
 def pin_tip():
@@ -231,17 +323,13 @@ def travelling_hammers():
     need = (f * WHEEL_STROKE / 2 * np.sin(phi) / 1000 + f * 0.015 * 4 / 1000).max()
     print(f"  one dot needs {need*100:.1f} N.cm at the crank")
     frac = (lift < WHEEL_STROKE - DOT - PAPER - DOT_CLEAR).mean()
-    r = 0.040 / (2 * math.pi)
-    for name, kg in (("light head, 1.0 kg", 1.0), ("heavier head, 1.5 kg", 1.5)):
-        j = kg * r * r + M17P["J"]
-        t = 0.0
-        for step in (COL, CELL - COL):
-            tx = move_time(step / 1000 / r, lambda w: pullout(M17P, w, 0.8), j)
-            # the crank stops between strikes when a dot is skipped, so allow a
-            # stop-start turn as well as the carriage window
-            tc = move_time(2 * math.pi, lambda w: pullout(M14, w) - need, M14["J"] + 1.5e-6)
-            t += max(tx / frac, tc)
-        print(f"  {name}: {1/t:4.1f} cells/s, 33-cell line {33*t+0.6:3.1f} s, 25-line page {25*(33*t+0.6)/60:3.1f} min")
+    for kg in (1.0, 1.5):
+        # The same rules as the wheels: the cranks wait for the carriage, then
+        # strike. A cell needs two stops, and no stops are added at the end.
+        t = sum(max(carriage_time(mm, M17P, kg) + SETTLE, frac / PRESS_HZ) + (1 - frac) / PRESS_HZ
+                for mm in (COL, CELL - COL))
+        line = LINE_CELLS * t + carriage_time((LINE_CELLS - 1) * CELL + COL, M17P, kg) + FEED
+        print(f"  {kg:.1f} kg head: 33-cell line {line:3.1f} s with {SETTLE*1000:.0f} ms to settle")
     for hz in (5, 8, 10):
         a = pullout(M14, 2 * math.pi * hz)
         print(f"  {hz:>2} strikes/s: motor can give {a*100:4.1f} N.cm, margin {a/need:3.1f}x")
@@ -273,7 +361,7 @@ it should be available to every child who is ready to learn. """
 if __name__ == "__main__":
     punch_layout()
     direct_drive()
-    frac, _ = press()
+    frac, need = press()
     beams()
     cells, src = braille_columns(sys.argv[1] if len(sys.argv) > 1 else None)
     print(f"\n({len(cells)} cells of {src})")
@@ -282,3 +370,5 @@ if __name__ == "__main__":
     accuracy()
     travelling_hammers()
     pin_tip()
+    press_margin(need)
+    two_heads()

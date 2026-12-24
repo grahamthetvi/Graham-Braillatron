@@ -4,7 +4,7 @@
 
 Building the full notetaker with keys and apps instead? Use the [Skeleton Prototype V5.1 Build Guide](Skeleton%20Prototype%20V5.1%20Build%20Guide.md). The parts lists are different, so do not mix them.
 
-> **Status, December 2026:** designed, not built. The firmware works out every move for this head but cannot run a motor yet. Do not power the motors on the assembled machine until Part 6 says so. The 30 N per dot behind every motor and beam size is an assumption, so start with Stage 1.
+> **Status, December 2026:** designed, not built. The firmware works out and times every move for this head but cannot run a motor yet. Do not power the motors on the assembled machine until Part 6 says so. The 30 N per dot behind every motor and beam size is an assumption, so start with Stage 1.
 
 ## Where each answer lives
 
@@ -18,7 +18,7 @@ Building the full notetaker with keys and apps instead? Use the [Skeleton Protot
 | Wheel spacing, line length, and page length | [`embosser_head.h`](../shared/embosser_head.h) |
 | Messages between the two boards | [`embosser_link.h`](../shared/embosser_link.h) |
 
-Where this guide and the 3D model disagree about a part or a dimension, the model wins. Tell the project lead so both can be corrected.
+Where this guide and the 3D model disagree about a part or a dimension, the model wins, apart from the carriage motor and the 24 V parts in Part 1. Tell the project lead so both can be corrected.
 
 ---
 
@@ -29,18 +29,18 @@ Where this guide and the 3D model disagree about a part or a dimension, the mode
 | Turn each wheel to a dot pattern | NEMA 14 stepper, 35 × 35 × 34 mm, 0.8 A | 2 |
 | Press both wheels up into the paper | NEMA 17 stepper, 40 mm body, 1.5 A | 1 |
 | Feed the paper | NEMA 17 stepper, 40 mm body, 1.5 A | 1 |
-| Move the carriage | NEMA 17 stepper, 34 mm body | 1 |
+| Move the carriage | NEMA 17 stepper, 40 mm body, 1.5 A | 1 |
 | Drive the motors | FYSETC Spider V2.3 with 5 TMC2209 drivers | 1 |
 | Receive files over USB and Wi-Fi | ESP32-S3 development board | 1 |
-| Power everything | Certified, enclosed 15 V DC desktop supply, 5 to 6 A | 1 |
-| Power the electronics | Insulated 15 V to 5 V step-down converter, 3 A | 1 |
+| Power everything | Certified, enclosed 24 V DC desktop supply, 5 to 6 A | 1 |
+| Power the electronics | Insulated 24 V to 5 V step-down converter, 3 A, input rated for at least 30 V | 1 |
 | Zero the wheels and the press | TCST1103 slotted optical sensor | 3 |
 | Zero the carriage | KW11 micro switch | 1 |
 | See the edge of the paper | TCRT5000 reflective sensor | 1 |
 | Cut motor power | 40 mm red latching stop button with two normally closed contacts | 1 |
 | Cut motor power when a window is off or a feed cover is open | Micro switch with a lever, 10 A at 30 V **DC** | 4 |
-| Keep the motors off until someone presses Go | Two-pole relay and socket, contacts rated at least 10 A at 24 V DC, coil rated by its maker for continuous 15 V, with a diode across the coil | 1 |
-| Turn the machine off | Latching rocker switch rated at least 10 A at 24 V **DC** | 1 |
+| Keep the motors off until someone presses Go | Two-pole relay and socket, contacts rated at least 10 A at 30 V DC, 24 V DC coil rated by its maker for continuous use, with a diode across the coil | 1 |
+| Turn the machine off | Latching rocker switch rated at least 10 A at 30 V **DC** | 1 |
 | Protect the wiring | 5 A slow-blow fuse (all power), 1 A slow-blow fuse (electronics), both 32 V DC or more | 1 each |
 | Local controls | Momentary buttons for Paper, Go, and Info, plus a small beeper. Go has two separate poles. | 3 + 1 |
 | Let the user feel the status | Flat coin vibration motor, 10 × 3 mm, 3 V DC, with leads (BOJACK, already bought), under a soft-mounted pad | 2 |
@@ -51,7 +51,11 @@ There is **no battery**. The machine does not need to be portable.
 
 Frame, printed parts, bearings, belts, and screws are on the shopping list in the 3D model's Build it tab.
 
-**Check the relay's coil.** Many 12 V relays allow only about 13.2 V, and this supply is 15 V. The maker's data sheet must allow 15 V all the time.
+**Why 24 V.** Motors lose strength as they speed up, and a higher voltage holds that off. It lets the press and carriage move fast enough for a full line in under 5 seconds. The [design note](../mechanical/Embossing%20Head%20Design%20Exploration.md#speed-and-reliability-strategy) has the numbers. An earlier version of this guide used 15 V, so do not mix parts from the two lists.
+
+**Check every part for 24 V DC.** A switch's DC rating is often much lower than its AC rating. Read the DC line on the data sheet for the stop button, relay, power switch, and all four guard switches. Fuses must be marked 32 V DC or more.
+
+**Check the 3D model's list.** It still shows the 34 mm carriage motor and the 15 V parts. For those parts, this guide wins for now.
 
 **Check the printer's bed.** The control panel and its body are 232 mm long in the December 24 model.
 
@@ -64,7 +68,7 @@ Frame, printed parts, bearings, belts, and screws are on the shopping list in th
 ## Part 2: Power wiring
 
 ```
-[wall] ──► [15 V desktop supply]
+[wall] ──► [24 V desktop supply]
                   │
              [DC inlet]
               +       −
@@ -78,7 +82,7 @@ Frame, printed parts, bearings, belts, and screws are on the shopping list in th
               │      ┌───────────────────────────────────────────────────────────────────────────────────────┘
               │      └──► [front window switch] ──► [rear window switch] ──► [relay] ──► Spider PWR IN + (five motors)
               │
-              └──► [1 A fuse] ──► [15 V to 5 V converter] ──► USB 5 V ──► ESP32-S3
+              └──► [1 A fuse] ──► [24 V to 5 V converter] ──► USB 5 V ──► ESP32-S3
                                                                     └──► Spider USB (logic only)
 ```
 
@@ -95,7 +99,7 @@ Rules that keep the stop button working:
 5. **Set the converter to 5.0 to 5.1 V and check it with a multimeter before it touches either board.**
 6. **Do not use the 5 V pins on the Spider's Pi header.** The ESP32-S3 already has its supply.
 
-These rules were read from FYSETC's [V2.3 wiring and pinout diagrams](https://github.com/FYSETC/FYSETC-SPIDER). Other versions of the board differ. Check the diagram for the board in your hand before you connect anything. The same page lists 28 V as the highest input.
+These rules were read from FYSETC's [V2.3 wiring and pinout diagrams](https://github.com/FYSETC/FYSETC-SPIDER). Other versions of the board differ. Check the diagram for the board in your hand before you connect anything. The same page lists 28 V as the highest input. That leaves only 4 V to spare, so measure the supply before you connect it, and never use one with an adjustable output.
 
 ### Running the wires
 
@@ -120,6 +124,8 @@ These rules were read from FYSETC's [V2.3 wiring and pinout diagrams](https://gi
 | M7 | Press | About 70 % |
 | M8 | Empty | |
 
+Run the press and carriage drivers in **SpreadCycle**, their high-torque mode. The quiet mode, StealthChop, is weaker at speed and can miss steps.
+
 This assignment is new and untested. [`emboss_steps.h`](../firmware-embosser/emboss_steps.h) uses the same socket numbers. Never plug in or unplug a motor while it has power.
 
 ### Sensors, on the Spider's six limit-switch sockets
@@ -128,8 +134,8 @@ This assignment is new and untested. [`emboss_steps.h`](../firmware-embosser/emb
 | --- | --- | --- |
 | X_MIN | Wheel A zero | Slotted sensor |
 | Y_MIN | Wheel B zero | Slotted sensor |
-| Z_MIN | Press zero | Slotted sensor |
-| X_MAX | Motor supply present | From PWR IN + through 39 kΩ, with 10 kΩ and 100 nF from the input to ground. That gives about 3.1 V at 15 V. Measure 3.3 V or less before connecting it. **Never connect 15 V to a board pin.** |
+| Z_MIN | Pins clear, and press zero | Slotted sensor with a **wide notch** in its disc. Light passes only while the pins are clear of the paper. Unplugged must read "not clear". |
+| X_MAX | Motor supply present | From PWR IN + through **75 kΩ**, with 10 kΩ and 100 nF from the input to ground. Use 1 % resistors. That gives about 2.8 V at 24 V, and 3.3 V at the board's 28 V limit. Measure 3.3 V or less before connecting it. **Do not use the 39 kΩ from the 15 V version:** it would put about 4.9 V on a 3.3 V pin. **Never connect 24 V to a board pin.** |
 | Y_MAX | Paper edge | Reflective sensor, 20.6 mm ahead of the feed pins. Once it sees no paper, at most one more 10 mm line feed is safe. |
 | Z_MAX | Carriage zero | Micro switch. This socket has a voltage-converting circuit, and a jumper sets its supply pin. Use only its signal and ground pins. |
 
@@ -140,7 +146,7 @@ This assignment is proposed and untested. These inputs are shared with the drive
 | Signal | Notes |
 | --- | --- |
 | Paper, Info | Switch to ground |
-| Go | The second pole of the Go switch, to ground. It must not touch the relay pole, which carries 15 V. |
+| Go | The second pole of the Go switch, to ground. It must not touch the relay pole, which carries 24 V. |
 | Beeper | Use a switched 5 V output, not a bare pin |
 | Pulse pad | Two coin motors from 5 V, each through its own 27 Ω, ½ W resistor, switched together by a transistor with a diode across the motors. Never run them straight from a pin. The resistor assumes about 75 mA per motor, so measure 3.0 V or less across each one while it runs. |
 | Link to the Spider | Three wires: TX, RX, ground. Frames are in `embosser_link.h`. |
@@ -212,10 +218,12 @@ Do these with the supply unplugged and a multimeter that beeps. Take the fuses o
 
 **First power, with both boards unplugged from everything:**
 
+Before you start, plug the supply into the wall on its own and measure it. It should read 23 to 25 V. Do not use it if it reads more.
+
 1. Fit both fuses, press Stop, and plug in. The 1 A fuse comes after the 5 A fuse, so it cannot be tested alone.
 2. Check for 5.0 to 5.1 V at the converter's output.
 3. Release Stop. The wire to PWR IN + should stay at 0 V.
-4. Press Go. That wire should read about 15 V and stay there.
+4. Press Go. That wire should read about 24 V and stay there.
 5. Press Stop, then release it. The wire should drop to 0 V and stay there until Go is pressed again. Repeat with each window switch, each feed cover, and the power switch.
 
 ---
@@ -237,18 +245,23 @@ These rules have tests. Change one and a test should fail.
 | Find zero before the first move, and after every stop: press down first, then the wheels, then the carriage | The pins may still be through the paper when power comes back. |
 | After a stop or a fault, eject that sheet and print the whole page again | A cell with only one column made reads as a different letter. |
 | After running out of paper, do not eject | The new paper was loaded by hand at the top of a page. |
+| Start the carriage and wheels only while the pins are clear | The pins are clear for about 40 % of each press turn. Moving sooner could tear the paper. |
+| Turn the press slowly until the carriage has stopped and settled, then fast through the paper | This saves the most time on each line. |
+| Check carriage zero and both wheels after every line, before the paper feeds | A missed step cannot carry into the next line. |
+| Stop with a `motion` fault if a sensor disagrees or a move is late | The page is ejected and printed again. |
 | Refuse Go while motor power is off, and do nothing when it returns | Only a new press of Go may start motion. |
 | Send the Spider one page at a time | The ESP32-S3 keeps that page until the Spider says it is done, so it can repeat it. |
+
+The timing is in [`emboss_cycle`](../firmware-embosser/emboss_cycle.h). On a simulated machine, 33 cells of sample text take 4.33 seconds and 33 full cells take 4.62 seconds. Those use design figures, not measurements.
 
 ### Still to be written
 
 | Needed | Why |
 | --- | --- |
-| Step pulses for the five motors | Speeds and accelerations are settled on the bench. |
-| Move the carriage and turn the wheels only while the pins are clear | The pins are clear for about 40 % of each press turn. |
+| Step pulses for the five motors | `emboss_cycle` says what to move, when, and how fast. Something has to turn that into pulses. Start slower than its design figures. |
 | The homing routine, in the order above | The code asks for it and stops the job if a sensor is not found. |
-| Read the motor supply, paper, and zero sensors | The code has a place for each one. |
-| Set up the motor drivers again when motor power returns | They lose their settings when it goes. |
+| Read the motor supply, paper, zero, and pins-clear sensors | The code has a place for each one. |
+| Set up the motor drivers again when motor power returns, with SpreadCycle for the press and carriage | They lose their settings when it goes. |
 | Read the buttons. Ignore a Go that was pressed or held before the stop. | The relay does not cover someone already holding Go. |
 | Beep, pulse, and wait at least 1 second before moving | So hands can move away. |
 | Room for 6 KB of incoming messages on the Spider, and act on a stop without waiting for them | A full page arrives in half a second and takes minutes to print. |
@@ -266,13 +279,24 @@ These rules have tests. Change one and a test should fail.
 - [ ] Stop in the middle of a page, then Go: that sheet comes out, and the whole page prints again.
 - [ ] A braille reader finds no half-made cells and no shifted columns on a page of full cells.
 - [ ] Each pulse pattern can be felt and told apart with the panel screwed down.
+- [ ] Unplugging the press sensor stops the job before the carriage or wheels move again.
+- [ ] The motor supply never passes 27 V while the carriage and press brake hard, or when Stop is pressed at full speed. Use an oscilloscope, because a multimeter is too slow to see it. If it does pass 27 V, slow the braking down, or ask the qualified person about a brake circuit.
 - [ ] The supply current is measured with all motors running, and it is within the ratings of the fuse, supply, stop button, and switches.
+
+**Speed and reliability checks on the assembled machine**, once a qualified person has cleared it for power:
+
+- [ ] After a 6 mm step, the head stops shaking within 30 ms.
+- [ ] 1,000 lines in a row print with no missed step.
+- [ ] A full 33-cell line takes under 5 seconds, from its first move until the machine is ready for the next line.
+- [ ] Braille readers find the dots as good at full speed as at slow speed.
+
+If a check fails, slow the machine down first. A correct page matters more than a fast one.
 
 ---
 
 ## Part 7: Before anyone uses it
 
-- [ ] A person qualified in electrical and machine safety has checked the finished machine **before it is first powered**, and again before a student uses it.
+- [ ] A person qualified in electrical and machine safety has checked the finished machine **before it is first powered**, and again before a student uses it. The earlier safety reviews covered 15 V, so the 24 V wiring needs a full check.
 - [ ] Every guard, window, and fixed cover is on and held by screws that need a tool. Only the two feed covers open by hand.
 - [ ] Lifting either feed cover stops all five motors before a 6 mm drill shank fits under its inside edge. Closing it moves nothing until Go is pressed.
 - [ ] Every cut metal edge is rounded. A cloth run along it does not snag.

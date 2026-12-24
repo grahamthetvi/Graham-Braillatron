@@ -25,7 +25,7 @@ Both stay in the project and share the same [print contract](mobile-braille-embo
 Graham Braillatron/
 ├── mobile-braille-embosser/
 │   ├── mechanical/            Embosser: head design, pictures, and sizing math
-│   ├── firmware-embosser/     Embosser: host-testable BRF pipeline, link, and step list
+│   ├── firmware-embosser/     Embosser: host-testable BRF pipeline, link, step list, and timing
 │   ├── README.md              Notetaker: developer setup (bench keyboard, build, run)
 │   ├── daemon-dietpi/         Notetaker: Pi UI, motion, keyboard, and connect daemons
 │   ├── firmware-arduino/      Notetaker: Arduino Micro safety co-processor
@@ -71,4 +71,4 @@ Graham Braillatron/
 
 ## CI
 
-Push and pull requests run `make check` and `make check-liblouis` from the repository root (daemon self-tests, then the embosser pipeline, link, and step-list tests) and compile the Arduino Micro firmware with `arduino-cli`. The phone-to-USB-HID bridge is not part of that AVR compile. See [.github/workflows/ci.yml](.github/workflows/ci.yml).
+Push and pull requests run `make check` and `make check-liblouis` from the repository root (daemon self-tests, then the embosser pipeline, link, step-list, and timing tests) and compile the Arduino Micro firmware with `arduino-cli`. The phone-to-USB-HID bridge is not part of that AVR compile. See [.github/workflows/ci.yml](.github/workflows/ci.yml).
