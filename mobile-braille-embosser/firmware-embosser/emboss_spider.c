@@ -27,6 +27,7 @@ static void emit_status(emboss_spider *spider)
     spider->sent_state = state;
     spider->sent_fault = fault;
     spider->sent_valid = 1;
+    spider->pages_done += state == BRAILLATRON_JOB_DONE;
     spider->tx(spider->user, frame, n);
 }
 
@@ -37,8 +38,8 @@ static void arm(emboss_spider *spider, uint64_t now_ms)
     emboss_pipeline_set_armed(spider->pipeline, 1);
 }
 
-static void handle(emboss_spider *spider, uint8_t opcode, const uint8_t *payload, uint8_t len,
-                   uint64_t now_ms)
+void emboss_spider_message(emboss_spider *spider, uint8_t opcode, const uint8_t *payload,
+                           uint8_t len, uint64_t now_ms)
 {
     switch (opcode) {
     case EMBOSS_LINK_OP_HEARTBEAT:
@@ -127,7 +128,7 @@ void emboss_spider_rx(emboss_spider *spider, const uint8_t *data, size_t len, ui
                                        &payload_len)) {
             continue;
         }
-        handle(spider, opcode, payload, payload_len, now_ms);
+        emboss_spider_message(spider, opcode, payload, payload_len, now_ms);
     }
 }
 

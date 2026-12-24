@@ -21,6 +21,13 @@ firmware-arduino/build/
 firmware-embosser/emboss_pipeline_test
 firmware-embosser/emboss_link_test
 firmware-embosser/emboss_steps_test
+firmware-embosser/emboss_cycle_test
+firmware-embosser/emboss_machine_test
+firmware-embosser/emboss_bench_test
+firmware-embosser/emboss_station_test
+firmware-embosser/emboss_files_test
+firmware-embosser/spider/build/
+firmware-embosser/esp32/.pio/
 
 # Agent-local credentials (never commit)
 .cursor/pi.local.env

@@ -4,7 +4,7 @@ A braille embosser that students and teachers can build: send it a braille file,
 
 ![The embosser from four sides: a low machine with a flat paper table, a beam with an orange braille nameplate, a sloped surface where the finished page comes out, and a control panel on the right with a large red stop button](mobile-braille-embosser/mechanical/images/embosser-views.png)
 
-**New here? Start with the [Embosser Skeleton Build Guide](mobile-braille-embosser/specs/Embosser%20Skeleton%20Build%20Guide.md).** The printer-only embosser is the default build. It is designed but not built yet, and its motor firmware is still to be written.
+**New here? Start with the [Embosser Skeleton Build Guide](mobile-braille-embosser/specs/Embosser%20Skeleton%20Build%20Guide.md).** The printer-only embosser is the default build. It is designed but not built yet, and its firmware has run only on simulated machines.
 
 ## Two builds, one project
 
@@ -25,7 +25,7 @@ Both stay in the project and share the same [print contract](mobile-braille-embo
 Graham Braillatron/
 ├── mobile-braille-embosser/
 │   ├── mechanical/            Embosser: head design, pictures, and sizing math
-│   ├── firmware-embosser/     Embosser: host-testable BRF pipeline, link, and step list
+│   ├── firmware-embosser/     Embosser: programs for the motor board and the Wi-Fi board
 │   ├── README.md              Notetaker: developer setup (bench keyboard, build, run)
 │   ├── daemon-dietpi/         Notetaker: Pi UI, motion, keyboard, and connect daemons
 │   ├── firmware-arduino/      Notetaker: Arduino Micro safety co-processor
@@ -71,4 +71,4 @@ Graham Braillatron/
 
 ## CI
 
-Push and pull requests run `make check` and `make check-liblouis` from the repository root (daemon self-tests, then the embosser pipeline, link, and step-list tests) and compile the Arduino Micro firmware with `arduino-cli`. The phone-to-USB-HID bridge is not part of that AVR compile. See [.github/workflows/ci.yml](.github/workflows/ci.yml).
+Push and pull requests run `make check` and `make check-liblouis` from the repository root (daemon self-tests, then the embosser tests), compile both embosser programs, and compile the Arduino Micro firmware with `arduino-cli`. The phone-to-USB-HID bridge is not part of that AVR compile. See [.github/workflows/ci.yml](.github/workflows/ci.yml).

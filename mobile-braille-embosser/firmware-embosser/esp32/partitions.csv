@@ -1,0 +1,6 @@
+# Name,  Type, SubType, Offset,   Size
+nvs,     data, nvs,     0x9000,   0x5000
+phy,     data, phy,     0xe000,   0x1000
+app,     app,  factory, 0x10000,  0x180000
+# One braille file, up to 2 MB, while it is printed
+spool,   data, 0x40,    0x190000, 0x200000

@@ -5,7 +5,7 @@
 > - **Geometry:** the embosser prints by column, right column first, with a 279.4 mm page. See [`embosser_head.h`](../shared/embosser_head.h). The row offset and 33-line page below are the notetaker's.
 > - **Firmware:** `firmware-embosser/` has been rewritten for that head. Its [README](../firmware-embosser/README.md) replaces the pipeline and step-list notes below.
 > - **Head:** two pattern wheels and one press, five motors in all, not six punches and eight motors.
-> - **Power:** a 15 V plug-in supply, no battery. A stop button, and switches on the windows and feed covers, break the motor supply directly.
+> - **Power:** a 24 V plug-in supply, no battery. (The notetaker stays at 15 V.) A stop button, and switches on the windows and feed covers, break the motor supply directly.
 > - **Local keys:** Stop, Paper, Go, and Info, plus a beeper. No longer headless.
 
 **Status:** brainstorm for the university build. This note maps the split. It does not replace [Master Software Architecture V9](Master%20Software%20Architecture%20V9.md), [Master Architecture V4.9](Master%20Architecture%20V4.9.md), or the [Skeleton Prototype V5.1 Build Guide](Skeleton%20Prototype%20V5.1%20Build%20Guide.md). Those remain the personal-computer spec. The embosser motor section below is the working choice: a FYSETC Spider (or a comparable eight-socket board such as the BTT Octopus) plus one ESP32-S3. A WROOM-32 is not a second module. The UART those two chips share is host-tested in `shared/embosser_link.h`. The socket step list is host-tested in `firmware-embosser/emboss_steps.h`. There is still no step ISR on the Spider and no ESP-IDF port.
@@ -205,7 +205,7 @@ The motor section is chosen: a FYSETC Spider for the steps, one ESP32-S3 for Wi-
 
 1. **Spider UART.** The frame is landed in `shared/embosser_link.h`. Still open: which Spider UART pins the cable uses. The step ISR that clocks a cell out is also still open; the counts it must emit are in `emboss_steps.h`.
 2. **Octopus as the alternate.** Decided. Use a BTT Octopus only when a Spider cannot be sourced. The step list addresses sockets 0–7, not one board’s silkscreen names.
-3. **Wi-Fi bring-up.** Decided. Credentials arrive over the USB serial link. An access point is not part of this slice. The join itself is still unwritten.
+3. **Wi-Fi bring-up.** Decided. Credentials arrive over the USB serial link. An access point is not part of this slice. The code is in `firmware-embosser/esp32/`, and has not run on a real board.
 4. **Job size.** Decided. Stream line by line. `queued` stays reserved for a later spool. There is no flash chip in this slice.
 5. **Local keys.** Decided. Headless. No feed key and no cancel key.
 6. **Sensors.** Decided: the same TCST2103 home and TCRT5000 paper-edge parts. `emboss_pipeline_set_paper_present(0)` faults the job and emits no steps. Until that call, no sensor is fitted and motion runs. Endstop pin numbers, and reverse-to-edge homing, stay open.

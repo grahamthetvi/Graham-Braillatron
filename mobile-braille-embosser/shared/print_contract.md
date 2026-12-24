@@ -24,6 +24,7 @@ A job is North American Braille ASCII. The 64-byte table (ASCII `0x20`..`0x5F`) 
 - 115200 8N1
 - Optional first line: `BRF1 filename.brf`
 - Form feed (`0x0C`) ends the job, or 1500 ms of silence
+- On the standalone embosser, a form feed ends only the page. Silence ends the job.
 - A space is a blank cell and still takes a cell width
 - The Pi cable parser may store up to 2 MB. The embosser streams and must not require that buffer
 
@@ -36,6 +37,8 @@ When the state is `fault`: `BRFSTAT fault <reason>\n`. No reason token on any ot
 States: `idle`, `receiving`, `queued`, `printing`, `done`, `fault`.
 
 Reasons: `none`, `safety`, `paper`, `motion`, `overflow`.
+
+The standalone embosser also sends lines that start with `BRFSAY`, for a person to read. Programs can ignore them. If the serial port echoes either kind of line back, the embosser ignores it.
 
 In C those reasons are `BRAILLATRON_PRINT_FAULT_*`. The co-processor link in `protocol.h` already uses `BRAILLATRON_FAULT_*` for freefall and comms loss, and the two enums have to keep different names.
 

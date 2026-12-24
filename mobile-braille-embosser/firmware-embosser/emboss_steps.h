@@ -79,6 +79,9 @@ void emboss_steps_init(emboss_steps *steps, const emboss_axis_drive *x_drive,
 /* Call when homing has finished: wheels on the blank side, carriage at X = 0. */
 void emboss_steps_homed(emboss_steps *steps);
 
+/* Turn both wheels the short way to these column patterns, without a press. */
+void emboss_steps_turn_wheels(emboss_steps *steps, uint8_t left, uint8_t right);
+
 /*
  * Fills travel_x, feed_y, and press. set_enable and home stay NULL. The board
  * must supply both, and its home has to call emboss_steps_homed.
