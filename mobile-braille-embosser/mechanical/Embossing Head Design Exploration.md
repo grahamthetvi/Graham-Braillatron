@@ -6,6 +6,8 @@
 
 > **Decision (December 2026):** the project lead chose concept D, the twin octagon-wheel head, over concept G, the EmBraille's layout with NEMA motors in place of its solenoids.
 
+> **Lower-cost proposal:** [Low-Metal Version](Low-Metal%20Version.md) replaces most of the custom metal with printed parts and stock. It is not drawn yet, so this note still describes the machined version.
+
 ## Pictures
 
 These show the model on December 24, 2026, with the control panel, the pulse pad, and the changes from the second safety review. The paper path is being reworked, so later versions will look different. The animation frames are from before the control panel was added.
