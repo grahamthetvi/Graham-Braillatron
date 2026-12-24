@@ -32,7 +32,7 @@ Where this guide and the 3D model disagree about a part or a dimension, the mode
 | Move the carriage | NEMA 17 stepper, 40 mm body, 1.5 A | 1 |
 | Drive the motors | FYSETC Spider V2.3 with 5 TMC2209 drivers | 1 |
 | Receive files over USB and Wi-Fi | ESP32-S3 development board | 1 |
-| Power everything | Certified, enclosed 24 V DC desktop supply, 5 to 6 A | 1 |
+| Power everything | Certified, enclosed 24 V DC desktop supply, 3.75 to 4 A, such as Mean Well GST90A24-P1M | 1 |
 | Power the electronics | Insulated 24 V to 5 V step-down converter, 3 A, input rated for at least 30 V | 1 |
 | Zero the wheels and the press | TCST1103 slotted optical sensor | 3 |
 | Zero the carriage | KW11 micro switch | 1 |
@@ -40,8 +40,10 @@ Where this guide and the 3D model disagree about a part or a dimension, the mode
 | Cut motor power | 40 mm red latching stop button with two normally closed contacts | 1 |
 | Cut motor power when a window is off or a feed cover is open | Micro switch with a lever, 10 A at 30 V **DC** | 4 |
 | Keep the motors off until someone presses Go | Two-pole relay and socket, contacts rated at least 10 A at 30 V DC, 24 V DC coil rated by its maker for continuous use, with a diode across the coil | 1 |
+| Stop leftover charge from holding the relay in | Schottky diode, 8 A or more, 45 to 60 V, in the motor wire after the relay | 1 |
+| Limit voltage spikes when the motors stop hard | 5KP24A surge diode, across the motor board's power terminals | 1 |
 | Turn the machine off | Latching rocker switch rated at least 10 A at 30 V **DC** | 1 |
-| Protect the wiring | 5 A slow-blow fuse (all power), 1 A slow-blow fuse (electronics), both 32 V DC or more | 1 each |
+| Protect the wiring | 4 A slow-blow fuse (all power), 1 A slow-blow fuse (electronics), both 32 V DC or more | 1 each |
 | Local controls | Momentary buttons for Paper, Go, and Info, plus a small beeper. Go has two separate poles. | 3 + 1 |
 | Let the user feel the status | Flat coin vibration motor, 10 × 3 mm, 3 V DC, with leads (BOJACK, already bought), under a soft-mounted pad | 2 |
 | Connect a computer | Panel-mount USB socket, with its 5 V wire cut and insulated | 1 |
@@ -61,7 +63,7 @@ Frame, printed parts, bearings, belts, and screws are on the shopping list in th
 
 **Do Stage 1 before you print or cut anything.** The model's paper path is finished, but the pin width, dot size, and cell spacing wait for the one-dot test and for braille readers.
 
-**Measure the stop button's load.** Small stop buttons are often rated for only 4 to 5 A with motors, and these motors are estimated to draw about that much. Buy one with a higher DC rating, or measure the real current first.
+**Do not buy a bigger supply or fuse.** Small stop buttons are often rated for only 4 to 5 A with motors. By calculation the whole machine peaks at about 80 W, or 3.4 A at 24 V, and less than that goes through the stop button. A 3.75 A supply and a 4 A fuse keep a fault closer to what the button can break. Measure the real current to confirm it.
 
 ---
 
@@ -73,20 +75,24 @@ Frame, printed parts, bearings, belts, and screws are on the shopping list in th
              [DC inlet]
               +       −
               │       └──► common ground (Spider PWR IN −, converter −) and the metal frame
-         [5 A fuse]
+         [4 A fuse]
               │
        [power switch]
               │
               ├──► [left cover switch] ──► [right cover switch] ──► [stop button, both contacts in series] ──┐
               │                                                                                              │
               │      ┌───────────────────────────────────────────────────────────────────────────────────────┘
-              │      └──► [front window switch] ──► [rear window switch] ──► [relay] ──► Spider PWR IN + (five motors)
+              │      └──► [front window switch] ──► [rear window switch] ──► [relay] ──► [Schottky diode] ──► Spider PWR IN + (five motors)
               │
               └──► [1 A fuse] ──► [24 V to 5 V converter] ──► USB 5 V ──► ESP32-S3
                                                                     └──► Spider USB (logic only)
 ```
 
 **What the relay does.** Its coil is fed only from the wire after the rear window switch. That feed goes through either the relay's own second contact or one pole of the Go button. When Stop, a cover switch, a window switch, or the power switch opens, the relay drops out and is meant to stay out. Closing the switch again should do nothing until someone presses Go. Its limit: if someone is holding Go down while Stop is released or a feed cover is closed, the relay pulls in straight away.
+
+**What the Schottky diode does.** The Spider stores some charge. Without the diode, that charge can flow back through the relay's own contact and hold the coil in after Stop. By calculation that could last from under 0.1 second to about 3 seconds, depending on the board. Releasing Stop in that time would power the motors again without Go. The diode is meant to block that path. Its striped end faces the Spider. It gets warm, so keep it 10 mm from plastic and other wires.
+
+**What the surge diode does.** When the carriage stops hard, its motor sends energy back to the Spider. Stop at full speed is the worst case, and by calculation it could pass the board's 28 V limit. The surge diode is meant to limit that. It goes across PWR IN, striped end to +.
 
 So the motors have no power each time the machine is switched on. **Press Go once to make it ready.**
 
@@ -106,7 +112,7 @@ These rules were read from FYSETC's [V2.3 wiring and pinout diagrams](https://gi
 - Use 18 AWG for the motor supply. Keep the button and sensor wires away from it.
 - **Keep the wire going out to Stop apart from the wire coming back from the rear window switch.** Give each its own sleeve and its own hole. If those two rub through and touch, Stop and both window switches are bypassed, and nothing shows it. The same goes for the wire to the left cover switch: if it touches any later wire in the chain, every switch between them is bypassed.
 - Tie every wire down, clear of the carriage, belts, and wheels over their full travel. Follow the route in the model. The wire between the two cover switches runs along the five clips under the front bar.
-- Connect the metal frame to minus at **one** point beside the inlet, on bare metal. A bare + wire that touches the frame should then blow a fuse. Bond any metal part that paint or plastic insulates from the frame.
+- Connect the metal frame to minus at **one** point beside the inlet, on bare metal. A bare + wire that touches the frame should then make the supply cut out or blow a fuse. This supply can switch off and on by itself over and over. If it does, unplug it and find the fault. Bond any metal part that paint or plastic insulates from the frame.
 
 ---
 
@@ -220,7 +226,7 @@ Do these with the supply unplugged and a multimeter that beeps. Take the fuses o
 
 Before you start, plug the supply into the wall on its own and measure it. It should read 23 to 25 V. Do not use it if it reads more.
 
-1. Fit both fuses, press Stop, and plug in. The 1 A fuse comes after the 5 A fuse, so it cannot be tested alone.
+1. Fit both fuses, press Stop, and plug in. The 1 A fuse comes after the 4 A fuse, so it cannot be tested alone.
 2. Check for 5.0 to 5.1 V at the converter's output.
 3. Release Stop. The wire to PWR IN + should stay at 0 V.
 4. Press Go. That wire should read about 24 V and stay there.
@@ -261,6 +267,8 @@ The timing is in [`emboss_cycle`](../firmware-embosser/emboss_cycle.h). On a sim
 | Step pulses for the five motors | `emboss_cycle` says what to move, when, and how fast. Something has to turn that into pulses. Start slower than its design figures. |
 | The homing routine, in the order above | The code asks for it and stops the job if a sensor is not found. |
 | Read the motor supply, paper, zero, and pins-clear sensors | The code has a place for each one. |
+| Do nothing when motor power returns until Go is newly pressed | The relay is the main protection. This is the second one. |
+| Turn the motors' holding current down after 1 minute with nothing to print | So they do not sit and heat up |
 | Set up the motor drivers again when motor power returns, with SpreadCycle for the press and carriage | They lose their settings when it goes. |
 | Read the buttons. Ignore a Go that was pressed or held before the stop. | The relay does not cover someone already holding Go. |
 | Beep, pulse, and wait at least 1 second before moving | So hands can move away. |
@@ -282,6 +290,11 @@ The timing is in [`emboss_cycle`](../firmware-embosser/emboss_cycle.h). On a sim
 - [ ] Unplugging the press sensor stops the job before the carriage or wheels move again.
 - [ ] The motor supply never passes 27 V while the carriage and press brake hard, or when Stop is pressed at full speed. Use an oscilloscope, because a multimeter is too slow to see it. If it does pass 27 V, slow the braking down, or ask the qualified person about a brake circuit.
 - [ ] The supply current is measured with all motors running, and it is within the ratings of the fuse, supply, stop button, and switches.
+
+**Stop checks on the assembled machine**, once a qualified person has cleared it for power. Loose motors cannot show these:
+
+- [ ] With the motors on, press Stop and twist it free as fast as you can, 20 times. The motors stay dead every time until Go is pressed. If they come back even once, unplug it and check the Schottky diode.
+- [ ] With an oscilloscope on PWR IN, press Stop while the carriage runs at each speed you use. It never passes 27 V. If it does, run slower.
 
 **Speed and reliability checks on the assembled machine**, once a qualified person has cleared it for power:
 

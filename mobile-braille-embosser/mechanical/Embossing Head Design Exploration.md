@@ -203,16 +203,28 @@ The paper path was changed and reviewed again on December 24, 2026, by the same 
 
 Overlaps were looked for with the carriage, press, feed, and covers moved one at a time (14 places each), and with the carriage, press, and feed moved together (24 combinations). None were found. An exact check also passed for the covers, carriage, and feed on their own, on a version from just before the stiffeners were added. The exact check of the press with the carriage was too big for the tool to finish.
 
+### Fourth review, after the change to 24 V
+
+The 24 V design was reviewed on December 24, 2026, by the same AI assistant that made the changes, so it is not an independent check. The figures are calculated, and nothing has been built. The [build guide](../specs/Embosser%20Skeleton%20Build%20Guide.md#part-2-power-wiring) has the wiring.
+
+| Found | Change |
+| --- | --- |
+| Charge left in the motor board could flow back and hold the relay in for up to about 3 seconds after Stop. Releasing Stop in that time could power the motors without Go. The 15 V design had this fault too. The planned tests had the board unplugged, so they would have missed it. | A Schottky diode after the relay, and a quick stop-and-release test on the finished machine |
+| Pressing Stop at full carriage speed could push the board past its 28 V limit. The test used loose motors, which cannot show it. | A surge diode at the board, and a repeat test on the finished machine |
+| The supply gave more power than the machine needs, and could cut out before its 5 A fuse blew | A 3.75 A supply and a 4 A fuse. The steps now say what a supply that keeps restarting means. |
+| The build steps told the firmware to find zero when motor power came back, without waiting for Go | Nothing may move until Go is newly pressed |
+| The new wire clip held a Stop wire about 7 mm from the hotter carriage motor | The clip moved back, so the wire is about 10 mm away. It is printed in ASA, which softens later than PETG. |
+
 Still open:
 
 - **Cover switches.** They are ordinary snap switches, which can stick, and a thin tool can press one through its hole.
 - **Curled paper.** The new gap and the sloped edge have not been tried with real paper.
 - **Table stiffness.** The estimates treat each angle and its table as one piece.
-- **Stop button rating.** The listed contacts take about 4 to 5 A for motor loads, and the motors are estimated to draw 4 to 5 A. Measure the real current, or choose a higher-rated button, before relying on it.
-- **Restart.** The relay is untested. The new firmware must also not start motion by itself when motor power comes back.
+- **Stop button rating.** The listed contacts take about 4 to 5 A for motor loads. At 24 V the whole machine is estimated to peak at about 3.4 A. Measure the real current before relying on it.
+- **Restart.** The relay and its new diode are untested. The new firmware must also not start motion by itself when motor power comes back.
 - **24 V wiring.** The supply changed from 15 V to 24 V after these reviews. A qualified person has to check the wiring again.
 - **Relay.** The part is not chosen yet. Relays with 24 V coils are common, which was not true for 15 V.
-- **Braking.** A motor that slows down sends energy back to the supply line. Check that this never lifts it past the motor board's 28 V limit.
+- **Braking.** The surge diode limits a voltage spike but may still let it pass 28 V for a moment. Measure it on the finished machine.
 - **Hard hits on Stop.** The panel and its body were calculated for a push of 150 N (factors 5.9 and 5.3) and 500 N (1.8 and 1.6), for a typical print. A poor print could still break.
 - **Window switches.** Someone can hold one in by hand with the window off. Press stop and unplug first.
 - **Bought parts.** Button, switch, inlet, fuse holder, and controller sizes are typical figures. Measure the real parts before printing either box.
