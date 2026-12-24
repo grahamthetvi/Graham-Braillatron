@@ -278,6 +278,28 @@ These rules have tests. Change one and a test should fail.
 
 ---
 
+## Unfinished: the paper path in the 3D model
+
+**None of these changes are in the model yet.** Settle them before making the feed parts. Distances are measured from the model, with the embossing bar at zero.
+
+| Problem | Change needed |
+| --- | --- |
+| The paper sensor sits after the feed pins (34 mm before the bar, with the pins 48 mm before it). When the paper runs out, the sheet can leave the pins and stall before the sensor sees its end. | Move the sensor ahead of the pins. |
+| Nothing holds the paper up across the 27 mm between the two paper tables, except where the 66 mm wide shoe is. | Support the paper there without getting in the way of the moving carriage. |
+| The covers over the feed pins are screwed on, so nobody can load paper without a tool. | Covers that open by hand and can be found and used by touch. |
+| The paper cannot be moved by hand. | A hand knob, if it can be done as described below. |
+
+Two hazards to design out at the same time:
+
+- **Open covers.** The present guards need a tool, and only the front and rear windows have cut-off switches. Measure what a finger can reach with a cover open. If it can reach anything that moves, give each cover a switch in the same loop as the window switches.
+- **The knob.** The feed motor would turn it, so it could move under a hand or catch a sleeve or hair. Use a smooth, shrouded knob that connects only while it is pushed in, or leave it out.
+
+The feed pins sit before the bar, so they cannot pull the last sheet of a stack all the way through. Load at least one spare sheet.
+
+The model's saved safety check is older than the control panel and does not cover these changes. When the model changes, update the paper-loading steps here and the cover check in Part 7.
+
+---
+
 ## Still undecided
 
 - The real force for one dot, and the pin width (Stage 1)
