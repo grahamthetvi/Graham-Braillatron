@@ -51,6 +51,12 @@ There is **no battery**. The machine does not need to be portable.
 
 Frame, printed parts, bearings, belts, and screws are on the shopping list in the 3D model's Build it tab.
 
+**Check the relay's coil.** Many 12 V relays allow only about 13.2 V, and this supply is 15 V. The maker's data sheet must allow 15 V all the time.
+
+**Check the printer's bed.** The control panel and its body are 232 mm long in the December 24 model.
+
+**Do not print from the model yet.** Its paper path is being reworked. Ask the project lead which version to build.
+
 **Measure the stop button's load.** Small stop buttons are often rated for only 4 to 5 A with motors, and these motors are estimated to draw about that much. Buy one with a higher DC rating, or measure the real current first.
 
 ---
@@ -155,7 +161,7 @@ After Go is pressed, the machine must beep and wait at least 1 second before any
 
 ### What the pulse pad says
 
-The ribbed pad near Go shakes with the beeper, so a deaf-blind user can follow what the machine is doing. It is not a button.
+The ribbed pad just behind Go shakes with the beeper, so a deaf-blind user can follow what the machine is doing. It is not a button.
 
 | Pulse | Meaning |
 | --- | --- |

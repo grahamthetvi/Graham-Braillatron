@@ -8,9 +8,11 @@
 
 ## Pictures
 
-These show the model on December 24, 2026, after the safety review and before the control panel was added.
+These show the model on December 24, 2026, with the control panel, the pulse pad, and the changes from the second safety review. The paper path is being reworked, so later versions will look different. The animation frames are from before the control panel was added.
 
-![Four views of the embosser. Front and top views show a low teal and grey machine with a clear front window, a flat paper table, a tall beam across the middle with an orange braille nameplate, and a white reading easel behind it. A large red stop button on a yellow box sits at the front right. A vented control box is on the left side. The underside is closed by a floor panel with narrow vent slots.](images/embosser-views.png)
+![Four views of the embosser. It is a low teal and grey machine with a flat paper table, a beam across the middle with an orange braille nameplate, and a white reading easel behind it. A control panel runs along the right side, with a large red stop button on a yellow plate at the front. A power box on the left has narrow vents in its outer side, and a power switch, USB socket, and power inlet on its back.](images/embosser-views.png)
+
+![The control panel from above and at an angle. From front to back: the red stop button on a yellow plate, a round Info button with a raised letter i, a square Paper button, a triangular Go button, and a ribbed pulse pad. Stop, Info, Paper, and Go each have a raised label in braille and print.](images/button-panel.png)
 
 ![Eight frames from the model's demonstration. The top row shows paper on the machine, the wheel arms moving under the beam, and a finished group of braille dots. The bottom row shows one eight-sided wheel turning to a pattern, pressing up to raise a dot, and dropping away.](images/embossing-animation-frames.png)
 
@@ -116,19 +118,22 @@ A design review in December 2026 looked for ways the machine could hurt someone 
 
 ### Second review, after the control panel
 
-The panel, the power switch, and the board wiring changed after that review, so they were reviewed again on December 24, 2026. The electrical changes are in the [build guide](../specs/Embosser%20Skeleton%20Build%20Guide.md). **The 3D model is still being changed to match, so do not print or wire from it yet.**
+The panel, the power switch, and the board wiring changed after that review, so they were reviewed again on December 24, 2026. The electrical changes are in the [build guide](../specs/Embosser%20Skeleton%20Build%20Guide.md). The 3D model now has these changes. **It is not ready to print or wire from:** its paper path is being reworked, and that work has not been through a safety review.
 
 | Found | Change |
 | --- | --- |
-| The wire to Stop and the wire coming back shared a hole and ran near the moving carriage. If they touched, Stop and both window switches would be bypassed. | Separate holes, sleeves, and a fixed route. The metal frame is bonded to minus, so a loose + wire should blow a fuse. |
+| The wire to Stop and the wire coming back shared a hole and ran near the moving carriage. If they touched, Stop and both window switches would be bypassed. | Separate holes 141 mm apart, a sleeve on each wire, and one covered crossing. By outline measurements over the full travel, the wires stay 12 mm from the carriage and 7 mm or more from its belt, and about 6 mm from the belt pulley. The metal frame is bonded to minus, so a loose + wire should blow a fuse. |
 | Releasing Stop could let the motors start again, with only unwritten software to prevent it | A self-holding relay that is meant to keep the motors off until someone presses Go. It does not cover someone already holding Go. |
-| The power box plastic had no flame rating, and small metal objects could fall through its top slots | Filament rated UL 94 V-0, and vents in the sides |
+| The power box plastic had no flame rating, and small metal objects could fall through its top slots | Filament rated UL 94 V-0, a solid top and bottom, and downward vents in the outer side. No straight vertical line reaches a board. |
+| Twisting Stop to release it could spin the whole button, and it had no braille label | A key that is meant to stop it turning, and STOP in braille and print |
 | A deaf-blind user had no way to tell that the machine had stopped or was about to move | A pulse pad near Go that vibrates with the beeper |
 
 Still open:
 
 - **Stop button rating.** The listed contacts take about 4 to 5 A for motor loads, and the motors are estimated to draw 4 to 5 A. Measure the real current, or choose a higher-rated button, before relying on it.
 - **Restart.** The relay is untested. The new firmware must also not start motion by itself when motor power comes back.
+- **Relay.** No part has been confirmed for 15 V on its coil all the time. Many 12 V relays stop at about 13.2 V.
+- **Hard hits on Stop.** The panel and its body were calculated for a push of 150 N (factors 5.9 and 5.3) and 500 N (1.8 and 1.6), for a typical print. A poor print could still break.
 - **Window switches.** Someone can hold one in by hand with the window off. Press stop and unplug first.
 - **Bought parts.** Button, switch, inlet, fuse holder, and controller sizes are typical figures. Measure the real parts before printing either box.
 - **Press travel.** Clearance was sampled at 13 press positions, not proven for the whole turn.
@@ -138,7 +143,7 @@ The notetaker's hardware to-do list still describes a battery.
 
 ## Controls on the printer
 
-The project lead chose these in December 2026. They replace the "no feed key and no cancel key" decision in the Two Product Draft. The buttons and power switch are in the model. The pulse pad is being added.
+The project lead chose these in December 2026. They replace the "no feed key and no cancel key" decision in the Two Product Draft. They are all in the model.
 
 | Control | Press | Hold |
 | --- | --- | --- |
