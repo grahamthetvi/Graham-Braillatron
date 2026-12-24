@@ -38,9 +38,12 @@ Where this guide and the 3D model disagree about a part or a dimension, the mode
 | See the edge of the paper | TCRT5000 reflective sensor | 1 |
 | Cut motor power | 40 mm red latching stop button with two normally closed contacts | 1 |
 | Cut motor power when a window is off | 10 A micro switch | 2 |
+| Keep the motors off until someone presses Go | Two-pole relay and socket, contacts rated at least 10 A at 24 V DC, coil rated by its maker for continuous 15 V, with a diode across the coil | 1 |
 | Turn the machine off | Latching rocker switch rated at least 10 A at 24 V **DC** | 1 |
 | Protect the wiring | 5 A slow-blow fuse (all power), 1 A slow-blow fuse (electronics), both 32 V DC or more | 1 each |
-| Local controls | Momentary buttons for Paper, Go, and Info, plus a small beeper | 3 + 1 |
+| Local controls | Momentary buttons for Paper, Go, and Info, plus a small beeper. Go has two separate poles. | 3 + 1 |
+| Connect a computer | Panel-mount USB socket, with its 5 V wire cut and insulated | 1 |
+| Enclose the electronics | Filament rated UL 94 V-0 at the printed wall thickness, for the power box, its lid, and the control panel | |
 
 There is **no battery**. The machine does not need to be portable.
 
@@ -57,21 +60,25 @@ Frame, printed parts, bearings, belts, and screws are on the shopping list in th
                   │
              [DC inlet]
               +       −
-              │       └──────────────► common ground (Spider PWR IN −, converter −)
+              │       └──► common ground (Spider PWR IN −, converter −) and the metal frame
          [5 A fuse]
               │
        [power switch]
               │
-              ├──► [stop button] ──► [front window switch] ──► [rear window switch] ──► Spider PWR IN +
-              │      both contacts in series                                             (five motors)
+              ├──► [stop button] ──► [front window switch] ──► [rear window switch] ──► [relay] ──► Spider PWR IN +
+              │      both contacts in series                                                          (five motors)
               │
               └──► [1 A fuse] ──► [15 V to 5 V converter] ──► USB 5 V ──► ESP32-S3
                                                                     └──► Spider USB (logic only)
 ```
 
+**What the relay does.** Its coil is fed only from the wire after the rear window switch. That feed goes through either the relay's own second contact or one pole of the Go button. When Stop, a window switch, or the power switch opens, the relay drops out and is meant to stay out. Closing the switch again should do nothing until someone presses Go. Its limit: if someone is holding Go down while Stop is released, the relay pulls in straight away.
+
+So the motors have no power each time the machine is switched on. **Press Go once to make it ready.**
+
 Rules that keep the stop button working:
 
-1. **PWR IN + is reached only through the stop button and both window switches.** No bypass wire, relay, or program may stand in for them.
+1. **PWR IN + is reached only through the stop button, both window switches, and the relay.** No bypass wire or program may stand in for any of them, and the relay never replaces the stop button's own contacts.
 2. **Leave BED IN empty.** It is for a heated bed.
 3. **Leave the 24V / 48V / GND plug beside motor sockets M1 and M2 empty.** On the V2.3 diagram it is a separate supply for those two sockets. This build uses M3 to M7 instead.
 4. **Set the Spider's 5 V jumper to USB5V, not DC5V.** Fit one position only. The board's logic then stays on when Stop is pressed, and no motor power is needed to keep it running.
@@ -80,7 +87,12 @@ Rules that keep the stop button working:
 
 These rules were read from FYSETC's [V2.3 wiring and pinout diagrams](https://github.com/FYSETC/FYSETC-SPIDER). Other versions of the board differ. Check the diagram for the board in your hand before you connect anything. The same page lists 28 V as the highest input.
 
-Use 18 AWG for the power wiring. Keep the button and sensor wires away from it.
+### Running the wires
+
+- Use 18 AWG for the motor supply. Keep the button and sensor wires away from it.
+- **Keep the wire going out to Stop apart from the wire coming back from the rear window switch.** Give each its own sleeve and its own hole. If those two rub through and touch, Stop and both window switches are bypassed, and nothing shows it.
+- Tie every wire down, clear of the carriage, belts, and wheels over their full travel. Follow the route in the model.
+- Connect the metal frame to minus at **one** point beside the inlet, on bare metal. A bare + wire that touches the frame should then blow a fuse. Bond any metal part that paint or plastic insulates from the frame.
 
 ---
 
@@ -100,19 +112,30 @@ Use 18 AWG for the power wiring. Keep the button and sensor wires away from it.
 
 This assignment is new and untested. The socket numbers in [`emboss_steps.h`](../firmware-embosser/emboss_steps.h) describe the older six-punch head and have to be replaced. Never plug in or unplug a motor while it has power.
 
-### Signals the firmware needs
+### Sensors, on the Spider's six limit-switch sockets
 
-| Signal | Kind | Notes |
+| Socket | Signal | Notes |
 | --- | --- | --- |
-| Wheel A zero, wheel B zero, press zero | Input | Slotted sensors |
-| Carriage zero | Input | Micro switch |
-| Paper edge | Input | Reflective sensor |
-| Paper, Go, Info | Input | Switch to ground |
-| Motor supply present | Input | Tells the firmware that Stop, a window switch, or the power switch opened. PWR IN is 15 V, so this needs a divider or an isolated input. **Never connect 15 V to a board pin.** |
-| Beeper | Output | Use a switched 5 V output, not a bare pin |
-| Link to the ESP32-S3 | Serial | Three wires: TX, RX, ground. Frames are in `embosser_link.h`. |
+| X_MIN | Wheel A zero | Slotted sensor |
+| Y_MIN | Wheel B zero | Slotted sensor |
+| Z_MIN | Press zero | Slotted sensor |
+| X_MAX | Motor supply present | From PWR IN + through 39 kΩ, with 10 kΩ and 100 nF from the input to ground. That gives about 3.1 V at 15 V. Measure 3.3 V or less before connecting it. **Never connect 15 V to a board pin.** |
+| Y_MAX | Paper edge | Reflective sensor |
+| Z_MAX | Carriage zero | Micro switch. This socket has a voltage-converting circuit, and a jumper sets its supply pin. Use only its signal and ground pins. |
 
-Pin numbers are **not chosen yet**. Pick them from the diagram for your board version, and write them in this guide when they have been tried on the bench. On V2.3 the limit-switch inputs are shared with the drivers' DIAG pins, so leave the DIAG jumpers off.
+This assignment is proposed and untested. These inputs are shared with the drivers' DIAG pins, so leave the DIAG jumpers off.
+
+### Buttons and beeper, on the ESP32-S3
+
+| Signal | Notes |
+| --- | --- |
+| Paper, Info | Switch to ground |
+| Go | The second pole of the Go switch, to ground. It must not touch the relay pole, which carries 15 V. |
+| Beeper | Use a switched 5 V output, not a bare pin |
+| Link to the Spider | Three wires: TX, RX, ground. Frames are in `embosser_link.h`. |
+| Computer | The rear USB socket, data wires only |
+
+The ESP32-S3 pins and the Spider's serial port are **not chosen yet**. Write them here once they have been tried on the bench.
 
 ### What the controls do
 
@@ -120,10 +143,12 @@ Pin numbers are **not chosen yet**. Pick them from the diagram for your board ve
 | --- | --- | --- |
 | **Stop** | Cuts motor power directly, with no software involved | |
 | **Paper** | Go to the top of the next page | |
-| **Go** | Continue after a stop, a jam, or running out of paper | Cancel the job |
+| **Go** | Make the machine ready after it is switched on. Continue after a stop, a jam, or running out of paper. | Cancel the job |
 | **Info** | Beep the status | Emboss a status page: version, connection, network name and address, paper and fault state, and a line of full cells. Never the Wi-Fi password. |
 
 Paper, Go, and Info are not safety stops. Only the red button is.
+
+After Go is pressed, the machine must beep and wait at least 1 second before anything moves, so hands can move away.
 
 ---
 
@@ -140,7 +165,7 @@ Do not start a stage until the one before it passes. Early mistakes are cheap he
 
 Have braille readers judge the dots at every stage. The working target is 0.48 mm tall.
 
-Stage 3 can run at the same time as Stages 1 and 2, with different students.
+Stage 3 can run at the same time as Stages 1 and 2, with different students. Finish it before any wiring goes into the machine.
 
 ---
 
@@ -148,15 +173,23 @@ Stage 3 can run at the same time as Stages 1 and 2, with different students.
 
 Do these with the supply unplugged and a multimeter that beeps. Take the fuses out when you finish.
 
-1. Fit both fuses and turn the power switch on. Hold in both window switches. Inlet + to PWR IN + should beep.
+1. Fit both fuses and turn the power switch on. Hold in both window switches. Inlet + to the relay's input terminal should beep.
 2. Press Stop. It should go quiet. Release Stop, then let go of each window switch in turn. Each one should make it go quiet.
-3. With Stop pressed, inlet + to the converter's input should still beep.
-4. Turn the power switch off. Both paths should go quiet.
-5. The 5 V side should never beep to PWR IN + or to inlet +.
-6. No + point should beep to ground or to the metal frame. A short chirp as capacitors charge is normal. A steady beep is not.
-7. No button or sensor wire should beep to PWR IN + or to 5 V.
+3. With everything closed, inlet + to PWR IN + should stay quiet, because the relay is open.
+4. With Stop pressed, inlet + to the converter's input should still beep.
+5. Turn the power switch off. Both paths should go quiet.
+6. The 5 V side should never beep to PWR IN + or to inlet +.
+7. Minus should beep to every bare metal part of the frame.
+8. No + point should beep to minus or to the frame. A short chirp as capacitors charge is normal. A steady beep is not.
+9. No sensor wire or button signal wire should beep to 5 V, PWR IN +, or the relay wires.
 
-Then fit only the 1 A fuse, disconnect both boards from the converter, and power it. Check for 5.0 to 5.1 V before you connect them.
+**First power, with both boards unplugged from everything:**
+
+1. Fit both fuses, press Stop, and plug in. The 1 A fuse comes after the 5 A fuse, so it cannot be tested alone.
+2. Check for 5.0 to 5.1 V at the converter's output.
+3. Release Stop. The wire to PWR IN + should stay at 0 V.
+4. Press Go. That wire should read about 15 V and stay there.
+5. Press Stop, then release it. The wire should drop to 0 V and stay there until Go is pressed again. Repeat with each window switch and with the power switch.
 
 ---
 
@@ -182,8 +215,8 @@ The current code in [`firmware-embosser/`](../firmware-embosser/) handles files,
 
 - [ ] Each motor turns the right way and the right distance.
 - [ ] Each sensor and button is read correctly, including when unplugged.
-- [ ] Stop kills all five motors in the middle of a move, and releasing it moves nothing.
-- [ ] Turning the power off and on moves nothing.
+- [ ] Stop kills all five motors in the middle of a move. Releasing it moves nothing for a full minute, until Go is pressed. The same is true of each window switch.
+- [ ] Turning the power off and on moves nothing until Go is pressed.
 - [ ] Unplugging the link between the boards stops the motors.
 - [ ] A one-page file finishes with the right number of cells and lines.
 - [ ] The supply current is measured with all motors running, and it is within the ratings of the fuse, supply, stop button, and switches.
@@ -196,7 +229,11 @@ The current code in [`firmware-embosser/`](../firmware-embosser/) handles files,
 - [ ] Every guard, window, and cover is on and held by screws that need a tool.
 - [ ] Every cut metal edge is rounded. A cloth run along it does not snag.
 - [ ] The carriage motor's mount has been checked for heat on a long run. Stop above 70 °C.
+- [ ] The stop test above has been repeated on the assembled machine, in the middle of a page.
+- [ ] The noise has been measured where the user sits, and the qualified person has judged it.
 - [ ] A blind user has loaded paper, printed, stopped, and restarted it without sighted help.
+
+**Every time it is switched on:** press Go, wait for it to be ready, then press Stop and release it. Nothing should move until Go is pressed again. If anything does, turn it off and do not use it.
 
 **Before opening it, every time:** press Stop, turn the power switch off, and pull the plug out of the machine. Wait a minute, because motors can be hot. The window switches are a backup, not a way to turn it off.
 
@@ -205,7 +242,8 @@ The current code in [`firmware-embosser/`](../firmware-embosser/) handles files,
 ## Still undecided
 
 - The real force for one dot (Stage 1)
-- Board pin numbers, and which of the Spider's serial ports links to the ESP32-S3
-- Exact stop button, switches, inlet, converter, and motor part numbers
+- The ESP32-S3 pin numbers, and which of the Spider's serial ports links to the ESP32-S3
+- Exact stop button, relay, switches, inlet, converter, and motor part numbers
 - Real supply current
+- How a deaf-blind user can tell that the machine has stopped or is about to move. It only beeps today.
 - How a user gives the machine its Wi-Fi details. The current plan sends them over USB.
