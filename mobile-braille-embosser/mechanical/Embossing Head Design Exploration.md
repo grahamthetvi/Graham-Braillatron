@@ -114,30 +114,41 @@ A design review in December 2026 looked for ways the machine could hurt someone 
 | Raw metal edge where a reader's hands and forearms rest | Edge rolled over a 9.5 mm radius, and a step to round every cut edge |
 | Hardened pins driven in with a mallet | Pressed with a vise and soft jaws, wearing safety glasses |
 
+### Second review, after the control panel
+
+The panel, the power switch, and the board wiring changed after that review, so they were reviewed again on December 24, 2026. The electrical changes are in the [build guide](../specs/Embosser%20Skeleton%20Build%20Guide.md). **The 3D model is still being changed to match, so do not print or wire from it yet.**
+
+| Found | Change |
+| --- | --- |
+| The wire to Stop and the wire coming back shared a hole and ran near the moving carriage. If they touched, Stop and both window switches would be bypassed. | Separate holes, sleeves, and a fixed route. The metal frame is bonded to minus, so a loose + wire should blow a fuse. |
+| Releasing Stop could let the motors start again, with only unwritten software to prevent it | A self-holding relay that is meant to keep the motors off until someone presses Go. It does not cover someone already holding Go. |
+| The power box plastic had no flame rating, and small metal objects could fall through its top slots | Filament rated UL 94 V-0, and vents in the sides |
+| A deaf-blind user had no way to tell that the machine had stopped or was about to move | A pulse pad near Go that vibrates with the beeper |
+
 Still open:
 
 - **Stop button rating.** The listed contacts take about 4 to 5 A for motor loads, and the motors are estimated to draw 4 to 5 A. Measure the real current, or choose a higher-rated button, before relying on it.
-- **Restart.** The new firmware must not start motion by itself when motor power comes back after a stop.
+- **Restart.** The relay is untested. The new firmware must also not start motion by itself when motor power comes back.
 - **Window switches.** Someone can hold one in by hand with the window off. Press stop and unplug first.
 - **Bought parts.** Button, switch, inlet, fuse holder, and controller sizes are typical figures. Measure the real parts before printing either box.
 - **Press travel.** Clearance was sampled at 13 press positions, not proven for the whole turn.
 - **Metal fatigue** and the motor mount's temperature on a long run have not been checked.
 
-The V5.1 build guide and the hardware to-do list still describe a battery.
+The notetaker's hardware to-do list still describes a battery.
 
 ## Controls on the printer
 
-The project lead chose these in December 2026. They replace the "no feed key and no cancel key" decision in the Two Product Draft. Stop is in the model. The rest are being added.
+The project lead chose these in December 2026. They replace the "no feed key and no cancel key" decision in the Two Product Draft. The buttons and power switch are in the model. The pulse pad is being added.
 
 | Control | Press | Hold |
 | --- | --- | --- |
 | Stop (red, latching) | Breaks the motor supply directly | |
 | Paper | Go to the top of the next page | |
-| Go | Continue after a stop, a jam, or running out of paper | Cancel the job |
+| Go | Make the machine ready after it is switched on. Continue after a stop, a jam, or running out of paper | Cancel the job |
 | Info | Beep the status | Emboss a status page: version, connection, network name and address, paper and fault state, and a full-cell test line. Never the Wi-Fi password. |
 | Power switch, beside the inlet | Turns off the motors and the electronics | |
 
-A beeper reports status. Only Go may restart motion after Stop is released. The firmware for all of this is still to be written.
+A beeper and the pulse pad report status. Only Go may restart motion after Stop is released. The firmware for all of this is still to be written.
 
 ## Changes this needs in the software
 
