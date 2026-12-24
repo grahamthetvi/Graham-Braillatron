@@ -1,5 +1,11 @@
 # Two products, one roof — rough draft
 
+> **Update, December 2026:** the printer-only embosser is now the project's default build. Its current guide is the [Embosser Skeleton Build Guide](Embosser%20Skeleton%20Build%20Guide.md), and it wins where this draft differs. These choices below have changed for the embosser:
+>
+> - **Head:** two pattern wheels and one press, five motors in all, not six punches and eight motors.
+> - **Power:** a 15 V plug-in supply, no battery. A stop button and window switches break the motor supply directly.
+> - **Local keys:** Stop, Paper, Go, and Info, plus a beeper. No longer headless.
+
 **Status:** brainstorm for the university build. This note maps the split. It does not replace [Master Software Architecture V9](Master%20Software%20Architecture%20V9.md), [Master Architecture V4.9](Master%20Architecture%20V4.9.md), or the [Skeleton Prototype V5.1 Build Guide](Skeleton%20Prototype%20V5.1%20Build%20Guide.md). Those remain the personal-computer spec. The embosser motor section below is the working choice: a FYSETC Spider (or a comparable eight-socket board such as the BTT Octopus) plus one ESP32-S3. A WROOM-32 is not a second module. The UART those two chips share is host-tested in `shared/embosser_link.h`. The socket step list is host-tested in `firmware-embosser/emboss_steps.h`. There is still no step ISR on the Spider and no ESP-IDF port.
 
 Commit `54a3621` replaced `firmware-arduino/firmware-arduino.ino` (the Arduino Micro entry point, `braillatron_setup` / `braillatron_loop`) with an ESP32-S3 BLE keyboard bridge: a phone writes Nordic UART, and the chip types those bytes as USB HID. That bridge is a third idea (a phone typing into a host). It now lives in `firmware-keyboard-bridge/`. It is not the embosser, and it is not the motor-rail interlock. `firmware-arduino/firmware-arduino.ino` again calls `braillatron_setup` / `braillatron_loop`. The safety sources under `firmware-arduino/src/` are unchanged.
