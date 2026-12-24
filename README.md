@@ -2,7 +2,7 @@
 
 A braille embosser that students and teachers can build: send it a braille file, and it embosses the page.
 
-![The embosser from four sides: a low machine with a clear front window, a flat paper table, a beam with an orange braille nameplate, and a sloped surface where the finished page comes out](mobile-braille-embosser/mechanical/images/embosser-views.png)
+![The embosser from four sides: a low machine with a flat paper table, a beam with an orange braille nameplate, a sloped surface where the finished page comes out, and a control panel on the right with a large red stop button](mobile-braille-embosser/mechanical/images/embosser-views.png)
 
 **New here? Start with the [Embosser Skeleton Build Guide](mobile-braille-embosser/specs/Embosser%20Skeleton%20Build%20Guide.md).** The printer-only embosser is the default build. It is designed but not built yet, and its motor firmware is still to be written.
 
