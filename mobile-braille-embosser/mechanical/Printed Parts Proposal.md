@@ -13,7 +13,7 @@ There are 23 custom metal pieces.
 - **Make the press shaft from both**: a steel rod with a printed cam around it.
 - **Order 6 online from the model's files**: the four rocker arms, the motor plate, and the anvil. No machinist, and no drilling at home.
 
-The arms could be printed too. The motor plate and anvil are the two that should stay metal.
+The arms can be printed too, for trials (see [Printed arms](#printed-arms)). The motor plate and anvil are the two that should stay metal.
 
 ## Decided on December 25, 2026
 
@@ -35,7 +35,7 @@ The arms could be printed too. The motor plate and anvil are the two that should
 | Press shaft | 1 | **8 mm steel rod** with a **printed cam** around it | The rod carries the force. The four press bearings change to a common larger size (6802, 15 × 24 × 5 mm), and the shaft sits 1.5 mm lower. |
 | Wheel spindles | 2 | **5 mm steel rod**, cut to length, with small flats filed by hand | A printed filing guide can set the flats. |
 | Pivot pins | 2 | **8 mm steel rod**, cut to length, held by a printed cap | |
-| Rocker arms | 4 | **Order laser-cut or CNC aluminum**, or print them | Printed arms must be twice as thick and deeper, and should be treated as wearing parts. The bearings can be glued in, so no reaming. Ask for **CNC-cut 4 mm** plate. SendCutSend's list of 6061 thicknesses goes from 3.2 to 4.75 mm, and 4.75 mm would make the arms hit each other or the wheel pulley. |
+| Rocker arms | 4 | **Order laser-cut or CNC aluminum**, or print them | Printed arms need a deeper shape, and should be treated as wearing parts. The bearings can be glued in, so no reaming. Ask for **CNC-cut 4 mm** plate. SendCutSend's list of 6061 thicknesses goes from 3.2 to 4.75 mm, and 4.75 mm would make the arms hit each other or the wheel pulley. |
 | Motor plate | 1 | **Order laser-cut aluminum** | It holds three motors that can run hot, and PETG softens at about 69 °C. It also grounds those motors. |
 | Grooved anvil | 1 | **Order it CNC-cut** | The ridges between its grooves are only 0.5 mm wide, and they shape every dot. Printed plastic should wear quickly there. A resin print is fine for first dot tests. A Perkins brailler die can't replace it: the die covers one cell, and the anvil is a fixed strip across the whole line. |
 
@@ -51,14 +51,43 @@ A full cell presses with 180 N. Anything that bends takes height off the dot, an
 | --- | --- | --- |
 | Machined metal (archived) | 0.13 mm | 26% |
 | Same shapes, simply printed | 0.35 mm | 74% |
-| Redrawn, everything printed that can be | 0.19 mm | 39% |
+| Redrawn, with PETG arms | 0.21 mm | 44% |
+| Redrawn, with PLA arms | 0.20 mm | 41% |
 | **Redrawn, with metal arms** | **0.17 mm** | **35%** |
 
 - Most of what remains, 0.12 mm, is the two bought beams. That is the same in every version.
 - Raising or lowering the anvil can correct the average. It cannot correct the difference between a one-dot column and a full one, so that difference has to stay small.
-- A printed arm of the same shape would be stressed to 12.6 MPa. The redrawn one is about 8 MPa, against 34 MPa for the filament. That is plenty of margin for a single press, but it doesn't show that the arm would last 10 million presses.
+- A printed arm of the same shape would be stressed to 12.6 MPa. The redrawn one is about 11 MPa, against 34 MPa for PETG HF and 39 MPa for PLA. That is plenty of margin for a single press, but it doesn't show that the arm would last 10 million presses.
 
-The numbers come from [`printed_parts_check.py`](analysis/printed_parts_check.py). On the metal arm it gives a peak stress of 25 MPa, against 27 MPa in the 3D model's own test. It uses Bambu's data sheet for PETG HF and the project's assumed 30 N per dot. It leaves out heat, slow creep, knocks, and screws pulling out.
+The numbers come from [`printed_parts_check.py`](analysis/printed_parts_check.py). On the metal arm it gives a peak stress of 25 MPa, against 27 MPa in the 3D model's own test. It uses Bambu's data sheets for PETG HF and PLA Basic, and the project's assumed 30 N per dot. It leaves out heat, slow creep, knocks, and screws pulling out.
+
+## Printed arms
+
+Tested on a copy of the 3D model on December 25, 2026: PLA, 100% infill, 6 walls, lying flat, still 4 mm thick, and 12 mm deeper on the lower edge. The new edge curves around the press bearing.
+
+| Check | Result |
+| --- | --- |
+| Strength, 45 N on each plate (3D model's print solver) | Safety factor 9.5 against a target of 3 |
+| Drop at the wheel (2D check) | 0.03 mm, 6% of a dot. The old shape in PLA drops 0.06 mm |
+| Clashes, moving one joint at a time | None found, with the present 21 mm press bearings. The 24 mm ones still need checking |
+
+What this leaves out:
+
+- **Heat.** PLA softens at 54 to 57 °C, and the wheel motors sit about 1.5 mm behind the rear arm plate. PETG HF softens near 69 °C and drops 0.04 mm in the same shape, so it is the safer plastic if the motors run warm.
+- **Wear and time.** Nothing here shows how many presses a printed arm lasts. A steel strip where the press bearing rolls would help.
+- **Print quality, glued bearings, and the real force for a dot.**
+
+## Two travelling Perkins dies
+
+The idea: replace the fixed anvil with two Perkins dies that follow the wheels. It could work, but it is not recommended.
+
+- The paper lies between the wheels and the dies, so the dies can't be fixed to the lower carriage. They need their own rail, carriage and belt above the paper, moving in step.
+- The anvil's long grooves forgive sideways error. Round pockets don't: pins and pockets would have to meet within roughly 0.1 to 0.2 mm in both directions, on every cell.
+- The dies would slide over finished dots, where the grooves let dots pass.
+- A second rail and block like the first is 13 mm tall. The gap above the anvil's face is 6 mm. The machine would get taller.
+- It removes one ordered part and adds a rail, two dies, a belt, and a second motor or a linked drive.
+
+Perkins publishes no die dimensions on its listing. One die in hand would settle the pocket size and spacing.
 
 ## Grounding
 
@@ -97,6 +126,7 @@ The rest of the machine is estimated at $520 to $850, so one machine would come 
 ## Sources
 
 - [Bambu Lab A1 FAQ](https://wiki.bambulab.com/en/a1/manual/faq) and [A1 specification](https://cdn.shopify.com/s/files/1/0635/8247/0318/files/A1_Spec_EN_1.pdf), for filaments
+- [Bambu PLA Basic data sheet](https://cdn.shopify.com/s/files/1/0380/5149/files/Bambu_PLA_Basic_Technical_Data_Sheet.pdf)
 - [PETG HF data sheet, copied by a reseller](https://botland.com.pl/img/art/inne/25540_karta_produktu.pdf)
 - [Flame-rated PETG data sheet](https://cdn.shopify.com/s/files/1/1339/4265/files/TDS_PET-G-V0-FR_ROSA3D_EN.pdf)
 - [Perkins "Die, Braille" listing](https://brailler.perkins.org/products/die-braille), found through the history of [punch-point](https://github.com/b-47/punch-point)

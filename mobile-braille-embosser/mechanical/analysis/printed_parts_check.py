@@ -24,6 +24,8 @@ logging.disable(logging.CRITICAL)
 ALUMINIUM = dict(E=68900.0, nu=0.33)
 # Bambu PETG HF data sheet: 1810 MPa flat on the bed, 1540 MPa between layers, 34 MPa strength.
 PETG = dict(E=1810.0, nu=0.35)
+# Bambu PLA Basic data sheet V2.0: 2680 MPa flat on the bed, 39 MPa strength, softens at 54 to 57 C.
+PLA = dict(E=2680.0, nu=0.35)
 STEEL_E = 200000.0
 
 DOT_N = 30.0          # assumed force for one dot, as everywhere else in the project
@@ -88,14 +90,14 @@ def _hole_push(mesh, x0, y0, r, force):
     return push.assemble(basis)
 
 
-def rocker_arm(E, nu, thick, load, deeper=0.0):
+def rocker_arm(E, nu, thick, load, deep=False):
     """Returns (how far the wheel drops, highest stress away from the contact point)."""
     outline = [(-TIP - 5, -PAD), (-REACH + 6, -PAD), (-3, -7.6), (12, -6.5), (15.5, -3), (15.5, 3),
                (6, 6.6), (-3, 7.5), (-14, 6.4), (-REACH, 7.1), (-TIP - 1, 1.5), (-TIP - 5, -2)]
     extra = [(0, 0, 7.6), (-REACH, 0, 7.1)]
-    if deeper:  # more plastic below the wheel and the web, clear of the pad the press runs on
-        extra.append([(-TIP + 7, -PAD + 1), (-TIP + 9, -PAD - deeper / 2), (-REACH + 4, -PAD - deeper),
-                      (-8, -PAD - deeper), (4, -PAD)])
+    if deep:  # 12 mm more plastic below, curved to go round the 24 mm press bearing under the arm's tip
+        extra.append([(-39.5, -6), (-38, -7.5), (-35, -9.8), (-33, -12.2), (-31.3, -15.5), (-30.5, -19),
+                      (-8, -19), (4, -7)])
     mesh = _mesh(outline, extra, [(0, 0, 6), (-REACH, 0, 5.5), (-11.2, 0, 1.6), (11.75, -1, 1.6)], [], 0.5)
     lam, mu, basis, K = _setup(mesh, E, nu, thick)
     f = _hole_push(mesh, -REACH, 0, 5.5, -load)
@@ -177,10 +179,10 @@ def main():
 
     print("Rocker arm, a full column shared by its two plates")
     arms = {}
-    for name, material, thick, deeper in (
-            ("aluminium, 4 mm", ALUMINIUM, 4, 0), ("PETG, same shape", PETG, 4, 0),
-            ("PETG, 8 mm", PETG, 8, 0), ("PETG, 8 mm and 12 mm deeper", PETG, 8, 12)):
-        arms[name] = rocker_arm(**material, thick=thick, load=WHEEL_N / 2, deeper=deeper)
+    for name, material, thick, deep in (
+            ("aluminium, 4 mm", ALUMINIUM, 4, False), ("PETG, same shape", PETG, 4, False),
+            ("PLA, same shape", PLA, 4, False), ("PETG, 4 mm, deeper", PETG, 4, True), ("PLA, 4 mm, deeper", PLA, 4, True)):
+        arms[name] = rocker_arm(**material, thick=thick, load=WHEEL_N / 2, deep=deep)
         print(f"  {name:30s} wheel drops {arms[name][0]:.3f} mm, peak {arms[name][1]:.1f} MPa")
 
     # With the carriage in the middle of the page, each side plate takes half.
@@ -198,7 +200,8 @@ def main():
     for name, arm, side, cheek, base in (
             ("machined metal", arms["aluminium, 4 mm"][0], sides["aluminium, 8 mm"], front_cheek(al, 6), base_overhang(al, 7)),
             ("same shapes, printed", arms["PETG, same shape"][0], sides["PETG, 8 mm"], front_cheek(pl, 6), base_overhang(pl, 7)),
-            ("redrawn, all printed", arms["PETG, 8 mm and 12 mm deeper"][0], sides["PETG, 12 mm"], front_cheek(pl, 12), base_overhang(pl, 7)),
+            ("redrawn, PETG arms", arms["PETG, 4 mm, deeper"][0], sides["PETG, 12 mm"], front_cheek(pl, 12), base_overhang(pl, 7)),
+            ("redrawn, PLA arms", arms["PLA, 4 mm, deeper"][0], sides["PETG, 12 mm"], front_cheek(pl, 12), base_overhang(pl, 7)),
             ("redrawn, metal arms", arms["aluminium, 4 mm"][0], sides["PETG, 12 mm"], front_cheek(pl, 12), base_overhang(pl, 7))):
         total = beams + arm + side + cheek + base
         print(f"  {name:22s} beams {beams:.2f}  arms {arm:.3f}  sides {side:.3f}  cheek {cheek:.3f}  base {base:.3f}"
