@@ -73,7 +73,7 @@ Tested on a copy of the 3D model on December 25, 2026: PLA, 100% infill, 6 walls
 
 What this leaves out:
 
-- **Heat.** PLA softens at 54 to 57 °C, and the wheel motors sit about 1.5 mm behind the rear arm plate. PETG HF softens near 69 °C and drops 0.04 mm in the same shape, so it is the safer plastic if the motors run warm.
+- **Heat.** PLA softens at 54 to 57 °C, and the wheel motors sit about 25 mm behind the arms, with their shafts a few millimetres away. PETG HF softens near 69 °C and drops 0.04 mm in the same shape, so it is the safer plastic if the motors run warm.
 - **Wear and time.** Nothing here shows how many presses a printed arm lasts. A steel strip where the press bearing rolls would help.
 - **Print quality, glued bearings, and the real force for a dot.**
 
