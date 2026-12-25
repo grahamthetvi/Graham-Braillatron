@@ -1,6 +1,6 @@
 # Replacing the custom metal with printed and bought parts
 
-**Status:** December 25, 2026. The moving head has been redrawn for printing in a [new private copy of the 3D model](https://claude.ai/artifact/Eipirz6H4o728h1W76qs2x). The frame, tables, and frame grounding have not been redrawn. Nothing has been built. The machined version is [archived](archive/machined-v1/README.md).
+**Status:** December 25, 2026. The whole machine has been redrawn for printing in a [private copy of the 3D model](https://claude.ai/artifact/Eipirz6H4o728h1W76qs2x): the moving head, the frame, the tables, and the grounding. Two guarded fans have been added. Nothing has been built. The machined version is [archived](archive/machined-v1/README.md).
 
 **Goal:** the same machine, buildable without a machinist, with as little custom metal as possible. The target printer is a Bambu Lab A1.
 
@@ -17,7 +17,8 @@ There are 23 custom metal pieces.
 ## Decided on December 25, 2026
 
 - Print the arms in PETG, and redraw the carriage around them. This replaces the earlier decision to order six metal pieces. Two are left to order: the motor plate and the anvil.
-- The outside may grow about 8 mm in width, for the thicker side plates.
+- The outside was allowed to grow about 8 mm in width, for thicker side plates. The redrawn plates didn't need it.
+- Add a guarded fan mount and an air path past the motors. The motor plate stays metal.
 - Basic hand tools (hacksaw, file, drill) are available.
 - The one-dot test is still to do. The design is being refined on paper first.
 
@@ -25,12 +26,12 @@ There are 23 custom metal pieces.
 
 | Custom metal now | Count | Replace with | What to know |
 | --- | --- | --- | --- |
-| Side plates | 2 | **Print**, 12 mm thick in place of 8, with ribs | Each fits the A1's 256 mm bed flat. Bolts need steel washers and sleeves, because plastic slowly gives way under a tight screw. |
-| Jack blocks | 2 | **Print** as part of the side plates, with a steel nut inside | This removes a joint that would tip in plastic. |
+| Side plates | 2 | **Print** in solid flame-rated PETG, 8 mm thick as before | Drawn. The outside hasn't moved. Each fits the A1's bed flat. A printed block with two legs braces each plate where the press load enters. Wide steel washers spread the load of the main screws, because plastic slowly gives way under a tight screw. |
+| Jack blocks | 2 | **Print** as part of the side plates, with a steel nut inside | Drawn. This removes a joint that would tip in plastic. |
 | Carriage base, front cheek, middle block | 3 | **Print** as two pieces: a carriage body with ribs and a pivot post for each arm, and a bolted middle bearing block | Drawn. The block is separate so the press cam can be put in. |
-| Infeed table and reading easel | 2 | **Print** in two halves each, with a thin steel strip as the edge | The edges sit 0.9 to 1.0 mm above the moving arms. A plastic edge could bend 0.85 mm under a fingertip. A 1 mm stainless ruler cut to length bends about 0.02 mm. |
-| Table and easel stiffeners | 2 | **Print** as ribs under the tables | Deep ribs do the angle's job, away from the arms. |
-| Floor panel | 1 | **Print** in two halves | It carries almost no load. |
+| Infeed table and reading easel | 2 | **Print** in two halves each | Drawn. No steel edge strip is needed. The edges still sit 0.9 to 1.0 mm above the moving arms, but the finger guards cover the thin part. Behind it, a steel rod in the table and a steel angle in the easel carry a leaning hand. |
+| Table and easel stiffeners | 2 | **Print** as ribs under the tables | Drawn. The table has ribs under it, and the easel is a hollow box. |
+| Floor panel | 1 | **Print** in two halves, 3.5 mm thick | Drawn. It carries almost no load. |
 | Press shaft | 1 | **8 mm steel rod** with a **printed cam** around it | Drawn, with a 6 mm rod. The four press bearings stay the same (6801, 12 × 21 × 5 mm) and the shaft stays at its old height. Only the front shaft bearing changes, to a 696 (6 × 15 × 5 mm). |
 | Wheel spindles | 2 | **5 mm steel rod**, cut to length, with small flats filed by hand | A printed filing guide can set the flats. |
 | Pivot pins | 2 | **8 mm steel rod**, cut to length, held by a printed cap | Drawn. Each pin now runs through the front wall and a post between its arm's two plates. |
@@ -78,7 +79,7 @@ What this leaves out:
 
 ## The redrawn head
 
-This is what the [new copy of the model](https://claude.ai/artifact/Eipirz6H4o728h1W76qs2x) has now. It keeps the twin wheels, the overlapping arms, the travel, and the rest of the machine as they were. Of the 23 custom metal pieces, 12 are gone and 11 are left. The other 9, besides the motor plate and anvil, belong to the frame and tables, which are the next stage.
+This is what the [new copy of the model](https://claude.ai/artifact/Eipirz6H4o728h1W76qs2x) has now. It keeps the twin wheels, the overlapping arms, the travel, and the rest of the machine as they were. The frame and tables came next (see [The redrawn frame and tables](#the-redrawn-frame-and-tables)).
 
 ![The redrawn moving head. Four gold printed arms and two orange printed wheels sit in a one-piece orange carriage body. A dark metal plate at the back holds the three motors.](images/printed-head.png)
 
@@ -109,6 +110,55 @@ Two faults turned up in the **machined** model while redrawing it. The new versi
 1. The four sensor-rack screws cross the motor-plate screws inside the carriage base.
 2. The carriage's M3 × 8 screws would hit the bottom of the rail block's 3.5 mm deep threads before they grip.
 
+## The redrawn frame and tables
+
+The [private copy of the model](https://claude.ai/artifact/Eipirz6H4o728h1W76qs2x) now has a printed frame around the printed head. The outside size, the paper path, and the controls are the same, apart from two fan boxes on the back. **Only two custom metal pieces are left: the motor plate and the anvil.**
+
+![Two views of the whole machine. The first, from the front and one side, shows dark green printed side plates around a pale table and sloped easel, with the red stop button on the right. The second, from the back, shows two square fan guards side by side on the clear rear window.](images/printed-frame.png)
+
+What changed:
+
+- **Side plates.** Printed solid. Each has a block with two legs that reach past the upper beam, so the press load goes into the plate without tipping it. A bought steel disc sits under each height screw.
+- **Table and easel.** Each is two halves that join in the middle. A steel rod runs through the table's ribs. The easel is a hollow box with a steel angle glued inside.
+- **Finger guards.** Slightly shorter, 170 mm each, because the new side blocks close off their ends.
+- **Floor.** Two halves joined by a printed strip, with air slots.
+- **Fans.** Two bought 60 mm fans on the rear window blow room air at the carriage's motors. Air leaves through slots in the window and the floor. Each fan has a printed guard with 3.2 mm slots. They run from the 5 V supply, so they keep turning after Stop is pressed.
+- **Heat switch.** A bought switch on the motor plate, meant to cut the motors at about 60 °C.
+
+Each result is an **estimated pass for one part**, from the 3D model's print solver:
+
+| Load tested | Safety factor | Movement |
+| --- | --- | --- |
+| Side plate, pressing a full cell, screws tight | 21.8 (target 4) | 0.045 mm (limit 0.05) |
+| Side plate, pressing with its top screws slipped | 8.8 (target 4) | 0.32 mm, not limited |
+| Side plate, machine lifted | 4.0 (target 3) | 0.26 mm (limit 1) |
+| Table, a hand by the finger guard | 4.1 (target 3) | 0.57 mm (limit 0.6) |
+| Table, a hard 25 kg lean near the middle | 3.3 (target 3) | 0.39 mm (limit 0.9) |
+| Easel, a hand leaning on it | 7.1 (target 3) | 0.52 mm (limit 0.6) |
+| Easel, a hard 25 kg lean near the middle | 5.0 (target 3) | 0.54 mm (limit 0.8) |
+| Fan guard, pushed | 3.2 (target 3) | 0.41 mm (limit 2) |
+
+- For a hand leaning near a sprocket, a separate, rougher calculation that includes the steel rod gave about 0.6 mm of drop at the table's edge, against a gap of 1.0 mm. The table results above leave the rod out.
+- The eight older tests were solved again on the finished shape, and each is still an estimated pass.
+- A quick check of the finished shape found no overlaps. The closest moving parts pass 1.0 mm under the table and 0.9 mm from the easel.
+- **Some results are close to their limits:** the table's movement, the fan guard's strength, and the side plates' movement under the press.
+- **Keep the main side-plate screws tight.** If the top ones slip, the beam can move about 0.3 mm, and dots would come out much shallower. Plastic relaxes, so check them again after the first weeks.
+- **Not tested:** heat, slow creep, drops, and the bench-measured strength of real prints.
+
+### What the safety review found, and what was changed
+
+A review of the redrawn machine found three real faults. The design was changed to remove each one, but a second review has not been done.
+
+| Fault found | Change meant to remove it |
+| --- | --- |
+| **Leaning hard.** Under a 25 kg lean, the printed table and easel could bend onto the moving arms or crack. | A 5 mm steel rod now runs under the whole table, and a 20 mm steel angle is glued inside the easel. Both are ordinary stock, cut once with a hacksaw. |
+| **A fan stops unnoticed.** The metal motor plate could then get hot enough to soften the plastic round it. | A small bought heat switch on the motor plate cuts the motors at about 60 °C. They stay off until the plate cools and Go is pressed. Rubber bumpers keep a wall from blocking the fans. The easel is now flame-rated PETG. |
+| **Loose wires.** The new ground and fan wires had no fixed path, so the moving head could catch and break one. | The ground bar moved into the closed power box. Every new wire has a fixed route, and the build steps include a pull test. |
+
+Never leave out the rod, the angle, or the heat switch. The parts still go together without them, so nothing would look wrong.
+
+These checks can miss things. The figures are estimates, and someone qualified should check the design before it's used.
+
 ## Two travelling Perkins dies
 
 The idea: replace the fixed anvil with two Perkins dies that follow the wheels. It could work, but it is not recommended.
@@ -123,17 +173,18 @@ Perkins publishes no die dimensions on its listing. One die in hand would settle
 
 ## Grounding
 
-Today the metal frame is one grounded piece, joined to the supply's minus at one point. A loose + wire that touches it is meant to blow a fuse. With plastic sides, each metal part becomes separate, so this has to be rebuilt:
+The metal frame was one grounded piece, joined to the supply's minus at one point. With plastic sides, each metal part is separate. The new model and its build steps now do this:
 
-1. **One ground point, many wires.** Fit a small terminal strip beside the power inlet. Run a separate wire from it to each beam, each cross bar, the rail, the feed shaft, the steel table edges, and the cases of the feed and carriage motors.
-2. **One flexible wire to the carriage.** It goes to the metal motor plate, which grounds all three motors on it. The new model has a hole for it, and its build steps include it.
-3. **Give the stop circuit its warning back.** A worn + wire would have touched grounded metal and blown the fuse. On plastic it could wear through unseen. Line the wire holes and lanes with copper foil tape joined to ground. Keep the separate holes and sleeves.
-4. **Drain static.** Paper sliding over plastic builds up charge, which can reset or damage the boards. The grounded steel table edges touch the paper on both sides of the head and are meant to drain it.
-5. **Test it.** The multimeter must beep from minus to every one of those metal parts, one at a time.
+1. **One ground point, many wires.** A small brass bar in the closed power box joins to the inlet's minus. Separate wires run from it to both beams, both cross bars, and the cases of the carriage and feed motors.
+2. **One flexible wire to the carriage.** It goes to the metal motor plate, which grounds the three motors on it, the press motor included.
+3. **Drain static.** Paper sliding over plastic builds up charge, which can reset or damage the boards. A strip of copper foil tape across the table carries it to ground. Short strips do the same for the feed shaft's bearings.
+4. **Test it.** The multimeter must beep from minus to every metal part, one at a time.
 
-**Fire rating.** The side plates would become plastic next to the wiring. Flame-rated (UL 94 V-0) PETG is the cautious choice, but it is weaker and softens nearer 60 °C, so the side plates would need checking again with the real filament's data sheet.
+One thing is weaker than in the metal machine. There, a worn + wire would touch grounded metal and blow the fuse. On plastic, it could wear through unseen. The separate holes, lanes, and sleeves are kept for this reason.
 
-The earlier safety reviews were of a metal machine. The new frame, the grounding, and a hard hit on the stop button (which hangs from the right side plate) all need checking again, and a qualified person still has to approve it before power.
+**Fire rating.** The side plates, floor, easel, and fan guards are drawn in flame-rated (UL 94 V-0) PETG, because they are next to the wiring or the warm motors. It is weaker than plain PETG and softens nearer 60 °C. The strength estimates use a typical value for it, so check the data sheet of the filament you buy.
+
+The earlier safety reviews were of a metal machine. A qualified person still has to approve the printed one before it gets power.
 
 ## Cost
 
@@ -141,19 +192,20 @@ These are estimates, not quotes. Upload the files to an online shop for a real p
 
 | | Estimate |
 | --- | --- |
-| Extra PETG, 2 to 3 kg | $40 to $75 |
-| Steel rod, bearings, steel strips, inserts, washers, ground wire, foil tape | $40 to $70 |
+| PETG, about 3 kg for the whole machine, more than 1 kg of it flame-rated | $40 to $75, or more if the flame-rated kind costs extra |
+| Bearings, inserts, washers, ground wire, foil tape, brass bar, steel rod and angle, heat switch, two fans | $65 to $110 |
 | Online-cut motor plate and anvil | Not priced again. All six pieces were $60 to $150 |
-| **Total in place of $500 to $1,200, once the frame is printed too** | **At most about $140 to $300** |
+| **Total in place of $500 to $1,200** | **At most about $165 to $335** |
 
-The rest of the machine is estimated at $520 to $850, so one machine would come to at most about $660 to $1,150.
+The rest of the machine is estimated at $520 to $850, so one machine would come to at most about $685 to $1,185.
 
 ## Order of work
 
 1. **Do the one-dot test first.** If a dot needs much more than 30 N, every number here changes. The [Perkins brailler die](https://brailler.perkins.org/products/die-braille) (part 40-0062-0-0, $8.95 on December 25, 2026) is a ready-made metal block with six braille pockets, useful for comparing dots. Also test on a piece with this machine's grooves, because a groove may need a different force than a round pocket.
 2. The head is redrawn. Print one wheel's worth and test it by hand (Stage 2). Compare one dot against a full column.
-3. Redraw the frame and tables, then the grounding and build steps.
-4. Repeat the clash checks, stress tests, and safety review on the new model.
+3. Measure the motors with a thermometer at full load, with and without the fans, before trusting any printed part near them.
+4. Print the side plates and one table half, and check the fit. The frame, tables, grounding, fans, and build steps are redrawn.
+5. Have a qualified person check the machine before it gets power.
 
 ## Sources
 
