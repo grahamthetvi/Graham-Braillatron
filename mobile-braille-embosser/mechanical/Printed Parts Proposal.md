@@ -15,6 +15,13 @@ There are 23 custom metal pieces.
 
 The arms could be printed too. The motor plate and anvil are the two that should stay metal.
 
+## Decided on December 25, 2026
+
+- Order the six metal pieces online.
+- The outside may grow about 8 mm in width, for the thicker side plates.
+- Basic hand tools (hacksaw, file, drill) are available.
+- The one-dot test is still to do. The design is being refined on paper first.
+
 ## Part by part
 
 | Custom metal now | Count | Replace with | What to know |
@@ -28,9 +35,9 @@ The arms could be printed too. The motor plate and anvil are the two that should
 | Press shaft | 1 | **8 mm steel rod** with a **printed cam** around it | The rod carries the force. The four press bearings change to a common larger size (6802, 15 × 24 × 5 mm), and the shaft sits 1.5 mm lower. |
 | Wheel spindles | 2 | **5 mm steel rod**, cut to length, with small flats filed by hand | A printed filing guide can set the flats. |
 | Pivot pins | 2 | **8 mm steel rod**, cut to length, held by a printed cap | |
-| Rocker arms | 4 | **Order laser-cut or CNC aluminum**, or print them | Printed arms must be twice as thick and deeper, and should be treated as wearing parts. The bearings can be glued in, so no reaming. |
+| Rocker arms | 4 | **Order laser-cut or CNC aluminum**, or print them | Printed arms must be twice as thick and deeper, and should be treated as wearing parts. The bearings can be glued in, so no reaming. Ask for **CNC-cut 4 mm** plate. SendCutSend's list of 6061 thicknesses goes from 3.2 to 4.75 mm, and 4.75 mm would make the arms hit each other or the wheel pulley. |
 | Motor plate | 1 | **Order laser-cut aluminum** | It holds three motors that can run hot, and PETG softens at about 69 °C. It also grounds those motors. |
-| Grooved anvil | 1 | **Order it CNC-cut** | The ridges between its grooves are only 0.5 mm wide, and they shape every dot. Printed plastic should wear quickly there. A resin print is fine for first dot tests. |
+| Grooved anvil | 1 | **Order it CNC-cut** | The ridges between its grooves are only 0.5 mm wide, and they shape every dot. Printed plastic should wear quickly there. A resin print is fine for first dot tests. A Perkins brailler die can't replace it: the die covers one cell, and the anvil is a fixed strip across the whole line. |
 
 The two clear windows are plastic already. They can be cut from a store-bought polycarbonate sheet.
 
@@ -82,7 +89,7 @@ The rest of the machine is estimated at $520 to $850, so one machine would come 
 
 ## Order of work
 
-1. **Do the one-dot test first.** If a dot needs much more than 30 N, every number here changes.
+1. **Do the one-dot test first.** If a dot needs much more than 30 N, every number here changes. The [Perkins brailler die](https://brailler.perkins.org/products/die-braille) (part 40-0062-0-0, $8.95 on December 25, 2026) is a ready-made metal block with six braille pockets, useful for comparing dots. Also test on a piece with this machine's grooves, because a groove may need a different force than a round pocket.
 2. Redraw the head: carriage, cam, and arms. Print one wheel's worth and test it by hand (Stage 2).
 3. Redraw the frame and tables, then the grounding and build steps.
 4. Repeat the clash checks, stress tests, and safety review on the new model.
@@ -92,4 +99,6 @@ The rest of the machine is estimated at $520 to $850, so one machine would come 
 - [Bambu Lab A1 FAQ](https://wiki.bambulab.com/en/a1/manual/faq) and [A1 specification](https://cdn.shopify.com/s/files/1/0635/8247/0318/files/A1_Spec_EN_1.pdf), for filaments
 - [PETG HF data sheet, copied by a reseller](https://botland.com.pl/img/art/inne/25540_karta_produktu.pdf)
 - [Flame-rated PETG data sheet](https://cdn.shopify.com/s/files/1/1339/4265/files/TDS_PET-G-V0-FR_ROSA3D_EN.pdf)
+- [Perkins "Die, Braille" listing](https://brailler.perkins.org/products/die-braille), found through the history of [punch-point](https://github.com/b-47/punch-point)
+- [SendCutSend 6061 thicknesses](https://sendcutsend.com/materials/6061-aluminum)
 - [SendCutSend](https://sendcutsend.com/materials/laser-cut-aluminum) (laser cutting) and [JLCCNC](https://jlccnc.com/) (CNC), as examples of online shops
