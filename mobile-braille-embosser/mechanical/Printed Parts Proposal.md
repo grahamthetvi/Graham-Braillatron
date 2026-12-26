@@ -250,7 +250,7 @@ Drawing every wire showed places where a wire was blocked or too tight. These ar
 - **Cable tie above the tall slot.** The power box covers its holes, so the tie now goes in before the box and lies in a groove. The holes moved up, above the carriage motor.
 - **Rear ground-wire hole.** A pad on the inside of the plate covered part of it. The hole now goes through the pad.
 
-The left side plate passes the same two pressing tests as before in a computer estimate. Nobody has printed or wired these parts yet.
+In a computer estimate, the changed left side plate passes the two pressing tests that the right one is given. Nobody has printed or wired these parts yet.
 
 ## Is flame-rated plastic needed?
 
