@@ -152,7 +152,7 @@ A review of the redrawn machine found three real faults. The design was changed 
 | Fault found | Change meant to remove it |
 | --- | --- |
 | **Leaning hard.** Under a 25 kg lean, the printed table and easel could bend onto the moving arms or crack. | A 5 mm steel rod now runs under the whole table, and a 20 mm steel angle is glued inside the easel. Both are ordinary stock, cut once with a hacksaw. |
-| **A fan stops unnoticed.** The metal motor plate could then get hot enough to soften the plastic round it. | A small bought heat switch on the motor plate cuts the motors at about 60 °C. They stay off until the plate cools and Go is pressed. Rubber bumpers keep a wall from blocking the fans. The easel is now flame-rated PETG. |
+| **A fan stops unnoticed.** The metal motor plate could then get hot enough to soften the plastic round it. | A small bought heat switch on the motor plate cuts the motors at about 60 °C. They stay off until the plate cools and Go is pressed. Rubber bumpers keep a wall from blocking the fans. The easel was also made flame-rated then, and went back to plain PETG on December 26 ([why](#is-flame-rated-plastic-needed)). |
 | **Loose wires.** The new ground and fan wires had no fixed path, so the moving head could catch and break one. | The ground bar moved into the closed power box. Every new wire has a fixed route, and the build steps include a pull test. |
 
 Never leave out the rod, the angle, or either heat switch. The parts still go together without them, so nothing would look wrong.
@@ -182,7 +182,7 @@ The metal frame was one grounded piece, joined to the supply's minus at one poin
 
 One thing is weaker than in the metal machine. There, a worn + wire would touch grounded metal and blow the fuse. On plastic, it could wear through unseen. The separate holes, lanes, and sleeves are kept for this reason.
 
-**Fire rating.** The side plates, floor, easel, fan guards, power box, and control console are planned in flame-rated (UL 94 V-0) PETG. See [Is flame-rated plastic needed?](#is-flame-rated-plastic-needed) for where it matters most.
+**Fire rating.** The side plates, floor, fan guards, power box, and control console are planned in flame-rated (UL 94 V-0) PETG. The easel is plain PETG. See [Is flame-rated plastic needed?](#is-flame-rated-plastic-needed) for where it matters most.
 
 The earlier safety reviews were of a metal machine. A qualified person still has to approve the printed one before it gets power.
 
@@ -251,17 +251,18 @@ The plate's switch may open anywhere from 55 to 65 °C, so a long job in a warm 
 
 | Choice | Print in flame-rated PETG | Weight | Spools | Rough saving |
 | --- | --- | --- | --- | --- |
-| As drawn now | Everything below, plus the easel | 2.3 kg | 3 | |
-| **Suggested** | Power box and lid, console, fan guards, window-switch trays, floor, side plates | 1.8 kg | 2 | about $34 |
-| Least | Power box and lid, console, fan guards, window-switch trays | 0.85 kg | 1 | about $68 |
+| Before | Everything below, plus the easel | 2.3 kg | 3 | |
+| **Chosen on December 26, 2026** | Power box and lid, console, fan guards, floor, side plates | 1.8 kg | 2 | about $34 |
+| Least | Power box and lid, console, fan guards | 0.85 kg | 1 | about $68 |
 
-- **The easel is the easiest to change.** It holds no electronics, and plain PETG softens a little later, which suits a part above warm motors.
+- **The easel is now plain PETG.** It holds no electronics, and plain PETG softens a little later, which suits a part above warm motors. Its strength tests already used plain PETG, so their results still stand.
+- **The window-switch trays are plain PETG too.** The switches on them carry the full motor current, so the 14 g of flame-rated filament for both trays would be well spent if you have it left over.
 - **Keep the floor and side plates if you can.** The wires for the Stop button and window switches run along them, with the full 4 A behind them.
 - **For the least choice,** keep every sleeve and wire guide, and check each crimp with a firm tug. A fault outside the boxes would then be next to plastic that can keep burning.
-- The savings allow about $10 for each extra spool of plain PETG. Weights leave out supports and failed prints.
+- The savings allow about $10 for each extra spool of plain PETG. Weights leave out supports and failed prints, and two spools leave only about 240 g spare.
 - A bought metal box would also do for the electronics, but its holes, mounts, and grounding would need a redesign.
 
-The model still has the easel on the flame-rated list. If you change any part's plastic, use the flame-rated filament's data sheet to check that its rating holds at 1.5 mm or thinner.
+The model's buy list and print steps match the chosen row. Use the flame-rated filament's data sheet to check that its rating holds at 1.5 mm or thinner.
 
 ## Cost
 
@@ -269,8 +270,8 @@ Prices were looked up on December 25, 2026, in US dollars, for one machine, befo
 
 | | Before | After | What changes |
 | --- | --- | --- | --- |
-| Flame-rated PETG, 3 spools | $153 | $132 | Buy the black on sale |
-| Plain PETG, 1 spool | $20 *est.* | $10 | Store-brand multipack or sale |
+| Flame-rated PETG, 3 spools before and 2 after | $153 | $88 | Print the easel in plain PETG. Buy the black on sale |
+| Plain PETG, 1 spool before and 2 after | $20 *est.* | $20 | Store-brand multipack or sale |
 | ASA and TPU, for 23 g in all | $45 *est.* | $15 *est.* | Order the one ASA part. Use soft foam for the rings |
 | Five motors | $44 | $44 | Already cheap |
 | Controller board and five drivers | $65 | $65 | The firmware is written for this board |
@@ -290,11 +291,11 @@ Prices were looked up on December 25, 2026, in US dollars, for one machine, befo
 | Wire, connectors, sensors, small electronics | $130 *est.* | $110 *est.* | $7 to $12 converter, kits for terminals |
 | Windows, feet, glue, paint | $35 *est.* | $35 *est.* | |
 | Second heat switch and heat sink | not fitted | $10 *est.* | Added on December 26 |
-| **Total** | **about $1,057** | **about $859** | **about $198 less (19%)** |
+| **Total** | **about $1,057** | **about $825** | **about $232 less (22%)** |
 
-With the estimates allowed to be off by about 30%, the "after" total is roughly $740 to $980. Shipping from many small shops could add $60 to $100, so group the orders.
+With the estimates allowed to be off by about 30%, the "after" total is roughly $705 to $945. Shipping from many small shops could add $60 to $100, so group the orders.
 
-An earlier version of this page put all the PETG at $40 to $75. That was too low. The flame-rated parts alone need about 2.25 kg, so three spools.
+An earlier version of this page put all the PETG at $40 to $75. That was too low. The machine needs about 1.8 kg of flame-rated PETG and 1.4 kg of plain PETG, so two spools of each.
 
 **Tempting swaps to avoid**
 
