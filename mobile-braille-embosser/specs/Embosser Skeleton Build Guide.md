@@ -111,7 +111,7 @@ These rules were read from FYSETC's [V2.3 wiring and pinout diagrams](https://gi
 
 - Use 18 AWG for the motor supply. Keep the button and sensor wires away from it.
 - **Keep the wire going out to Stop apart from the wire coming back from the rear window switch.** Give each its own sleeve and its own hole. If those two rub through and touch, Stop and both window switches are bypassed, and nothing shows it. The same goes for the wire to the left cover switch: if it touches any later wire in the chain, every switch between them is bypassed.
-- Tie every wire down, clear of the carriage, belts, and wheels over their full travel. Follow the route in the model. The wire between the two cover switches runs along the five clips under the front bar.
+- Tie every wire down, clear of the carriage, belts, and wheels over their full travel. Follow the route in the model. The wire between the two cover switches runs along the five clips under the front bar. It goes in the lanes at the front, away from the sprockets. The paper feed motor's cable and the paper sensor's cable leave through their own hole at the front of the left side plate.
 - Connect the metal frame to minus at **one** point beside the inlet, on bare metal. A bare + wire that touches the frame should then make the supply cut out or blow a fuse. This supply can switch off and on by itself over and over. If it does, unplug it and find the fault. Bond any metal part that paint or plastic insulates from the frame.
 
 ---

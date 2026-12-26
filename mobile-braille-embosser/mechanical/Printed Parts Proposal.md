@@ -239,6 +239,19 @@ The plate's switch may open anywhere from 55 to 65 °C, so a long job in a warm 
 
 **Not covered:** the electronics box, hot spots inside a motor, slow sagging of warm plastic, and the real airflow through the guards. Someone qualified should check the design before it is used.
 
+### Wire routes fixed on December 26, 2026
+
+Drawing every wire showed places where a wire was blocked or too tight. These are changed in the model and its build steps:
+
+- **Paper feed motor and paper sensor cables.** The lower beam blocked the way to the tall slot at the back. Both cables now have their own 10 mm hole at the front of the left side plate and power box.
+- **Wire clip behind the carriage motor.** It is shorter, and now stops 11 mm from the left side plate instead of 3 mm.
+- **Heat sink.** It sits 7 mm toward the middle, which leaves 12 mm beside the side plate for the cables instead of 5 mm. At the far left of its travel, the press motor passes about 6 mm from it.
+- **Wire between the cover switches.** New clips hold it on the front side of the front bar, away from the sprockets' pins.
+- **Cable tie above the tall slot.** The power box covers its holes, so the tie now goes in before the box and lies in a groove. The holes moved up, above the carriage motor.
+- **Rear ground-wire hole.** A pad on the inside of the plate covered part of it. The hole now goes through the pad.
+
+The left side plate passes the same two pressing tests as before in a computer estimate. Nobody has printed or wired these parts yet.
+
 ## Is flame-rated plastic needed?
 
 **Not everywhere. It matters most round the electronics.** Low voltage is not the risk here. A loose or badly crimped connection carrying a few amps can get hot enough to set plastic alight, even at 24 V. Flame-rated plastic is made to put itself out, while plain PETG may keep burning.
