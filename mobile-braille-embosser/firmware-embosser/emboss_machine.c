@@ -5,8 +5,10 @@
 #define FIRST_SOCKET EMBOSS_STEPS_SOCKET_X
 #define LAST_SOCKET EMBOSS_STEPS_SOCKET_PRESS
 
-/* 70 % of the motors' ratings, and half of that to hold still. */
-static const emboss_driver_setup nema17 = {.run_ma = 1050, .hold_ma = 525, .sense_mohm = 110};
+/* 57 % of the big motors' rating, so the carriage motor stays cool enough for its
+ * plastic mount (see mechanical/analysis/motor_heat.py), and 70 % of the small
+ * ones'. Half of that to hold still. */
+static const emboss_driver_setup nema17 = {.run_ma = 850, .hold_ma = 425, .sense_mohm = 110};
 static const emboss_driver_setup nema14 = {.run_ma = 560, .hold_ma = 280, .sense_mohm = 110};
 
 void emboss_machine_design(emboss_machine_config *config)

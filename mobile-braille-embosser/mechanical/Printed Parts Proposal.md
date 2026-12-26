@@ -1,6 +1,6 @@
 # Replacing the custom metal with printed and bought parts
 
-**Status:** December 25, 2026. The whole machine has been redrawn for printing in a [private copy of the 3D model](https://claude.ai/artifact/Eipirz6H4o728h1W76qs2x): the moving head, the frame, the tables, and the grounding. Two guarded fans have been added. Nothing has been built. The machined version is [archived](archive/machined-v1/README.md).
+**Status:** December 26, 2026. The whole machine has been redrawn for printing in a [private copy of the 3D model](https://claude.ai/artifact/Eipirz6H4o728h1W76qs2x): the moving head, the frame, the tables, and the grounding. Two guarded fans have been added. Nothing has been built. The machined version is [archived](archive/machined-v1/README.md).
 
 **Goal:** the same machine, buildable without a machinist, with as little custom metal as possible. The target printer is a Bambu Lab A1.
 
@@ -123,7 +123,7 @@ What changed:
 - **Finger guards.** Slightly shorter, 170 mm each, because the new side blocks close off their ends.
 - **Floor.** Two halves joined by a printed strip, with air slots.
 - **Fans.** Two bought 60 mm fans on the rear window blow room air at the carriage's motors. Air leaves through slots in the window and the floor. Each fan has a printed guard with 3.2 mm slots. They run from the 5 V supply, so they keep turning after Stop is pressed.
-- **Heat switch.** A bought switch on the motor plate, meant to cut the motors at about 60 °C.
+- **Heat switches.** Two bought switches, wired one after the other. One on the motor plate is meant to cut the motors at about 60 °C, and one on the carriage motor at about 65 °C. The second was added on December 26, with a heat sink on that motor.
 
 Each result is an **estimated pass for one part**, from the 3D model's print solver:
 
@@ -155,7 +155,7 @@ A review of the redrawn machine found three real faults. The design was changed 
 | **A fan stops unnoticed.** The metal motor plate could then get hot enough to soften the plastic round it. | A small bought heat switch on the motor plate cuts the motors at about 60 °C. They stay off until the plate cools and Go is pressed. Rubber bumpers keep a wall from blocking the fans. The easel is now flame-rated PETG. |
 | **Loose wires.** The new ground and fan wires had no fixed path, so the moving head could catch and break one. | The ground bar moved into the closed power box. Every new wire has a fixed route, and the build steps include a pull test. |
 
-Never leave out the rod, the angle, or the heat switch. The parts still go together without them, so nothing would look wrong.
+Never leave out the rod, the angle, or either heat switch. The parts still go together without them, so nothing would look wrong.
 
 These checks can miss things. The figures are estimates, and someone qualified should check the design before it's used.
 
@@ -182,7 +182,7 @@ The metal frame was one grounded piece, joined to the supply's minus at one poin
 
 One thing is weaker than in the metal machine. There, a worn + wire would touch grounded metal and blow the fuse. On plastic, it could wear through unseen. The separate holes, lanes, and sleeves are kept for this reason.
 
-**Fire rating.** The side plates, floor, easel, and fan guards are drawn in flame-rated (UL 94 V-0) PETG, because they are next to the wiring or the warm motors. It is weaker than plain PETG and softens nearer 60 °C. The strength estimates use a typical value for it, so check the data sheet of the filament you buy.
+**Fire rating.** The side plates, floor, easel, fan guards, power box, and control console are planned in flame-rated (UL 94 V-0) PETG. See [Is flame-rated plastic needed?](#is-flame-rated-plastic-needed) for where it matters most.
 
 The earlier safety reviews were of a metal machine. A qualified person still has to approve the printed one before it gets power.
 
@@ -192,7 +192,9 @@ This is a calculation, not a measurement. It comes from [`motor_heat.py`](analys
 
 **Pressing dots makes almost no heat.** The press work is about half a watt. The heat comes from the current in the motors' windings, so the current setting matters far more than how hard a dot is to press.
 
-At today's settings, printing nonstop makes about 29 W (25 to 33): 19 W on the moving carriage, 8 W in the carriage motor, and 2 W in the paper-feed motor.
+### Before the change
+
+With the three large motors at 1.05 A, printing nonstop made about 29 W (25 to 33): 19 W on the moving carriage, 8 W in the carriage motor, and 2 W in the paper-feed motor.
 
 **Where the carriage's heat goes, with both fans on:** about 71% leaves in moving air, 16% as radiation, and 12% soaks into the plastic body behind the plate.
 
@@ -206,24 +208,60 @@ At today's settings, printing nonstop makes about 29 W (25 to 33): 19 W on the m
 The limits set in the build steps are 60 °C for the PETG next to the plate and 70 °C for the carriage motor's ASA mount.
 
 - **Short jobs stay cool.** A page takes about two minutes. The plate reaches about 39 °C after 10 minutes and 46 °C after 20, and levels off after about 40.
-- **The carriage motor is the weak spot.** It sits away from the fans, and it is likely to pass its limit on long jobs.
-- **The heat switch can't see the carriage motor.** If both fans stopped in a long job, the switch would cut the motors after about 7 minutes (0 to 15). By then the carriage motor could already be at 84 °C (74 to 100).
+- **The carriage motor was the weak spot.** It sits away from the fans, and it was likely to pass its limit on long jobs.
+- **The one heat switch couldn't see the carriage motor.** If both fans stopped in a long job, it would have cut the motors after about 7 minutes (0 to 15). By then the carriage motor could already have been at 84 °C (74 to 100).
 
-**Proposed changes, not made yet:**
+### What was changed on December 26, 2026
 
-1. Lower the three large motors from 1.05 A to 0.85 A in the firmware. By calculation the press keeps 3.2 times the torque it needs, down from 3.8, against a target of 2. The carriage motor's margin at top speed stays the same, because the supply voltage sets it there. The paper-feed motor's margin has not been worked out.
-2. Stick a 40 x 40 x 11 mm heat sink on the back of the carriage motor.
-3. Add a second heat switch on the carriage motor, wired in series with the first.
+1. **Less current.** The firmware now gives the three large motors 0.85 A instead of 1.05 A.
+2. **A heat sink** on the back of the carriage motor. It is a bought, finned aluminum block, 40 x 40 x 11 mm, held by its own tape.
+3. **A second heat switch** on the side of the carriage motor. It is a small flat bought switch that opens at about 65 °C. It is wired after the first one, so either can cut the motors.
 
-| With changes 1 and 2 | Metal motor plate | Carriage motor |
+The 3D model, buy list, wiring steps, and test steps include all three. The firmware's own tests pass, but it has not run on a real board.
+
+| After the change, printing nonstop | Metal motor plate | Carriage motor |
 | --- | --- | --- |
 | Both fans, 22 °C room | 48 °C (42 to 59) | 46 °C (40 to 54) |
 | Both fans, 30 °C room | 56 °C (50 to 67) | 54 °C (48 to 62) |
 | One fan stopped, 22 °C | 57 °C (49 to 67) | 50 °C (44 to 57) |
 
-The heat switch may open anywhere from 55 to 65 °C, so a long job in a warm room could still stop the machine. That is the switch doing its job.
+If both fans stop in a long job, the plate now takes about 12 minutes (2 to 27) to reach 60 °C. The carriage motor would then be near 52 °C (48 to 57), where it was 84 °C before.
+
+**Is there enough strength left?** By calculation, yes:
+
+| Motor | Torque it has, compared with what it needs |
+| --- | --- |
+| Press | 3.2 times, down from 3.8. The target is 2 |
+| Carriage, at top speed | 1.7 times, unchanged. The supply voltage sets it, not the current |
+| Paper feed | 3.8 times with a stiff 10 N paper pull, and more with a light one. The pull is a guess |
+
+The plate's switch may open anywhere from 55 to 65 °C, so a long job in a warm room could still stop the machine. That is the switch doing its job.
 
 **Not covered:** the electronics box, hot spots inside a motor, slow sagging of warm plastic, and the real airflow through the guards. Someone qualified should check the design before it is used.
+
+## Is flame-rated plastic needed?
+
+**Not everywhere. It matters most round the electronics.** Low voltage is not the risk here. A loose or badly crimped connection carrying a few amps can get hot enough to set plastic alight, even at 24 V. Flame-rated plastic is made to put itself out, while plain PETG may keep burning.
+
+- **Wall power never enters the machine.** It stays inside the listed power supply. What comes in is 24 V, 90 W at most, behind a 4 A fuse.
+- **As a guide only:** the safety standard for electronics sold to the public puts circuits under 100 W in a middle group. They need the spread of fire limited, but not always a full fire enclosure. Nobody has tested this machine to that standard. A school may have its own rules, so ask before a student uses it.
+- **It is not fireproof, and it does nothing for heat.** It softens a little sooner than plain PETG. The fuses, fans, and heat switches are still needed.
+
+**Sprays don't replace it.** These sprays are made to soak into wood, paper, or cloth. One maker says its clear spray "will simply bead up and roll off, offering no protection" on nonporous surfaces, and advises against it on plastic. No test was found that gives sprayed PETG a flame rating.
+
+| Choice | Print in flame-rated PETG | Weight | Spools | Rough saving |
+| --- | --- | --- | --- | --- |
+| As drawn now | Everything below, plus the easel | 2.3 kg | 3 | |
+| **Suggested** | Power box and lid, console, fan guards, window-switch trays, floor, side plates | 1.8 kg | 2 | about $34 |
+| Least | Power box and lid, console, fan guards, window-switch trays | 0.85 kg | 1 | about $68 |
+
+- **The easel is the easiest to change.** It holds no electronics, and plain PETG softens a little later, which suits a part above warm motors.
+- **Keep the floor and side plates if you can.** The wires for the Stop button and window switches run along them, with the full 4 A behind them.
+- **For the least choice,** keep every sleeve and wire guide, and check each crimp with a firm tug. A fault outside the boxes would then be next to plastic that can keep burning.
+- The savings allow about $10 for each extra spool of plain PETG. Weights leave out supports and failed prints.
+- A bought metal box would also do for the electronics, but its holes, mounts, and grounding would need a redesign.
+
+The model still has the easel on the flame-rated list. If you change any part's plastic, use the flame-rated filament's data sheet to check that its rating holds at 1.5 mm or thinner.
 
 ## Cost
 
@@ -251,7 +289,7 @@ Prices were looked up on December 25, 2026, in US dollars, for one machine, befo
 | Rod, angle, springs, brass bar | $35 *est.* | $35 *est.* | |
 | Wire, connectors, sensors, small electronics | $130 *est.* | $110 *est.* | $7 to $12 converter, kits for terminals |
 | Windows, feet, glue, paint | $35 *est.* | $35 *est.* | |
-| Second heat switch and heat sink | not fitted | $10 *est.* | Added for safety |
+| Second heat switch and heat sink | not fitted | $10 *est.* | Added on December 26 |
 | **Total** | **about $1,057** | **about $859** | **about $198 less (19%)** |
 
 With the estimates allowed to be off by about 30%, the "after" total is roughly $740 to $980. Shipping from many small shops could add $60 to $100, so group the orders.
@@ -262,15 +300,14 @@ An earlier version of this page put all the PETG at $40 to $75. That was too low
 
 - **A cheaper stop button.** The Schneider XB5AS8444 looks the same and starts near $22. Its contacts are rated for 0.5 A at 24 V DC on this kind of load, and this button has to break up to 4 A. Unbranded buttons near $6 to $15 don't show a safety listing.
 - **An unlisted power supply.** It saves perhaps $10 to $15 and removes the main protection from wall power.
-- **Plain PETG for the flame-rated parts.** It would save up to $120, but those parts surround the wiring and warm motors.
+- **Plain PETG round the electronics.** Other parts can change, as [shown above](#is-flame-rated-plastic-needed).
 - **Unknown fans.** Without airflow the plastic can soften.
-- **Leaving out** the fuse, relay, window switches, heat switch, ground wires, steel rod, or steel angle.
+- **Leaving out** the fuse, relay, window switches, heat switches, ground wires, steel rod, or steel angle.
 
 **Check before buying:** the relay's data sheet must allow 10 A or more at 24 V DC and 24 V on the coil all the time.
 
-**Savings that need more design work**
+**Another saving**
 
-- Trim about 300 g from the flame-rated parts to drop from three spools to two, saving about $44. The strength tests would have to pass again.
 - Order metal parts for several machines at once. One shop's sample price for a similar plate falls from $9.90 each for one to $3.70 each for a hundred.
 
 ## Order of work
@@ -283,13 +320,4 @@ An earlier version of this page put all the PETG at $40 to $75. That was too low
 
 ## Sources
 
-- [Bambu Lab A1 FAQ](https://wiki.bambulab.com/en/a1/manual/faq) and [A1 specification](https://cdn.shopify.com/s/files/1/0635/8247/0318/files/A1_Spec_EN_1.pdf), for filaments
-- [Bambu PLA Basic data sheet](https://cdn.shopify.com/s/files/1/0380/5149/files/Bambu_PLA_Basic_Technical_Data_Sheet.pdf)
-- [PETG HF data sheet, copied by a reseller](https://botland.com.pl/img/art/inne/25540_karta_produktu.pdf)
-- [Flame-rated PETG data sheet](https://cdn.shopify.com/s/files/1/1339/4265/files/TDS_PET-G-V0-FR_ROSA3D_EN.pdf)
-- [Perkins "Die, Braille" listing](https://brailler.perkins.org/products/die-braille), found through the history of [punch-point](https://github.com/b-47/punch-point)
-- [SendCutSend 6061 thicknesses](https://sendcutsend.com/materials/6061-aluminum)
-- [SendCutSend](https://sendcutsend.com/materials/laser-cut-aluminum) (laser cutting) and [JLCCNC](https://jlccnc.com/) (CNC), as examples of online shops
-- Heat: [flame-rated PETG softening temperature](https://fiberlogy.com/en/product/petg-fr-v0-filament/), [NEMA 14 motor](https://www.omc-stepperonline.com/nema-14-bipolar-1-8deg-18ncm-25-5oz-in-0-8a-5-4v-35x35x34mm-4-wires-14hs13-0804s), [NEMA 17 motor](https://www.omc-stepperonline.com/nema-17-bipolar-45ncm-63-74oz-in-1-5a-42x42x39mm-4-wires-w-300mm-pin-connector-17hs15-1504s-x), [fan airflow](https://noctua.at/en/products/fan/nf-a6x25-5v/specification)
-- Prices: [flame-rated PETG](https://www.prusa3d.com/product/prusament-petg-v0-jet-black-1kg/), [controller board](https://west3d.com/products/fysetc-spider-motherboard-32bit-controller-board), [drivers](https://west3d.com/products/tmc2209-stepper-motor-driver-drivers-fysetc), [Wi-Fi board](https://www.digikey.com/en/products/detail/espressif-systems/ESP32-S3-DEVKITC-1-N16/22320677), [power supply](https://www.digikey.com/en/products/detail/mean-well-usa-inc/GST90A24-P1M/7703720), [stop button, high](https://zoro.com/idec-emergency-stop-button-hw1b-v402-r/i/G909259407) and [low](https://octopart.com/part/idec/HW1B-V402-R), [relay](https://www.automationdirect.com/adc/shopping/catalog/relays_-z-_timers/electro-mechanical_relays/782-2c-24d), [rail](https://www.digmach.com/products/mgn12h-linear-rail), [extrusion](https://www.zyltech.com/2040-t-slot-aluminum-extrusion-pre-cut-lengths-300mm-2000mm/), [cut-metal sample prices](https://sendcutsend.com/pricing/)
-- [Schneider contact rating](https://www.se.com/mk/en/product/ZBE102/single-contact-block-harmony-xb4-silver-alloy-screw-clamp-terminal-1nc) and [IDEC HW series ratings](https://www.mouser.com/datasheet/2/650/HWSeries_us-2886982.pdf), for the stop button
+Every source, grouped by what it was used for, is in [Sources.md](Sources.md).

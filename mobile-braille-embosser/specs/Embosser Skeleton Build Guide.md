@@ -123,14 +123,16 @@ These rules were read from FYSETC's [V2.3 wiring and pinout diagrams](https://gi
 | Socket | Motor | Starting current |
 | --- | --- | --- |
 | M1, M2 | Empty | |
-| M3 | Carriage | About 70 % of the motor's rating |
-| M4 | Paper feed | About 70 % |
-| M5 | Wheel A, dots 1, 2, 3 | About 70 % |
-| M6 | Wheel B, dots 4, 5, 6 | About 70 % |
-| M7 | Press | About 70 % |
+| M3 | Carriage | 0.85 A, about 57 % of the motor's rating, so it runs cooler |
+| M4 | Paper feed | 0.85 A, about 57 % |
+| M5 | Wheel A, dots 1, 2, 3 | 0.56 A, about 70 % |
+| M6 | Wheel B, dots 4, 5, 6 | 0.56 A, about 70 % |
+| M7 | Press | 0.85 A, about 57 % |
 | M8 | Empty | |
 
 Run the press and carriage drivers in **SpreadCycle**, their high-torque mode. The quiet mode, StealthChop, is weaker at speed and can miss steps.
+
+The firmware sets these currents itself, for 1.5 A and 0.8 A motors. The [heat estimate](../mechanical/Printed%20Parts%20Proposal.md#how-hot-the-motors-get) explains why. Change them in [`emboss_machine.c`](../firmware-embosser/emboss_machine.c) if your motors have other ratings.
 
 This assignment is new and untested. [`emboss_steps.h`](../firmware-embosser/emboss_steps.h) uses the same socket numbers. Never plug in or unplug a motor while it has power.
 
