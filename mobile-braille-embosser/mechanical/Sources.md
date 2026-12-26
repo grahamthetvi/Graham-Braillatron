@@ -2,7 +2,7 @@
 
 Every web page used for the printed version: motor heat, materials, fire safety, and prices. The design itself is explained in the [proposal](Printed%20Parts%20Proposal.md).
 
-- **Prices** were looked up on December 25, 2026, in US dollars. They change, so check before you buy.
+- **Prices** were looked up on December 25 and 26, 2026, in US dollars. They change, so check before you buy.
 - **Calculations** made for this project are in [`analysis/`](analysis/). They are estimates, not measurements.
 - A link here is not an endorsement. Some of these pages were read only as search summaries, and those are marked *summary*.
 
@@ -42,20 +42,44 @@ The standard itself was not read. It costs money, and it covers products sold to
 
 ## Prices
 
+*Summary* means the price was seen only in a search result. Parts not listed here are estimates, or have a search result whose page was not kept (ASA, the 100 mm belts, the brass bar).
+
 | Part | Source |
 | --- | --- |
-| Flame-rated PETG | [Prusament black](https://www.prusa3d.com/product/prusament-petg-v0-jet-black-1kg/), [natural](https://www.prusa3d.com/product/prusament-petg-v0-natural-1kg/) |
-| Plain PETG | [Elegoo multipack deal](https://slickdeals.net/f/20492694-4-pack-1kg-pla-petg-1-75mm-3d-printer-filament-spool-bundles-various-colors-from-35-99-free-shipping) |
-| Controller board and drivers | [Fysetc Spider](https://west3d.com/products/fysetc-spider-motherboard-32bit-controller-board), [TMC2209 drivers](https://west3d.com/products/tmc2209-stepper-motor-driver-drivers-fysetc) |
-| Wi-Fi board | [ESP32-S3 DevKitC-1](https://www.digikey.com/en/products/detail/espressif-systems/ESP32-S3-DEVKITC-1-N16/22320677) |
-| 24 V power supply | [Mean Well GST90A24-P1M](https://www.digikey.com/en/products/detail/mean-well-usa-inc/GST90A24-P1M/7703720) |
-| Stop button | [Higher price](https://zoro.com/idec-emergency-stop-button-hw1b-v402-r/i/G909259407), [lower price](https://octopart.com/part/idec/HW1B-V402-R), [its contact ratings](https://www.mouser.com/datasheet/2/650/HWSeries_us-2886982.pdf) |
+| Flame-rated PETG, $50.99 a kilogram | [Prusament black](https://www.prusa3d.com/product/prusament-petg-v0-jet-black-1kg/), [natural](https://www.prusa3d.com/product/prusament-petg-v0-natural-1kg/) |
+| Plain PETG, $13.99 | [Elegoo Rapid PETG](https://us.elegoo.com/products/rapid-petg-filament-1-75mm-colored-1kg) |
+| NEMA 14 motor, $8.48 | [StepperOnline 14HS13-0804S](https://www.omc-stepperonline.com/nema-14-bipolar-1-8deg-18ncm-25-5oz-in-0-8a-5-4v-35x35x34mm-4-wires-14hs13-0804s) |
+| NEMA 17 motor with 1 m lead, $9.13 | [StepperOnline 17HS15-1504S-X1](https://www.omc-stepperonline.com/nema-17-bipolar-45ncm-63-74oz-in-1-5a-42x42x39mm-4-wires-w-1m-pin-connector-17hs15-1504s-x1) |
+| Controller board $39.99, drivers $4.99 each | [Fysetc Spider](https://west3d.com/products/fysetc-spider-motherboard-32bit-controller-board), [TMC2209](https://west3d.com/products/tmc2209-stepper-motor-driver-drivers-fysetc) |
+| Wi-Fi board, $16.90 | [ESP32-S3-DevKitC-1 N8R8](https://www.makerfabs.com/espressif-esp32-s3-devkitc-1.html) |
+| 24 V power supply, $30.80 | [Sager, GST90A24-P1M](https://www.sager.com/product/gst90a24-p1m-mean-well/5283209), [LCSC, $20.93](https://www.lcsc.com/product-detail/C19270044.html) |
+| Stop button, $35 | [Twittlebit, HW1B-V402R](https://www.twittlebit.com/idec-hw1b-v402r), [contact ratings](https://www.mouser.com/datasheet/2/650/HWSeries_us-2886982.pdf) |
 | Stop button that was turned down | [Schneider XB5AS8444](https://www.tme.com/us/en-us/details/xb5as8444/panel-mount-switches-standard-22mm/schneider-electric/), [its contact rating](https://www.se.com/mk/en/product/ZBE102/single-contact-block-harmony-xb4-silver-alloy-screw-clamp-terminal-1nc) |
-| Relay and socket | [Omron LY2](https://www.digikey.com/en/products/detail/omron-automation-and-safety/LY2-DC24/126867), [AutomationDirect 782-2C-24D](https://www.automationdirect.com/adc/shopping/catalog/relays_-z-_timers/electro-mechanical_relays/782-2c-24d), [relay and socket specifications](https://cdn.automationdirect.com/static/specs/78relays.pdf) |
-| Window switches and power switch | [Omron D3V](https://www.edinventory.com/parts/d3v-165-1c25_omron), [Carling V2D](https://thepartsdirect.com/part/v2daa60b00000000~carlingtechnologies) |
-| Linear rail | [West3D](https://west3d.com/products/west3d-printing-mgn12h-1r-300-350-400-linear-rails-with-carriages), [Digmach](https://www.digmach.com/products/mgn12h-linear-rail) |
-| Aluminum extrusion | [2040 on eBay](https://www.ebay.com/itm/323374059923), [2020 on eBay](https://www.ebay.com/itm/ZYLtech-2020-Aluminum-T-Slot-Aluminum-Extrusion-400mm-CNC-3D-Printer-silver-/323324746127), [2040 from the maker](https://www.zyltech.com/2040-t-slot-aluminum-extrusion-pre-cut-lengths-300mm-2000mm/), [2020 from the maker](https://www.zyltech.com/2020-t-slot-aluminum-extrusion-pre-cut-lengths-300mm-2000mm/) |
-| 5 V converter | [eBay listing](https://www.ebay.com/itm/192525046902) |
+| Relay $7.25, socket $5.00 | [AutomationDirect specifications and prices](https://cdn.automationdirect.com/static/specs/78relays.pdf) |
+| Power switch | [V1B1 base without rocker, $8.69](https://thepartsdirect.com/part/v1b1s00b00000000~carlingtechnologies), [with rocker, $6.53, out of stock](https://thepartsdirect.com/part/v1b1s00bazc00000~carlingtechnologies), [rating codes](https://a.storyblok.com/f/287371792275337/x/b392896db2/carling-technologies-v-series-datasheet.pdf) |
+| Window switch ratings | [Omron D3V data sheet](https://omronfs.omron.com/en_US/ecb/products/pdf/en-d3v.pdf) |
+| Price of the roller version of the window switch, $3.48 | [LCSC D3V-165-1C25](https://www.lcsc.com/product-detail/C6533632.html) |
+| 5 V converter, about $7.50 (*summary*) | [eBay listing](https://www.ebay.com/itm/192525046902) |
+| Fans, $15.95 each | [Quiet PC, Noctua NF-A6x25 5V](https://quietpcusa.com/Noctua-NF-A6x25-5V-Quiet-Computer-Cooling-Fan-60mm) |
+| Linear rail, $25.99 | [West3D MGN12H](https://west3d.com/products/west3d-printing-mgn12h-1r-300-350-400-linear-rails-with-carriages) |
+| Extrusion, by length | [TNUTZ 2040](https://www.tnutz.com/product/exm-2040/), [ZYLtech 2040](https://www.zyltech.com/2040-t-slot-aluminum-extrusion-pre-cut-lengths-300mm-2000mm/) (*summary*) |
+| 20-tooth pulleys | [West3D](https://west3d.com/products/pulleys-and-idlers-gt2-20t-gt2-16t) |
+| 80-tooth pulley with 8 mm bore, $4 | [Phidgets](https://www.phidgets.com/?prodid=755) |
+| Open belt, $0.49 per 100 mm | [West3D Gates belt](https://west3d.com/products/gates-gt2-open-belt-ll-2gt-6-6mm-wide-voron-v0-v1-v2-switchwire) |
+| MR115 bearings, $0.99 each | [Fabreeko](https://www.fabreeko.com/products/honeybadger-bearings-for-voron) |
+| 608 bearings, $0.71 each | [West3D](https://west3d.com/products/608zz-608-2z-bearings) |
+| T-nuts, $0.17 each | [West3D](https://west3d.com/products/roll-in-drop-in-t-nuts-for-2020-extrusions-m3-3mm-and-m5-5mm-threads) |
+| Screws and inserts, to judge the estimates | [Screws by the bag](https://west3d.com/products/ldo-black-screws-nuts-and-various-fasteners-black), [inserts](https://west3d.com/products/cnc-kitchen-heat-set-inserts-various-sizes) |
+| Slotted sensor, $1.05 | [LCSC TCST1103](https://www.lcsc.com/product-detail/C89113.html) |
+| Go switch, $0.44 | [LCSC SPPJ322300](https://www.lcsc.com/product-detail/C398940.html) |
+| Heat switches, about $0.20 each. Check the mounting style | [LCSC KSD301, 60 °C](https://www.lcsc.com/product-detail/C156499.html), [KSD9700, 65 °C](https://www.lcsc.com/product-detail/C156511.html) |
+| Polycarbonate 12 x 24 in, $19.49 | [Home Depot](https://www.homedepot.com/p/Falken-Design-12-in-x-24-in-x-1-8-in-Thick-Polycarbonate-Clear-Sheet-Falken-Design-PC-1-8-1224/308668849) |
+| TPU, about $23 (*summary*) | [Overture TPU](https://overture3d.com/products/overture-tpu-filament) |
+| 6801 bearings, 10 for $29.99 (*summary*) | [VXB](https://smallbearings.com/products/10-pack-premium-6801-2rs-12x21x5mm) |
+| MR128 and 696 bearings | [MR128 ten-pack](https://www.walmart.com/ip/MR128-2RS-Ball-Bearings-8mmx12mmx3-5mm-Double-Sealed-Chrome-Steel-P6-10pcs/642557236) (*summary*), [MR128 sold singly](https://vxb.com/products/mr128zzs-shielded-miniature-bearing-8x12x3-5), [696](https://vxb.com/products/696-2rs-bearing-6x15x5-sealed-miniature) |
+| 200 mm closed belt (*summary*) | [3D Printing Canada](https://3dprintingcanada.com/a/p/products/gt2-6mm-timing-belt-loop-200mm) |
+| 5KP24A surge diode, about $0.62 (*summary*) | [LCSC](https://lcsc.com/product-detail/TVS_DOWO-5KP24A_C293984.html) |
+| Braille paper, $43.78, not counted | [APH](https://www.aph.org/product/white-fanfold-tractor-feed-braille-transcribing-paper-8-5-x-11-inches-unpunched/) |
 | Cut metal | [SendCutSend sample prices](https://sendcutsend.com/pricing/) |
 
 ## Ordering the two metal parts
