@@ -182,7 +182,7 @@ The metal frame was one grounded piece, joined to the supply's minus at one poin
 
 One thing is weaker than in the metal machine. There, a worn + wire would touch grounded metal and blow the fuse. On plastic, it could wear through unseen. The separate holes, lanes, and sleeves are kept for this reason.
 
-**Fire rating.** The side plates, floor, fan guards, power box, and control console are planned in flame-rated (UL 94 V-0) PETG. The easel is plain PETG. See [Is flame-rated plastic needed?](#is-flame-rated-plastic-needed) for where it matters most.
+**Fire rating.** The side plates, floor, fan guards, window-switch trays, power box, and control console are planned in flame-rated (UL 94 V-0) PETG. The easel is plain PETG. See [Is flame-rated plastic needed?](#is-flame-rated-plastic-needed) for where it matters most.
 
 The earlier safety reviews were of a metal machine. A qualified person still has to approve the printed one before it gets power.
 
@@ -239,6 +239,19 @@ The plate's switch may open anywhere from 55 to 65 °C, so a long job in a warm 
 
 **Not covered:** the electronics box, hot spots inside a motor, slow sagging of warm plastic, and the real airflow through the guards. Someone qualified should check the design before it is used.
 
+### Wire routes fixed on December 26, 2026
+
+Drawing every wire showed places where a wire was blocked or too tight. These are changed in the model and its build steps:
+
+- **Paper feed motor and paper sensor cables.** The lower beam blocked the way to the tall slot at the back. Both cables now have their own 10 mm hole at the front of the left side plate and power box.
+- **Wire clip behind the carriage motor.** It is shorter, and now stops 11 mm from the left side plate instead of 3 mm.
+- **Heat sink.** It sits 7 mm toward the middle, which leaves 12 mm beside the side plate for the cables instead of 5 mm. At the far left of its travel, the press motor passes about 6 mm from it.
+- **Wire between the cover switches.** New clips hold it on the front side of the front bar, away from the sprockets' pins.
+- **Cable tie above the tall slot.** The power box covers its holes, so the tie now goes in before the box and lies in a groove. The holes moved up, above the carriage motor.
+- **Rear ground-wire hole.** A pad on the inside of the plate covered part of it. The hole now goes through the pad.
+
+In a computer estimate, the changed left side plate passes the two pressing tests that the right one is given. Nobody has printed or wired these parts yet.
+
 ## Is flame-rated plastic needed?
 
 **Not everywhere. It matters most round the electronics.** Low voltage is not the risk here. A loose or badly crimped connection carrying a few amps can get hot enough to set plastic alight, even at 24 V. Flame-rated plastic is made to put itself out, while plain PETG may keep burning.
@@ -252,14 +265,14 @@ The plate's switch may open anywhere from 55 to 65 °C, so a long job in a warm 
 | Choice | Print in flame-rated PETG | Weight | Spools | Rough saving |
 | --- | --- | --- | --- | --- |
 | Before | Everything below, plus the easel | 2.3 kg | 3 | |
-| **Chosen on December 26, 2026** | Power box and lid, console, fan guards, floor, side plates | 1.8 kg | 2 | about $34 |
+| **Chosen on December 26, 2026** | Power box and lid, console, fan guards, floor, side plates, window-switch trays | 1.8 kg | 2 | about $34 |
 | Least | Power box and lid, console, fan guards | 0.85 kg | 1 | about $68 |
 
 - **The easel is now plain PETG.** It holds no electronics, and plain PETG softens a little later, which suits a part above warm motors. Its strength tests already used plain PETG, so their results still stand.
-- **The window-switch trays are plain PETG too.** The switches on them carry the full motor current, so the 14 g of flame-rated filament for both trays would be well spent if you have it left over.
+- **The window-switch trays are flame-rated.** The switches on them carry the full motor current, and both trays together need only 14 g.
 - **Keep the floor and side plates if you can.** The wires for the Stop button and window switches run along them, with the full 4 A behind them.
 - **For the least choice,** keep every sleeve and wire guide, and check each crimp with a firm tug. A fault outside the boxes would then be next to plastic that can keep burning.
-- The savings allow about $10 for each extra spool of plain PETG. Weights leave out supports and failed prints, and two spools leave only about 240 g spare.
+- The savings allow about $10 for each extra spool of plain PETG. Weights leave out supports and failed prints, and two spools leave only about 225 g spare.
 - A bought metal box would also do for the electronics, but its holes, mounts, and grounding would need a redesign.
 
 The model's buy list and print steps match the chosen row. Use the flame-rated filament's data sheet to check that its rating holds at 1.5 mm or thinner.
