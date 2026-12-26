@@ -44,6 +44,9 @@ Graham Braillatron/
 | --- | --- |
 | Build guide: parts, wiring, stages, checks | [Embosser Skeleton Build Guide](mobile-braille-embosser/specs/Embosser%20Skeleton%20Build%20Guide.md) |
 | Head design, pictures, and safety review | [Embossing Head Design Exploration](mobile-braille-embosser/mechanical/Embossing%20Head%20Design%20Exploration.md) |
+| Proposal: printed parts in place of custom metal | [Printed Parts Proposal](mobile-braille-embosser/mechanical/Printed%20Parts%20Proposal.md) |
+| Sources for the printed version: heat, materials, fire safety, prices | [Sources](mobile-braille-embosser/mechanical/Sources.md) |
+| Archive of the machined version | [machined-v1](mobile-braille-embosser/mechanical/archive/machined-v1/README.md) |
 | Embosser pipeline (`make check`) | [firmware-embosser/README.md](mobile-braille-embosser/firmware-embosser/README.md) |
 
 ### Shared by both builds

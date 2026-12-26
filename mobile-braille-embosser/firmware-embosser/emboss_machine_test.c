@@ -110,8 +110,8 @@ static void test_driver_frames(void)
     expect(tmc2209_reply(frame, 0x10, &value) && value == 0x00081209, "a reply is read");
     frame[5] ^= 1;
     expect(!tmc2209_reply(frame, 0x10, &value), "a damaged reply is refused");
-    expect(tmc2209_current_ma(tmc2209_current(1050, 110, 0), 110, 0) <= 1050, "never too much current");
-    expect(tmc2209_current_ma(tmc2209_current(1050, 110, 0), 110, 0) > 950, "and close to it");
+    expect(tmc2209_current_ma(tmc2209_current(850, 110, 1), 110, 1) <= 850, "never too much current");
+    expect(tmc2209_current_ma(tmc2209_current(850, 110, 1), 110, 1) > 800, "and close to it");
     expect(tmc2209_current_ma(tmc2209_current(560, 110, 1), 110, 1) > 520, "small motors too");
 }
 
