@@ -15,11 +15,10 @@ TIP_R = 24.5            # wheel axis to pin tip
 MOTOR_HALF = 21.15      # half of a 42.3 mm NEMA 17
 SPACING_CELLS = 8       # the wheels are 8 cells and one column apart
 SPACING = SPACING_CELLS * v2.CELL + v2.COL
-WHEEL_W = 8.4           # wheel width along its axis
+WHEEL_W = 8.0           # wheel width along its axis
 ROWS = (-2.5, 0.0, 2.5)
 WIRES = (-3.75, -1.25, 1.25, 3.75)
-STOP_Y = 5.2            # the head's stops, front and back of the wheel: middle of the blank band
-STOP_D = 3.0            # M3 set screw
+LAND = (4.5, 6.7)       # where the die's flat edge pinches paper on the lift plate, from the middle row
 PIN_D, PIN_L = 1.5, 19.5   # loose needle rollers with rounded ends
 HUB_R = 5.0             # steel shaft collar that the pins stand on
 
@@ -27,10 +26,10 @@ HUB_R = 5.0             # steel shaft collar that the pins stand on
 STROKE = 2.8            # how far the die moves
 LIFT_CLEAR = 0.30       # the lifting plate holds the paper this far above the tips
 PRESS_N = 240.0         # wanted force between die and head, ASSUMED: 6 x 30 N and a third more
-HINGE, ROD = 90.0, 20.0 # hinge behind the wheel line, push rod in front of it
+HINGE, ROD = 90.0, 23.0 # hinge behind the wheel line, push rod in front of it
 
 # ---- structure ---------------------------------------------------------------
-SPAN = 350.0
+SPAN = 336.0            # between the arms
 E_ALU, I_2040, I_2020 = 69e3, 46000.0, 6700.0
 E_PETG = 1900.0         # MPa, ASSUMED for a printed part
 RUBBER_T, RUBBER_W, RUBBER_E = 6.0, 13.0, 2.5   # 50 to 55 shore A, E is ASSUMED
@@ -57,10 +56,11 @@ def die_shape():
                   f"{shift:4.2f} mm off before the paper is pinched")
     band = (v2.COL + v2.DOT_BASE / 2, v2.LINE - v2.COL - v2.DOT_BASE / 2)
     print(f"  between two lines, {band[0]:.2f} to {band[1]:.2f} mm from the middle row is always blank: "
-          "the stops press there")
-    lo, hi = STOP_Y - STOP_D / 2, STOP_Y + STOP_D / 2
-    print(f"  a {STOP_D:.0f} mm stop centred {STOP_Y} mm out covers {lo:.1f} to {hi:.1f} mm: "
-          + ("inside the band" if lo > band[0] and hi < band[1] else "TOO WIDE for the band"))
+          "the die's flat edge lands there")
+    lo, hi = LAND
+    print(f"  it lands from {lo} to {hi} mm: "
+          + (f"inside the band, with {band[1]-hi:.2f} mm to spare" if lo > band[0] and hi < band[1]
+             else "TOO WIDE for the band"))
 
 
 def layout():
@@ -160,7 +160,7 @@ def dot_height():
     shaft = f * 26 ** 3 / (48 * 200e3 * math.pi * 5 ** 4 / 64)
     walls = f / 2 / (10 * 42) / E_PETG * 25
     play = 0.02                                             # two bearings, ASSUMED
-    die = f * (2 * STOP_Y) ** 3 / (48 * E_PETG * 15 * DIE_T ** 3 / 12)
+    die = f * sum(LAND) ** 3 / (48 * E_PETG * 15 * DIE_T ** 3 / 12)
     total = shaft + walls + play + die
     print(f"  shaft {shaft:.3f} + walls {walls:.3f} + bearings {play:.3f} + die {die:.3f} "
           f"= {total:.2f} mm, {total/v2.DOT*100:.0f}% of a dot (version 2: 0.21 mm, 44%)")

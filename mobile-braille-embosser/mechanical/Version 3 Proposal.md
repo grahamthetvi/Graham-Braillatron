@@ -2,6 +2,8 @@
 
 **Status:** proposal, December 27, 2026. Nothing has been built or tested. The figures come from [`analysis/v3_head_check.py`](analysis/v3_head_check.py), and lines marked *assumed* need a bench test. Version 2 is [archived](archive/printed-v2/README.md).
 
+**See it:** the [3D model of the version 3 head, die, and press](https://claude.ai/artifact/PaBhQYcvukL5HCQJyPMCrX) and the [one-cell test kit](https://claude.ai/artifact/JZVCMyrGiK6fYgfgTLeAKG). Both are private to the project lead until shared.
+
 **Goals, in order:** far fewer parts, no custom metal, a lower price, and a head and die we fully understand. Keep the two pin wheels.
 
 ## The idea
@@ -12,14 +14,14 @@ In version 2 the die was a fixed metal bar and the wheels were lifted into it. E
 
 **In version 3 the wheels stay put and the die moves.** One long die bar sits above the paper. One motor, bolted to the frame, pulls the whole bar down about 3 mm and lets it up again. That single change removes the arms, the wheel belts, the return springs, and the press motor from the carriage.
 
-**The die lands on the head.** Four small screws on the carriage, two at each wheel, stop the die at exactly the right height. So the height of a dot is set by a screw next to the pins, not by how stiff the frame is. Printing presses and label cutters use the same trick.
+**The die lands on the head.** The die presses the paper onto a sprung plate around the pins, and that plate comes to rest on four small screws in the carriage. The screws set how far the pins stick up. So the height of a dot is set by a screw next to the pins, not by how stiff the frame is. Printing presses and label cutters use the same trick.
 
 ## One press, step by step
 
 1. The carriage slides to the next cell. Each wheel turns to bring up its pattern. The die is up.
 2. The press motor starts its turn. Two cranks pull two rods, and the rods pull the die bar down.
 3. The die presses the paper down onto the pins. The dots form.
-4. The die lands on the four stop screws. The rubber behind the die squeezes a little and takes up the rest of the movement.
+4. The sprung plate reaches its four stop screws, and the die stops with it. The rubber behind the die squeezes a little and takes up the rest of the movement.
 5. The die goes back up. A sprung plate around the pins lifts the paper off them.
 6. When a sensor says the die is clear, the carriage and wheels may move again.
 
@@ -37,7 +39,7 @@ This is everything that rides on the carriage.
 | Steel shaft collar | 2 | Sits inside the wheel. The pins stand on it, so they can't sink into plastic |
 | Motor, NEMA 17 | 2 | The wheel goes straight on its shaft. No belt, no pulleys |
 | Small bearing | 2 | Holds the far end of each motor shaft |
-| Stop screw | 4 | The die lands here. Turn it to change the dot height |
+| Stop screw | 4 | The lift plate comes to rest here under the die. Turn it to change the dot height |
 | Printed lift plate, with springs and screws | 1 plate | Keeps the paper just above the pins, peels it off after each press, and covers the pins |
 
 The wheel can be round, because only the pins touch the paper. A press on one wheel covers three dots, and the two wheels sit 8 cells apart (50.5 mm), so both work on every press.
@@ -76,14 +78,32 @@ This is the part we had never settled. The answer proposed here is **four straig
 | Motors on the moving carriage | 3 | 2 |
 | Time to print a line, at 10 to 12 presses a second | About 4.5 s | About 5 s. With one wheel, 7 to 8 s |
 
-- The first row is the important one. The press squeezes the head against its own stops, so bending in the bar, arms, and side plates no longer changes the dots.
+- The first row is the important one. The press squeezes the head against its own stops, so bending in the bar, arms, and side plates should no longer change the dots.
 - The die presses with about 240 N (*assumed*: six dots at 30 N each, and a third more).
 - A [published test](http://www.inacomm2013.ammindia.org/Papers/026-inacomm2013_submission_236.pdf) found that good dots on ordinary braille paper took 8 to 10 mJ each. That works out to a peak of roughly 32 to 40 N, a little above our 30 N guess.
 - The same test found that stiff rubber behind the die made the dots better, and that 50 pages barely changed it.
 
 ## How many parts
 
-The version 3 head is being drawn now. Its pieces will be counted here when the drawing is done.
+The version 3 model has **153 pieces**. The same areas of version 2 took about 330. The whole of version 2 was 419.
+
+| Group | Version 2 | Version 3 |
+| --- | --- | --- |
+| Moving head, with wheels and pins | 80 | 55 |
+| Press, die bar, and die | 15 | 37 |
+| Carriage belt drive | 9 | 8 |
+| Frame, paper feed, covers, guards, and fans | 158 | 53 |
+| Shared screws, nuts, and washers | 66 | Counted above |
+| **Total drawn** | **328** | **153** |
+
+- **Screws, nuts, and washers:** 68, down from 174 in the whole of version 2.
+- **Printed parts:** 20 pieces of 13 kinds. Version 2 had 58 kinds.
+- **Bearings on the moving head:** 2, down from 14.
+- **Pins:** 24 in both.
+
+**Be fair to version 2:** the head and press together only drop from about 103 pieces, with their motor screws, to 92. Most of the saving is in the frame, covers, and guards. What the new head really buys is no custom metal, three belts fewer, a lighter carriage, and dots that no longer depend on a stiff frame.
+
+**Not drawn yet:** the control panel, power box, buttons, sensors, and wiring. Those were about 90 pieces in version 2. The target is about 50, which would make version 3 roughly half of version 2. Nothing yet holds the paper down on the feed pins either. Version 2 did that with covers that are in its count above, so version 3's number will go up a little.
 
 ## The rest of the machine
 
@@ -158,10 +178,12 @@ The last row is the floor. The boards, listed supply, and safety parts cost abou
 1. **The dots may not feel right.** Test the die by hand before building anything else.
 2. **The press motor is only just strong enough.** It has about 1.6 times the push it needs, and 2 times is the usual rule. If a dot needs much more than 30 N, it needs a longer motor.
 3. **The pins' rounded ends are 1.5 mm across.** That leaves 0.11 mm of spare room between the wires. Thinner wire (0.8 mm) or a slimmer pin tip gives more.
-4. **The rows must line up** with the die within about 0.15 mm, front to back.
+4. **The rows must line up** with the die within about 0.15 mm, front to back. The die's flat edge also has only 0.08 mm to spare before it reaches the next line's dots.
 5. **Paper has to come off the pins every time.** The lift plate does that, and it relies on small springs.
 6. **Heat.** The estimate for the press and carriage motors ranges from 60 to 90 °C without a fan. PETG softens near 69 °C.
-7. **Someone may own a patent on this.** An earlier design, [WO2009065115A1](https://patents.google.com/patent/WO2009065115A1/en), described an embossing wheel, a full-length grooved anvil, and moving either one toward the other. It is listed as no longer in force, but newer patents exist. Have the college's technology transfer office look before selling anything.
+7. **The printed parts only just pass.** The computer strength checks on the arm, head, rod, side plate, and hood all pass, most by a small margin. They leave out screws, heat, and months of repeated pressing.
+8. **The program must never turn a wheel while the die is down.** The pins would hit the lift plate.
+9. **Someone may own a patent on this.** An earlier design, [WO2009065115A1](https://patents.google.com/patent/WO2009065115A1/en), described an embossing wheel, a full-length grooved anvil, and moving either one toward the other. It is listed as no longer in force, but newer patents exist. Have the college's technology transfer office look before selling anything.
 
 ## Order of work
 
