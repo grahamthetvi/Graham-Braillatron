@@ -50,8 +50,9 @@ This is the part we had never settled. The answer proposed here is **four straig
 
 - The wires run along the line of braille, above the paper. One wire runs on each side of each row of dots.
 - The pins push the paper up into the gaps between the wires. The wires hold the paper flat between the rows.
+- The wires' ends are bent up 10° into sloping holes in the strip, and glued. That holds them in, because the grooves are shallow.
 - The wire is music wire, 1.0 mm thick, from a hobby shop. It is hard, smooth, straight, and costs a few dollars.
-- The strip is about 210 mm long, so it fits the A1's bed. It is printed with the grooves facing up.
+- The strip is 256 mm long with its mounting ears, so it lies corner to corner on the A1's bed. It is printed with the grooves facing up.
 - The strip clips under the die bar with a strip of rubber behind it. The rubber lets the die sit flat on all four stops by itself.
 - To try a different die, pull the strip out and slide another in. Nothing else changes.
 
@@ -85,31 +86,33 @@ This is the part we had never settled. The answer proposed here is **four straig
 
 ## How many parts
 
-The version 3 model has **153 pieces**. The same areas of version 2 took about 330. The whole of version 2 was 419.
+The version 3 model has **165 pieces**. The same areas of version 2 took about 330. The whole of version 2 was 419.
 
 | Group | Version 2 | Version 3 |
 | --- | --- | --- |
-| Moving head, with wheels and pins | 80 | 55 |
+| Moving head, with wheels and pins | 80 | 56 |
 | Press, die bar, and die | 15 | 37 |
 | Carriage belt drive | 9 | 8 |
-| Frame, paper feed, covers, guards, and fans | 158 | 53 |
+| Frame, paper feed, covers, guards, and fans | 158 | 64 |
 | Shared screws, nuts, and washers | 66 | Counted above |
-| **Total drawn** | **328** | **153** |
+| **Total drawn** | **328** | **165** |
 
-- **Screws, nuts, and washers:** 68, down from 174 in the whole of version 2.
-- **Printed parts:** 20 pieces of 13 kinds. Version 2 had 58 kinds.
+- **Screws, nuts, and washers:** 74, down from 174 in the whole of version 2.
+- **Printed parts:** 21 pieces of 14 kinds, about 2.2 kg of PETG plus supports. Version 2 had 58 kinds.
 - **Bearings on the moving head:** 2, down from 14.
 - **Pins:** 24 in both.
 
-**Be fair to version 2:** the head and press together only drop from about 103 pieces, with their motor screws, to 92. Most of the saving is in the frame, covers, and guards. What the new head really buys is no custom metal, three belts fewer, a lighter carriage, and dots that no longer depend on a stiff frame.
+**Be fair to version 2:** the head and press together only drop from about 103 pieces, with their motor screws, to 93. Most of the saving is in the frame, covers, and guards. What the new head really buys is no custom metal, three belts fewer, a lighter carriage, and dots that no longer depend on a stiff frame.
 
-**Not drawn yet:** the control panel, power box, buttons, sensors, and wiring. Those were about 90 pieces in version 2. The target is about 50, which would make version 3 roughly half of version 2. Nothing yet holds the paper down on the feed pins either. Version 2 did that with covers that are in its count above, so version 3's number will go up a little.
+**Not drawn yet:** the control panel, power box, buttons, sensors, and wiring. Those were about 90 pieces in version 2. The target is about 50, which would make version 3 roughly half of version 2.
+
+**Why not fewer?** The first drawing had 153 pieces. A hazard check then added 12: a cover for the paper motor, four heat switches, a second hood switch, and their screws. They are listed under [Safety](#safety) and should not be left out.
 
 ## The rest of the machine
 
 The head is only part of the problem. Of version 2's 419 pieces, 174 are screws, nuts, and washers, and 45 belong to the two feed covers. These changes are planned but not drawn yet.
 
-- **One hood instead of many guards.** One hood covers the die bar, with one cut-off switch. Version 2 had two feed covers, two windows, and four switches.
+- **One hood instead of many guards.** One hood covers the die bar, with two cut-off switches. It also covers the feed pins and holds the paper on them. Version 2 had two feed covers, two windows, and four switches.
 - **One kind of screw.** M3 wherever possible, with few lengths. Snap fits and slots for anything that carries no load.
 - **Wire channels printed into the base,** in place of 29 separate clips, bars, and mounts.
 - **One fan, not two.** The wheel motors should run cool enough without one. The press and carriage motors come out near 73 °C, so they still need air.
@@ -133,11 +136,19 @@ The head is only part of the problem. Of version 2's 419 pieces, 174 are screws,
 
 The die bar presses with about 240 N, which is about 54 lb. It could crush or pierce a fingertip, so the guards are part of the design and not an extra.
 
-- A hood is meant to cover the bar, the arms, the rods, and the shaft at all times.
-- Opening the hood is meant to cut power to the motors through the same relay as the red stop button. It doesn't rely on the program.
-- The gap where the paper passes is meant to be under 4 mm, too small for a fingertip, including a child's.
-- The red stop button, fuse, listed power supply, and ground wires stay as they are in version 2.
+- **Hood.** It is meant to cover the bar, arms, rods, shaft, and feed pins whenever the motors have power. The gap where the paper passes is drawn at 3.5 mm or less.
+- **Two hood switches, one at each end,** wired one after the other. Opening the hood is meant to cut the motors' power through the same relay as the red stop button, with no program involved. Each switch is set with a small screw, and both must be set and tested on the real machine.
+- **Loading paper.** Paper goes on the pins with the hood open and the motors off. The closed hood holds it there.
+- **Four heat switches,** normally closed, about 65 °C, on the feed, press, belt, and head motors. They are wired in the same chain, so heat is meant to cut the power even if the program stops working.
+- **Cover on the feed motor.** It sits where a left hand goes, and could get hot enough to burn. The program should also halve its current when the paper isn't moving.
+- **Power.** The red stop button, fuse, ground wires, and sealed, listed 24 V desktop supply stay as they are in version 2. Never use an open supply with bare mains screws. The electronics box must be flame-retardant plastic.
 - Pins are covered by the lift plate whenever the die is up.
+
+**A hazard check was done on the drawing on December 27, 2026.** It found a bare hot motor, open feed pins, too few heat switches, one touchy hood switch, and die wires with almost nothing holding them. The drawing was changed for each one. That check can miss things. It could not cover the electronics or wiring, because they aren't drawn yet. It also left these open:
+
+- The press motor can push far harder than 240 N into a jam, perhaps over 1,000 N near the bottom of its stroke. Set its current no higher than it needs.
+- Nobody has measured temperatures, airflow, or noise.
+- Cutting music wire throws sharp ends. Wear eye protection.
 
 Someone qualified must check the design before anyone uses it.
 
@@ -156,7 +167,7 @@ No firmware has been changed yet. Version 2's still matches version 2.
 
 ## Cost
 
-**Roughly $650, or $520 to $800.** This is a sketch from version 2's price list, not a quote, and the design isn't final. It leaves out shipping, tax, paper, and tools.
+**Roughly $660, or $520 to $800.** This is a sketch from version 2's price list, not a quote, and the design isn't final. It leaves out shipping, tax, paper, and tools.
 
 | Group | Version 2 | Version 3 (rough) | Why it changes |
 | --- | --- | --- | --- |
@@ -165,9 +176,9 @@ No firmware has been changed yet. Version 2's still matches version 2.
 | Screws, nuts, inserts | $88 | $45 | Fewer joints |
 | Rod, springs, feet, small metal | $79 | $30 | Two plain 8 mm rods |
 | Wire, sensors, small electronics | $143 | $100 | Shorter runs, fewer switches. Least certain |
-| Filament and rubber | $170 | $90 | Two or three spools |
+| Filament and rubber | $170 | $100 | Three spools |
 | Rail, bars, windows, glue | $107 | $71 | |
-| Fans and cover switches | $46 | $23 | One fan, one or two switches |
+| Fans, hood switches, and heat switches | $46 | $25 | One fan, two hood switches, four heat switches |
 | Motors | $44 | $46 | Five of the same |
 | Boards, power supply, stop button, relay, power switch | $180 | $180 | Kept on purpose |
 
@@ -181,7 +192,7 @@ The last row is the floor. The boards, listed supply, and safety parts cost abou
 4. **The rows must line up** with the die within about 0.15 mm, front to back. The die's flat edge also has only 0.08 mm to spare before it reaches the next line's dots.
 5. **Paper has to come off the pins every time.** The lift plate does that, and it relies on small springs.
 6. **Heat.** The estimate for the press and carriage motors ranges from 60 to 90 °C without a fan. PETG softens near 69 °C.
-7. **The printed parts only just pass.** The computer strength checks on the arm, head, rod, side plate, and hood all pass, most by a small margin. They leave out screws, heat, and months of repeated pressing.
+7. **The printed parts only just pass.** The computer strength checks on the arm, head, rod, side plates, and hood all pass, most by a small margin. The left side plate and hood must be printed solid. They leave out screws, heat, and months of repeated pressing.
 8. **The program must never turn a wheel while the die is down.** The pins would hit the lift plate.
 9. **Someone may own a patent on this.** An earlier design, [WO2009065115A1](https://patents.google.com/patent/WO2009065115A1/en), described an embossing wheel, a full-length grooved anvil, and moving either one toward the other. It is listed as no longer in force, but newer patents exist. Have the college's technology transfer office look before selling anything.
 
@@ -190,7 +201,7 @@ The last row is the floor. The boards, listed supply, and safety parts cost abou
 1. **Print the [test kit](#the-test-kit) and press one cell by hand.** Compare its dots with a Perkins page and pick the die.
 2. Correct the force, wire size, and stop height in this proposal from what the kit shows.
 3. Build the head with **one wheel** and the press on a board, with no paper feed. Measure dot height for one dot and for a full column.
-4. Draw the rest of the machine: hood, tables, base, wire channels, and controls.
+4. Draw the rest of the machine: electronics box, wiring, sensors, and controls. Then have the whole thing checked again.
 5. Build with one wheel. Add the second wheel when the first one works.
 
 ## The test kit
