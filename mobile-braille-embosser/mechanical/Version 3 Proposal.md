@@ -165,11 +165,34 @@ The last row is the floor. The boards, listed supply, and safety parts cost abou
 
 ## Order of work
 
-1. **Print the test kit and press one cell by hand.** Compare its dots with a Perkins page and pick the die.
+1. **Print the [test kit](#the-test-kit) and press one cell by hand.** Compare its dots with a Perkins page and pick the die.
 2. Correct the force, wire size, and stop height in this proposal from what the kit shows.
 3. Build the head with **one wheel** and the press on a board, with no paper feed. Measure dot height for one dot and for a full column.
 4. Draw the rest of the machine: hood, tables, base, wire channels, and controls.
 5. Build with one wheel. Add the second wheel when the first one works.
+
+## The test kit
+
+The [test kit](https://claude.ai/artifact/JZVCMyrGiK6fYgfgTLeAKG) presses one braille cell by hand, with the same pins and wires as the machine. It is private to the project lead until shared. Its Build it tab has the assembly steps. It has not been printed yet, so nobody knows how good its dots will be.
+
+**Print:** one pin block and three presses, all on one A1 plate, with no supports. About 222 g of PETG.
+
+**Buy:** 6 loose needle rollers (1.5 × 19.5 mm, rounded ends), 4 M3 × 8 set screws, 1 plain steel washer about 1 in wide with a 1/4 in hole, and music wire in 1.0 mm and 0.8 mm.
+
+**Also needed:** super glue, a 1.5 mm hex key, a flat ruler no wider than 25 mm, hard-wire cutters, safety glasses, a kitchen scale, and a bathroom scale that shows the weight as it changes.
+
+The presses are told apart by touch. One notch is 1.0 mm wire, two notches is 0.8 mm wire, and three notches is printed ridges with no wire.
+
+| Question | What to do |
+| --- | --- |
+| Set the dot height | Lay the ruler on the pins. Turn each stop screw up until it touches the ruler, then down one full turn (0.5 mm) |
+| Which die is best? | Press all six dots with each press, at the same weight. Feel each one, next to a Perkins page |
+| How hard is one dot? | Leave one middle-row pin in. On the kitchen scale, press to 2, 3, then 4 kg. Write down the first full dot |
+| How hard is a full cell? | On the bathroom scale, press to 15, 20, then 25 kg |
+| What height is best? | Turn all four stops a quarter turn at a time. Down makes taller dots. Stop when the paper tears |
+| How far off line can the rows be? | Slip strips of copy paper behind the press, one at a time. Each is about 0.1 mm. Write down when the dots go bad |
+
+Move the paper 2 cm along for each try. The flat part of the die would crush a cell that is closer.
 
 ## Questions for the project lead
 

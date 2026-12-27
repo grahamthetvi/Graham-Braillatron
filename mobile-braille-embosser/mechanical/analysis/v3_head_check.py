@@ -18,7 +18,8 @@ SPACING = SPACING_CELLS * v2.CELL + v2.COL
 WHEEL_W = 8.4           # wheel width along its axis
 ROWS = (-2.5, 0.0, 2.5)
 WIRES = (-3.75, -1.25, 1.25, 3.75)
-STOP_Y = 6.5            # the head's stops, front and back of the wheel
+STOP_Y = 5.2            # the head's stops, front and back of the wheel: middle of the blank band
+STOP_D = 3.0            # M3 set screw
 PIN_D, PIN_L = 1.5, 19.5   # loose needle rollers with rounded ends
 HUB_R = 5.0             # steel shaft collar that the pins stand on
 
@@ -57,6 +58,9 @@ def die_shape():
     band = (v2.COL + v2.DOT_BASE / 2, v2.LINE - v2.COL - v2.DOT_BASE / 2)
     print(f"  between two lines, {band[0]:.2f} to {band[1]:.2f} mm from the middle row is always blank: "
           "the stops press there")
+    lo, hi = STOP_Y - STOP_D / 2, STOP_Y + STOP_D / 2
+    print(f"  a {STOP_D:.0f} mm stop centred {STOP_Y} mm out covers {lo:.1f} to {hi:.1f} mm: "
+          + ("inside the band" if lo > band[0] and hi < band[1] else "TOO WIDE for the band"))
 
 
 def layout():
