@@ -1,5 +1,7 @@
 # Replacing the custom metal with printed and bought parts
 
+> **This is version 2, now [archived](archive/printed-v2/README.md).** [Version 3](Version%203%20Proposal.md) is being designed to use far fewer parts.
+
 **Status:** December 26, 2026. The whole machine has been redrawn for printing in a [private copy of the 3D model](https://claude.ai/artifact/Eipirz6H4o728h1W76qs2x): the moving head, the frame, the tables, and the grounding. Two guarded fans have been added. Nothing has been built. The machined version is [archived](archive/machined-v1/README.md).
 
 **Goal:** the same machine, buildable without a machinist, with as little custom metal as possible. The target printer is a Bambu Lab A1.

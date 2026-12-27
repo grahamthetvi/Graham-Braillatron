@@ -1,6 +1,6 @@
 # Sources for the printed embosser
 
-Every web page used for the printed version: motor heat, materials, fire safety, and prices. The design itself is explained in the [proposal](Printed%20Parts%20Proposal.md).
+Every web page used for version 2, the printed parts version: motor heat, materials, fire safety, and prices. The design itself is explained in the [proposal](Printed%20Parts%20Proposal.md). The pages used for [version 3](Version%203%20Proposal.md) are [at the end](#version-3-the-head-and-the-die).
 
 - **Prices** were looked up on December 25 and 26, 2026, in US dollars. They change, so check before you buy.
 - **Calculations** made for this project are in [`analysis/`](analysis/). They are estimates, not measurements.
@@ -91,3 +91,18 @@ The standard itself was not read. It costs money, and it covers products sold to
 
 - [Perkins "Die, Braille" listing](https://brailler.perkins.org/products/die-braille), found through the history of [punch-point](https://github.com/b-47/punch-point)
 - [Index Basic-D flyer](https://www.d.umn.edu/~lcarlson/atteam/reports/brailler/index/Flyer_INDEX_BasicV5.pdf), for comparison with a commercial embosser
+
+## Version 3: the head and the die
+
+Looked up on December 27, 2026. *Summary* means only a search result was read.
+
+| Used for | Source |
+| --- | --- |
+| How much energy a good dot takes, and that rubber behind the die helps | [S. Jain and others, CSIR-CMERI, iNaCoMM 2013](http://www.inacomm2013.ammindia.org/Papers/026-inacomm2013_submission_236.pdf) |
+| What happens when a solenoid is too weak: four strikes a dot, and torn paper | [Low-cost braille printer, JART](https://jart.icat.unam.mx/index.php/jart/article/download/3036/1298) |
+| A printer that strikes one dot at a time | [BrailleRAP](https://braillerap-en.readthedocs.io/en/latest/bom.html), [HackSpace article with its cost](https://www.raspberrypi.com/news/open-source-braille-embosser-hackspace-78/) |
+| Earlier embossing wheels with a grooved anvil, where either one may move. No longer in force, by Google's listing | [WO2009065115A1](https://patents.google.com/patent/WO2009065115A1/en), [US20120304875A1](https://patents.google.com/patent/US20120304875A1/en) |
+| A full-width die rail with a moving stamp | [DE2700536A1](https://patents.google.com/patent/DE2700536A1/en) (*summary*) |
+| Pins: loose needle rollers with rounded ends, 1.5 × 19.5 mm. Price not seen | [Simply Bearings](https://simplybearings.co.uk/shop/p100106/1.5x19.5mm-Rounded-End-Loose-Needle-Roller-/product_info.html) (*summary*) |
+| Pins of a shorter length, 1.5 × 15.8 mm, $0.94 each for 1 to 49. Check that the ends are rounded | [123Bearing](https://www.123bearing.com/accessories/balls-needles/needles/nra-1.50x15.80-ina) (*summary*) |
+| Die wire: music wire 0.039 in (1.0 mm) and 0.032 in (0.8 mm), 36 in long, four to a pack | [0.039 in at Zoro](https://zoro.com/k-s-precision-metals-4pk-039x36-music-wire-497/i/G108186115), [0.032 in at Zoro](https://zoro.com/k-s-precision-metals-4pk-032x36-music-wire-501/i/G508186203) (*summary*) |

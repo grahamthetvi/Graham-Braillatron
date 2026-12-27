@@ -1,5 +1,7 @@
 # Embossing head: design exploration
 
+> **This covers versions 1 and 2.** Both are archived: [version 1](archive/machined-v1/README.md), [version 2](archive/printed-v2/README.md). [Version 3](Version%203%20Proposal.md) keeps the wheels and changes the rest of the head.
+
 **Status:** proposal for the college build team. Nothing here has been built. Numbers come from [`analysis/head_analysis.py`](analysis/head_analysis.py); lines marked *assumed* need a bench test.
 
 **3D model of concept D:** <https://claude.ai/artifact/XQTyAhsZALr7VTEjXjr1hB> (private to the project lead until shared). The part sizes in the model win over this note where they differ.

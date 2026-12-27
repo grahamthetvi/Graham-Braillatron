@@ -6,6 +6,8 @@ A braille embosser that students and teachers can build: send it a braille file,
 
 **New here? Start with the [Embosser Skeleton Build Guide](mobile-braille-embosser/specs/Embosser%20Skeleton%20Build%20Guide.md).** The printer-only embosser is the default build. It is designed but not built yet, and its firmware has run only on simulated machines.
 
+**Which version?** The guide, the pictures, and the firmware here are for version 2, the printed parts version, which is now [archived](mobile-braille-embosser/mechanical/archive/printed-v2/README.md). [Version 3](mobile-braille-embosser/mechanical/Version%203%20Proposal.md) keeps the pin wheels and aims for far fewer parts. It is still a proposal, so don't buy parts for either one yet.
+
 ## Two builds, one project
 
 | | **Braillatron embosser (default)** | Braillatron notetaker |
@@ -45,9 +47,11 @@ Graham Braillatron/
 | Build guide: parts, wiring, stages, checks | [Embosser Skeleton Build Guide](mobile-braille-embosser/specs/Embosser%20Skeleton%20Build%20Guide.md) |
 | Head design, pictures, and safety review | [Embossing Head Design Exploration](mobile-braille-embosser/mechanical/Embossing%20Head%20Design%20Exploration.md) |
 | 3D view of the inside, with the wiring (download and open) | [Look inside the embosser](mobile-braille-embosser/viewer/README.md) |
-| Proposal: printed parts in place of custom metal | [Printed Parts Proposal](mobile-braille-embosser/mechanical/Printed%20Parts%20Proposal.md) |
+| **Version 3 proposal: fewer parts, and a die that comes down to the wheels** | [Version 3 Proposal](mobile-braille-embosser/mechanical/Version%203%20Proposal.md) |
+| Version 2: printed parts in place of custom metal | [Printed Parts Proposal](mobile-braille-embosser/mechanical/Printed%20Parts%20Proposal.md) |
 | Sources for the printed version: heat, materials, fire safety, prices | [Sources](mobile-braille-embosser/mechanical/Sources.md) |
-| Archive of the machined version | [machined-v1](mobile-braille-embosser/mechanical/archive/machined-v1/README.md) |
+| Archive of version 2, the printed parts version | [printed-v2](mobile-braille-embosser/mechanical/archive/printed-v2/README.md) |
+| Archive of version 1, the machined version | [machined-v1](mobile-braille-embosser/mechanical/archive/machined-v1/README.md) |
 | Embosser pipeline (`make check`) | [firmware-embosser/README.md](mobile-braille-embosser/firmware-embosser/README.md) |
 
 ### Shared by both builds
