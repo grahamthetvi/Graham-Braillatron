@@ -63,6 +63,32 @@ def die_shape():
              else "TOO WIDE for the band"))
 
 
+def tip_room(tip_r, wire):
+    """Spare room beside a pin whose end is a dome of radius tip_r, mm. Below 0 the paper is pinched."""
+    x = np.linspace(0, PIN_D / 2, 500)
+    z = np.sqrt(tip_r ** 2 - x ** 2) - tip_r                # 0 at the tip
+    side = z[-1] - np.linspace(0, 2, 200)
+    x, z = np.append(x, np.full(200, PIN_D / 2)), np.append(z, side)
+    up = v2.DOT - v2.PAPER                                  # how far the tip passes the die face
+    return np.hypot(x - 1.25, z + up - wire / 2).min() - wire / 2 - v2.PAPER
+
+
+def pin_choice():
+    head("1b. Pins that can be bought in the US")
+    print("  section 1 takes the tip as half a ball, 0.75 mm radius. Real ends may be flatter:")
+    for r, what in ((0.75, "half a ball"), (0.90, "nearly half a ball"),
+                    (1.50, "DIN 6325 dowel pin, radius = width"),
+                    (9.90, "flattest end that ISO 3096 still calls rounded")):
+        print(f"    {r:4.2f} mm: " + ", ".join(f"{tip_room(r, w):+.2f} mm with {w} mm wire"
+                                                 for w in (1.0, 0.8, 0.6)) + f"  ({what})")
+    print("  length errors allowed: rollers 0 to -0.33 mm, dowel pins +/-0.26 mm. A dot is only "
+          f"{v2.DOT} mm, so match the pins")
+    for length, plus in ((19.5, 0.0), (19.8, 0.0), (20.0, 0.26)):
+        gap = SPACING - 2 * (HUB_R + length)
+        print(f"  {length} mm pins on a {HUB_R:.0f} mm collar: wheels {gap:.1f} mm apart, "
+              f"{gap - 2*plus:.2f} mm with the longest pins")
+
+
 def layout():
     head("2. Does the motor fit behind its wheel, under the paper?")
     top = TIP_R - MOTOR_HALF
@@ -228,6 +254,7 @@ def heat():
 
 if __name__ == "__main__":
     die_shape()
+    pin_choice()
     layout()
     dot_energy()
     worst = press_force()

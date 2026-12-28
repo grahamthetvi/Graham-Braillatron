@@ -103,6 +103,12 @@ Looked up on December 27, 2026. *Summary* means only a search result was read.
 | A printer that strikes one dot at a time | [BrailleRAP](https://braillerap-en.readthedocs.io/en/latest/bom.html), [HackSpace article with its cost](https://www.raspberrypi.com/news/open-source-braille-embosser-hackspace-78/) |
 | Earlier embossing wheels with a grooved anvil, where either one may move. No longer in force, by Google's listing | [WO2009065115A1](https://patents.google.com/patent/WO2009065115A1/en), [US20120304875A1](https://patents.google.com/patent/US20120304875A1/en) |
 | A full-width die rail with a moving stamp | [DE2700536A1](https://patents.google.com/patent/DE2700536A1/en) (*summary*) |
-| Pins: loose needle rollers with rounded ends, 1.5 × 19.5 mm. Price not seen | [Simply Bearings](https://simplybearings.co.uk/shop/p100106/1.5x19.5mm-Rounded-End-Loose-Needle-Roller-/product_info.html) (*summary*) |
-| Pins of a shorter length, 1.5 × 15.8 mm, $0.94 each for 1 to 49. Check that the ends are rounded | [123Bearing](https://www.123bearing.com/accessories/balls-needles/needles/nra-1.50x15.80-ina) (*summary*) |
+| Pins in the first drawing, 1.5 × 19.5 mm. Not a stock size, and the page was gone on December 28 | [Simply Bearings](https://simplybearings.co.uk/shop/p100106/1.5x19.5mm-Rounded-End-Loose-Needle-Roller-/product_info.html) (*summary*) |
+| Pins of a shorter length, 1.5 × 15.8 mm, $0.94 each for 1 to 49. NRA means rounded ends | [123Bearing](https://www.123bearing.com/accessories/balls-needles/needles/nra-1.50x15.80-ina) (*summary*) |
+| Pins: needle rollers, NRA 1.5 × 19.8 mm, $2.07 each for 1 to 19, 12 in stock. Looked up December 28 | [123Bearing](https://www.123bearing.com/accessories/balls-needles/needles/nra-1.50x19.80) (*summary*) |
+| NRA has rounded ends and NRB has flat ends | [Bearing Boys](https://www.bearingboys.co.uk/Loose-Needle-Rollers-870888-c) |
+| How round a "rounded" end must be, and how much length may vary | [ISO 3096:1996, sample](https://cdn.standards.iteh.ai/samples/20526/79dcd9fc5d484828b2137ef6155f45eb/ISO-3096-1996.pdf) |
+| Dowel pins, 1.5 × 20 mm, hardened. 2,581 in stock in the US on December 28. Price needs a login | [Metric & Multistandard](https://www.metricmcc.com/6325-hardened-steel-dowel-pin-15x20-p-18424.html) |
+| The same dowel pins in a pack of 100. Price not seen | [Amazon](https://www.amazon.com/Dowel-Pin-Steel-1-5x20mm-PK100/dp/B01N9ZIWS0) (*summary*) |
+| Shape of a dowel pin's end, and its length error. The table starts at 2 mm, so 1.5 mm is worked out from it | [Ganter DIN 6325](https://live-katalog.ganternorm.com/pdf/ganter/en/6325.pdf) |
 | Die wire: music wire 0.039 in (1.0 mm) and 0.032 in (0.8 mm), 36 in long, four to a pack | [0.039 in at Zoro](https://zoro.com/k-s-precision-metals-4pk-039x36-music-wire-497/i/G108186115), [0.032 in at Zoro](https://zoro.com/k-s-precision-metals-4pk-032x36-music-wire-501/i/G508186203) (*summary*) |

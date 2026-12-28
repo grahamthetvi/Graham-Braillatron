@@ -35,7 +35,7 @@ This is everything that rides on the carriage.
 | --- | --- | --- |
 | Printed carriage body | 1 | Holds everything, and slides on one steel rail |
 | Printed wheel | 2 | Eight sides, one for each pattern of three dots |
-| Pin | 24 | A loose steel roller from a needle bearing, 1.5 × 19.5 mm. Its rounded end is the dot maker |
+| Pin | 24 | A loose steel roller from a needle bearing. Drawn as 1.5 × 19.5 mm, but [1.5 × 19.8 mm is the size sold](#pins-you-can-buy-in-the-us). Its rounded end is the dot maker |
 | Steel shaft collar | 2 | Sits inside the wheel. The pins stand on it, so they can't sink into plastic |
 | Motor, NEMA 17 | 2 | The wheel goes straight on its shaft. No belt, no pulleys |
 | Small bearing | 2 | Holds the far end of each motor shaft |
@@ -189,7 +189,7 @@ The last row is the floor. The boards, listed supply, and safety parts cost abou
 
 1. **The dots may not feel right.** Test the die by hand before building anything else.
 2. **The press motor is only just strong enough.** It has about 1.6 times the push it needs, and 2 times is the usual rule. If a dot needs much more than 30 N, it needs a longer motor.
-3. **The pins' rounded ends are 1.5 mm across.** That leaves 0.11 mm of spare room between the wires. Thinner wire (0.8 mm) or a slimmer pin tip gives more.
+3. **The pins' tips may be too flat.** A half-ball tip leaves 0.11 mm of spare room beside the 1.0 mm wires. Pins sold as "rounded" can be much flatter, and then the wires pinch the paper. See [the pins](#pins-you-can-buy-in-the-us).
 4. **The rows must line up** with the die within about 0.15 mm, front to back. The die's flat edge also has only 0.08 mm to spare before it reaches the next line's dots.
 5. **Paper has to come off the pins every time.** The lift plate does that, and it relies on small springs.
 6. **Heat.** The estimate for the press and carriage motors ranges from 60 to 90 °C without a fan. PETG softens near 69 °C.
@@ -211,9 +211,9 @@ The [test kit](https://claude.ai/artifact/JZVCMyrGiK6fYgfgTLeAKG) presses one br
 
 **Print:** one pin block and three presses, all on one A1 plate, with no supports. About 222 g of PETG.
 
-**Buy:** 6 loose needle rollers (1.5 × 19.5 mm, rounded ends), 4 M3 × 8 set screws, 1 plain steel washer about 1 in wide with a 1/4 in hole, and music wire in 1.0 mm and 0.8 mm.
+**Buy:** at least 12 loose needle rollers, NRA 1.5 × 19.8 mm, so that you can pick 6 that match. Also 4 M3 × 8 set screws, 1 plain steel washer about 1 in wide with a 1/4 in hole, and music wire in 1.0 mm and 0.8 mm.
 
-**Also needed:** super glue, a 1.5 mm hex key, a flat ruler no wider than 25 mm, hard-wire cutters, safety glasses, a kitchen scale, and a bathroom scale that shows the weight as it changes.
+**Also needed:** super glue, a 1.5 mm hex key, a flat ruler no wider than 25 mm, hard-wire cutters, safety glasses, a non-slip mat, a kitchen scale, and a bathroom scale that shows the weight as it changes. A drill and a diamond file are needed only if the pin tips must be rounded.
 
 The presses are told apart by touch. One notch is 1.0 mm wire, two notches is 0.8 mm wire, and three notches is printed ridges with no wire.
 
@@ -227,6 +227,39 @@ The presses are told apart by touch. One notch is 1.0 mm wire, two notches is 0.
 | How far off line can the rows be? | Slip strips of copy paper behind the press, one at a time. Each is about 0.1 mm. Write down when the dots go bad |
 
 Move the paper 2 cm along for each try. The flat part of the die would crush a cell that is closer.
+
+### Hazard check of the kit
+
+Done on the drawing on December 28, 2026. It can miss things, and someone qualified should look at the kit before it's used.
+
+| What could hurt someone | What changed |
+| --- | --- |
+| The paper strip was 9 cm long. After one move, the hand holding it was at the edge of the press | The strip is now 20 cm. Hold only its far ends |
+| A full cell takes about 23 kg of push (an estimate). The kit could slide on a smooth scale | A non-slip mat goes under it, on the floor or a low table. Push straight down, and stop at 25 kg |
+| That push is too much for a kitchen scale | The steps say to use the bathroom scale for a full cell |
+| Flat or sharp pin ends could cut the paper and spoil the test | The steps say which pins to use, and which end goes up |
+| Six loose steel pins are a choking hazard | Count them back in, and keep them from small children |
+| Super glue can get hot on cotton or tissue | The steps say not to wipe it with either |
+
+The strength checks were run again. The printed ridges and the springy post pass, on paper, with 2.5 and 2.6 times the strength they need. The wire press shows about 2 times at 40 kg, but the computer marks that result as rough.
+
+### Pins you can buy in the US
+
+The 19.5 mm roller in the first drawing isn't a stock size. Sellers list 15.8 and 19.8 mm. The kit was resized around 19.8 mm, and it also takes 20 mm dowel pins.
+
+| Pin | Where | Use it in the kit? | Use it in the machine as drawn? |
+| --- | --- | --- | --- |
+| **NRA 1.5 × 19.8 mm needle roller** (first choice) | 123Bearing, about $2 each, 12 in stock | Yes | Yes. The wheels end up 0.9 mm apart, not 1.5 mm |
+| 1.5 × 20 mm hardened dowel pin, DIN 6325 | Metric & Multistandard, or a pack of 100 on Amazon | Yes, but the ends are flatter | No. The longest ones could make the two wheels touch |
+| NRA 1.5 × 15.8 mm needle roller | 123Bearing, about $1 each | Not without another resize | Only with a bigger collar in each wheel |
+| Anything marked NRB | | No. The ends are flat | No |
+
+Prices and stock come from search results, so check them before you order.
+
+**Two things to know before trusting a pin:**
+
+- **"Rounded" isn't always round.** The [standard](https://cdn.standards.iteh.ai/samples/20526/79dcd9fc5d484828b2137ef6155f45eb/ISO-3096-1996.pdf) allows anything from half a ball to almost flat. A dowel pin's end is in between. With 1.0 mm wire, half a ball leaves 0.11 mm of room for the paper, but a standard dowel pin is 0.06 mm too wide. If the dots look pinched, round the tips in a drill, or use the 0.8 mm wire.
+- **Pins differ in length.** Rollers may be up to 0.33 mm short, and a dot is only 0.48 mm tall. Pick pins that match. The machine needs 24 that match, so its pins may have to be sorted.
 
 ## Decisions from the project lead
 
