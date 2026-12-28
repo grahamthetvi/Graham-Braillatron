@@ -86,7 +86,7 @@ This is the part we had never settled. The answer proposed here is **four straig
 
 ## How many parts
 
-The version 3 model has **187 pieces**, counting the electronics box and control panel. The whole of version 2 was 419. The table compares the areas that both models have drawn the same way, before the electronics box was added.
+The version 3 model has **194 pieces**, counting the electronics box, control panel, and wiring parts. The wires themselves aren't counted. The whole of version 2 was 419. The table compares the areas that both models have drawn the same way, before the electronics box was added.
 
 | Group | Version 2 | Version 3 |
 | --- | --- | --- |
@@ -97,7 +97,7 @@ The version 3 model has **187 pieces**, counting the electronics box and control
 | Shared screws, nuts, and washers | 66 | Counted above |
 | **Total before the electronics box** | **328** | **165** |
 
-The electronics box and control panel add 25 pieces. They also replace the feed motor's cover and its two screws, so the total goes up by 22, to 187.
+The electronics box and control panel add 25 pieces. They also replace the feed motor's cover and its two screws, so the total goes up by 22, to 187. The wiring adds 7: three diodes, a small fuse holder, and three connectors. That makes 194.
 
 - **Screws, nuts, and washers:** 80, down from 174 in the whole of version 2.
 - **Printed parts:** 22 pieces of 15 kinds, about 2.7 kg of PETG plus supports. Version 2 had 58 kinds.
@@ -106,17 +106,17 @@ The electronics box and control panel add 25 pieces. They also replace the feed 
 
 **Be fair to version 2:** the head and press together only drop from about 103 pieces, with their motor screws, to 93. Most of the saving is in the frame, covers, and guards. What the new head really buys is no custom metal, three belts fewer, a lighter carriage, and dots that no longer depend on a stiff frame.
 
-**Not drawn yet:** the sensors and the wiring, with its small fuse and three diodes. The target for the whole machine is about 215, which leaves about 28 pieces for them. That would make version 3 roughly half of version 2.
+**Not drawn yet:** the sensors. The target for the whole machine is about 215, which leaves about 21 pieces for them. That would make version 3 roughly half of version 2.
 
 **Why not fewer?** The first drawing had 153 pieces. A hazard check then added 12: a cover for the paper motor (now the electronics box), four heat switches, a second hood switch, and their screws. They are listed under [Safety](#safety) and should not be left out.
 
 ## The rest of the machine
 
-The head is only part of the problem. Of version 2's 419 pieces, 174 are screws, nuts, and washers, and 45 belong to the two feed covers. The control panel, hood, and flat paper exit are drawn. The wire channels are not.
+The head is only part of the problem. Of version 2's 419 pieces, 174 are screws, nuts, and washers, and 45 belong to the two feed covers. The control panel, hood, flat paper exit, and wire channels are drawn.
 
 - **One hood instead of many guards.** One hood covers the die bar, with two cut-off switches. It also covers the feed pins and holds the paper on them. Version 2 had two feed covers, two windows, and four switches.
 - **One kind of screw.** M3 wherever possible, with few lengths. Snap fits and slots for anything that carries no load.
-- **Wire channels printed into the base,** in place of 29 separate clips, bars, and mounts.
+- **Wire channels printed into the base,** in place of 29 separate clips, bars, and mounts. See [the wiring](#the-wiring).
 - **One fan, not two.** The wheel motors should run cool enough without one. The press and carriage motors come out near 73 °C, so they still need air.
 - **No easel.** Pages come out flat at the back.
 - **A plainer control panel.** Stop, Info, Paper, and Go stay. The shaking pulse pad behind Go was 14 pieces, and it's left out for now. It told a deaf-blind user what the machine was doing, so that user gets no signal from the machine until something replaces it.
@@ -142,9 +142,9 @@ One printed box on the left side does three jobs. It holds the electronics, it c
 
 | What was tried | Result | Target |
 | --- | --- | --- |
-| A slap on Stop, 150 N (34 lb) | 5.1 times the strength needed. Bends 0.4 mm | 3 times, 0.5 mm |
-| A very hard slap on Stop, 500 N (112 lb) | 1.52 times. Bends 1.3 mm | 1.5 times, 2 mm |
-| Lifting the whole machine by the box, 80 N (18 lb) | 3.0 times. Bends 1.3 mm | 2 times, 2 mm |
+| A slap on Stop, 150 N (34 lb) | 5.0 times the strength needed. Bends 0.4 mm | 3 times, 0.5 mm |
+| A very hard slap on Stop, 500 N (112 lb) | 1.51 times. Bends 1.3 mm | 1.5 times, 2 mm |
+| Lifting the whole machine by the box, 80 N (18 lb) | 2.7 times. Bends 1.3 mm | 2 times, 2 mm |
 | The side plate behind the box, in the 150 N slap | 4.3 times. Bends 0.4 mm | 3 times, 1 mm |
 | The side plate with the box's weight, pressing dots for 4 days at 50 °C | 3.2 times. Bends 0.28 mm | 2.5 times, 0.3 mm |
 
@@ -155,10 +155,47 @@ One printed box on the left side does three jobs. It holds the electronics, it c
 
 Some sizes came from data sheets, and some are guesses. Buy these parts first and measure them:
 
-1. **Motor board:** where its corner holes are. The maker doesn't say. The drawing guesses 3.7 mm in from each edge.
+1. **Motor board:** where its corner holes are. The maker doesn't give sizes. Measured from the maker's picture of the V3.0, the two at the power terminals are about 9.7 mm in from the short edge, and the two at the USB end about 3.5 mm. All four are about 3.5 mm from the long edge. An earlier drawing used 3.7 mm everywhere, which was wrong at the power end.
 2. **Relay:** the size of its base, and the height with the wires pushed on. There is about 10 mm between it and the lid, so it needs right-angle connectors.
 3. **USB socket:** its hole size, and how deep it goes. This part is a guess.
 4. **Buttons, power switch, power inlet, and fuse holder:** their hole sizes.
+
+### The motor board
+
+**Stay with the FYSETC Spider, and buy the V3.0.** Buy the one with the STM32F446 chip, not the "V3.0 H7". It costs about $40, runs five motors with room to spare, fits the box, and uses the same chip pins as the V2.3, so most of our program should carry over.
+
+| Board | Size | Price | Verdict |
+| --- | --- | --- | --- |
+| **FYSETC Spider V3.0** | 155 × 77 mm | About $40 | Best fit |
+| BTT Octopus or Octopus Pro | 160 × 100 mm | About $50 to $84 | The backup. Too tall for the box as drawn, and its pins differ |
+| BTT SKR 3 | 110 × 85 mm | About $83 | Smaller, but the low-level program would have to be rewritten |
+| BTT Manta M5P | 138 × 95 mm | About $46 to $66 | A slower chip, and built around a Raspberry Pi |
+| Five separate motor drivers | | | More parts and more wires |
+
+**Three differences from the V2.3 matter.** The motor sockets are numbered one lower. Two of the sensor sockets give 5 V. The drivers' logic also runs on 5 V. The [wiring plan](Version%203%20Wiring%20Plan.md#motor-board-sockets) has the new socket table.
+
+### Which filament
+
+| Filament | Use it for | Why |
+| --- | --- | --- |
+| **PETG** | The machine's printed parts | The strength checks were done for PETG at up to 50 °C |
+| **PETG rated UL 94 V-0** | The electronics box and its lid, about 550 g | It holds the power wiring, and covers a hot motor. One 1 kg spool is enough |
+| SUNLU PLA+ 2.0 | The test kit and trial fits, at room temperature | It softens at about 54 °C, and the motors may reach 73 °C. It isn't flame-rated. The kit's strength tests, run again with ordinary PLA, came out at 2.8 to 3.5 times |
+| Kexcelled flame-retardant PLA | Not in the machine | It softens at about 60 °C, and layers hold together only about half as well as the plastic itself. The seller says V-0, but the maker's data sheet shows no flame test |
+
+## The wiring
+
+The [wiring plan](Version%203%20Wiring%20Plan.md) lists every wire, connection, and check. In short:
+
+- **One ring of wire cuts the motors' power.** It goes out along the front, round the machine through Stop, both hood switches, and all four heat switches, and back along the rear.
+- The two sides of the ring are kept at least 99 mm apart outside the box, so they can't rub through and skip the switches.
+- **Grooves, channels, and tie points are printed into parts that were already there.** The wiring adds 7 pieces and no screws.
+- **The fan now runs on 5 V,** so it keeps cooling after Stop.
+- **The hood switches changed** to a type with a published rating for 24 V DC.
+
+Drawing it found one real clash. The left hood switch's wires would have rubbed on the paper feed's turning hub, so they now leave through the bottom of their trough.
+
+**Checked by computer only.** No drawn cable cuts into another part, and the head, wheels, and hood still clear everything as they move. The head's cable loop isn't in that check, because the drawing can't bend it. The new channels need no print supports, though the two body halves still need a few in the same places as before. Every strength test was run again and still passes. The closest is the very hard slap, at 1.51 against a target of 1.5.
 
 ## Other ways to make dots
 
@@ -186,7 +223,7 @@ The die bar presses with about 240 N, which is about 54 lb. It could crush or pi
 - **Power.** The red stop button, fuse, ground wires, and sealed, listed 24 V desktop supply stay as they are in version 2. Never use an open supply with bare mains screws. The electronics box must be flame-retardant plastic.
 - Pins are covered by the lift plate whenever the die is up.
 
-**A hazard check was done on the drawing on December 27, 2026.** It found a bare hot motor, open feed pins, too few heat switches, one touchy hood switch, and die wires with almost nothing holding them. The drawing was changed for each one. That check can miss things. It could not cover the electronics box or wiring, because they weren't drawn yet. Another check is due once the wiring is drawn. It also left these open:
+**A hazard check was done on the drawing on December 27, 2026.** It found a bare hot motor, open feed pins, too few heat switches, one touchy hood switch, and die wires with almost nothing holding them. The drawing was changed for each one. That check can miss things. It could not cover the electronics box or wiring, because they weren't drawn yet. Both are drawn now, so another check is due. It also left these open:
 
 - The press motor can push far harder than 240 N into a jam, perhaps over 1,000 N near the bottom of its stroke. Set its current no higher than it needs.
 - Nobody has measured temperatures, airflow, or noise.
@@ -196,7 +233,7 @@ Someone qualified must check the design before anyone uses it.
 
 ## What changes in the firmware
 
-Most of it carries over. The motor board, the Wi-Fi board, and the order of motor sockets stay the same. One turn of the press is still one press. These numbers change:
+Most of it carries over. The Wi-Fi board stays the same, and so do the motor board's chip pins. The V3.0 board prints different [socket numbers](Version%203%20Wiring%20Plan.md#motor-board-sockets). One turn of the press is still one press. These numbers change:
 
 | Setting | Version 2 | Version 3 |
 | --- | --- | --- |
@@ -306,4 +343,4 @@ Prices and stock come from search results, so check them before you order.
 
 - **Speed:** about 5 seconds a line is fast enough, so version 3 keeps both wheels.
 - **Paper exit:** pages come out flat at the back. The sloped reading easel is dropped.
-- **Buzzer:** left out for now (December 28, 2026). The shaking pulse pad is not in version 3. The small beeper is still drawn, and it's [still to decide](Version%203%20To%20Do.md#still-to-decide).
+- **Buzzer:** left out for now (December 28, 2026). The shaking pulse pad is not in version 3. The small beeper stays.

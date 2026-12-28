@@ -127,3 +127,18 @@ Looked up on December 28, 2026. *Summary* means only a search result was read.
 | Motor board: its size. The places of its holes aren't given | [FYSETC Spider](https://fysetc.github.io/Spider), [V3.0 at West3D](https://west3d.com/products/fysetc-spider-motherboard-32bit-controller-board) |
 | Ground connector, five wires, 30 × 18.6 × 8.4 mm | [WAGO 221-415](https://cdn.automationdirect.com/static/specs/cutsheet/221-415_cutsheet.pdf) (*summary*) |
 | A round USB-C panel socket. The drawing's size is a guess | [Adafruit 4218](https://www.adafruit.com/product/4218) (*summary*) |
+
+### Version 3: the wiring, motor board, and filament
+
+Looked up on December 28, 2026. *Summary* means only a search result was read.
+
+| Used for | Source |
+| --- | --- |
+| Spider V3.0: sockets, sensor supply, terminals, and the places of its holes, measured from the picture | [FYSETC's V3.0 page](https://docs.fysetc.com/en/article/spider-gjnpem/) |
+| Spider V3.0 price, $39.99 | [West3D](https://west3d.com/products/fysetc-spider-motherboard-32bit-controller-board) |
+| Other boards: size, chip, and price | [Octopus](https://global.bttwiki.com/Octopus.html), [Octopus Pro](https://biqu.equipment/products/bigtreetech-octopus-pro-v1-0-chip-f446), [SKR 3](https://biqu.equipment/collections/control-board/products/bigtreetech-btt-skr-3-control-board-for-3d-printer), [Manta M5P](https://global.bttwiki.com/M5P.html) |
+| Hood switches: 4 A resistive and 3 A motor load at 30 V DC | [Omron SS data sheet](https://docs.rs-online.com/8670/0900766b80356235.pdf) |
+| Heat switches: 10 A at 24 V DC, from one maker only | [KSD9700 data sheet](https://static.chipdip.ru/lib/634/DOC009634768.pdf) |
+| 5 V fan, 40 × 40 × 10 mm, 0.05 A at most | [Noctua NF-A4x10 5V](https://noctua.at/en/products/fan/nf-a4x10-5v/specification) (*summary*) |
+| SUNLU PLA+ 2.0: softens at 54 °C, 56 °C under light load | [SUNLU](https://sunlu.com/products/pla-plus-2-0-filament) |
+| Kexcelled flame-retardant PLA: 60 °C, weak between layers, no flame test shown | [Data sheet](https://3ddruckboss.de/cdn/shop/files/TDS_Kexcelled_K6_PLA_FR.pdf) |
