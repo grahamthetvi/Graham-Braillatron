@@ -11,15 +11,15 @@ import numpy as np
 import head_analysis as v2
 
 # ---- the head, mm ------------------------------------------------------------
-TIP_R = 24.5            # wheel axis to pin tip
+TIP_R = 24.8            # wheel axis to pin tip
 MOTOR_HALF = 21.15      # half of a 42.3 mm NEMA 17
 SPACING_CELLS = 8       # the wheels are 8 cells and one column apart
 SPACING = SPACING_CELLS * v2.CELL + v2.COL
 WHEEL_W = 8.0           # wheel width along its axis
 ROWS = (-2.5, 0.0, 2.5)
 WIRES = (-3.75, -1.25, 1.25, 3.75)
-LAND = (4.5, 6.7)       # where the die's flat edge pinches paper on the lift plate, from the middle row
-PIN_D, PIN_L = 1.5, 19.5   # loose needle rollers with rounded ends
+LAND = (4.5, 6.4)       # where the die's flat edge pinches paper on the lift plate, from the middle row
+PIN_D, PIN_L = 1.5, 19.8   # loose needle rollers with rounded ends, the size sold in the US
 HUB_R = 5.0             # steel shaft collar that the pins stand on
 
 # ---- the press ---------------------------------------------------------------
@@ -30,19 +30,22 @@ HINGE, ROD = 90.0, 23.0 # hinge behind the wheel line, push rod in front of it
 
 # ---- the motors ----------------------------------------------------------------
 # T holding torque N.m, I rated A, R ohm, L henry, J rotor kg m2.
-SHORT = v2.M17P                                          # 40 mm NEMA 17: feed and belt, to buy
-LONG = dict(T=0.76, I=2.1, R=1.3, L=2.8e-3, J=12.5e-6)   # 59 mm NEMA 17, already owned: press and wheels
+SHORT = v2.M17P                                          # 40 mm NEMA 17, 1.5 A: belt, to buy
+LONG = dict(T=0.65, I=2.1, R=1.6, L=3.0e-3, J=10.2e-6)   # 60 mm NEMA 17, 17HS24-2104S: press, to buy. J is unconfirmed
+# 40 mm NEMA 17, 2.1 A, already owned: wheels and feed. The listing says 0.76 N.m, but that is a 59 mm motor's
+# figure. A usual 40 mm motor holds about 0.45, so T, R and L are ASSUMED until the motor is tested.
+OWN = dict(T=0.45, I=2.1, R=1.2, L=2.6e-3, J=5.4e-6)
 SMALL = dict(T=0.14, I=0.4, R=30.0, L=30e-3, J=1.0e-6)   # 26 mm NEMA 14, already owned. J is unconfirmed
-SIZE = {"short": (42.3, 40, (.3, 2.0)), "long": (42.3, 59, (.5, 2.5)), "small": (35.2, 26, (.15, 1.0))}
-WHEEL_A, PRESS_A, BELT_A, FEED_A = 0.60, 1.05, 0.85, 0.85   # drive currents, A
-HEAD_KG = 1.45                                           # ASSUMED, with two 59 mm motors of about 0.48 kg
+SIZE = {"short": (42.3, 40, (.3, 2.0)), "long": (42.3, 60, (.5, 2.5)), "small": (35.2, 26, (.15, 1.0))}
+WHEEL_A, PRESS_A, BELT_A, FEED_A = 0.65, 1.05, 0.85, 1.20   # drive currents, A
+HEAD_KG = 1.05                                           # ASSUMED, with two 40 mm motors of about 0.28 kg
 
 # ---- structure ---------------------------------------------------------------
 SPAN = 336.0            # between the arms
 E_ALU, I_2040, I_2020 = 69e3, 46000.0, 6700.0
 E_PETG = 1900.0         # MPa, ASSUMED for a printed part
 RUBBER_T, RUBBER_W, RUBBER_E = 6.0, 13.0, 2.5   # 50 to 55 shore A, E is ASSUMED
-DIE_T, DIE_W = 8.0, 13.4
+DIE_T, DIE_W = 8.0, 12.8
 SIDE_K = 300.0          # N/mm for one arm, rod, bearing and side plate together, ASSUMED
 
 
@@ -176,9 +179,9 @@ def motor(worst):
           f"{need*100:.1f} N.cm at the shaft")
     for hz in (6, 8, 10, 12):
         a = v2.pullout(LONG, 2 * math.pi * hz, PRESS_A / LONG["I"])
-        b = v2.pullout(SHORT, 2 * math.pi * hz, PRESS_A / SHORT["I"])
-        print(f"  {hz:>2} presses/s at {PRESS_A} A: the 59 mm motor gives {a*100:4.1f} N.cm, margin {a/need:4.2f}x "
-              f"(a 40 mm one: {b/need:4.2f}x)")
+        b = v2.pullout(OWN, 2 * math.pi * hz, PRESS_A / OWN["I"])
+        print(f"  {hz:>2} presses/s at {PRESS_A} A: the 60 mm motor gives {a*100:4.1f} N.cm, margin {a/need:4.2f}x "
+              f"(an owned 40 mm one, if it holds 0.45 N.m: {b/need:4.2f}x)")
     clear = (z > LIFT_CLEAR + v2.PAPER).mean()
     print(f"  the head may move for {clear*100:.0f}% of each turn (version 2: 40%)")
     feed = z.max() - (LIFT_CLEAR + v2.PAPER + v2.DOT)
@@ -207,7 +210,7 @@ def dot_height():
 J_WHEEL = 0.5 * math.pi * 0.0231 ** 2 * (WHEEL_W / 1000) * 1270 * 0.0231 ** 2 + 0.8e-6
 
 
-def wheel_times(motor=LONG, amps=WHEEL_A):
+def wheel_times(motor=OWN, amps=WHEEL_A):
     j = motor["J"] + J_WHEEL
     return [0] + [v2.move_time(math.radians(45 * k), lambda w: v2.pullout(motor, w, amps / motor["I"]), j)
                   for k in (1, 2, 3, 4)]
@@ -274,8 +277,8 @@ def warm(motor, size, amps, fan=False):
 
 def heat():
     head("8. Motor heat in a 22 C room, working without a break (5 to 95% range)")
-    for name, m, size, amps in (("each wheel motor, 59 mm", LONG, "long", WHEEL_A),
-                                ("press motor, 59 mm", LONG, "long", PRESS_A),
+    for name, m, size, amps in (("each wheel motor, owned", OWN, "short", WHEEL_A),
+                                ("press motor, 60 mm", LONG, "long", PRESS_A),
                                 ("belt motor, 40 mm", SHORT, "short", BELT_A)):
         still, blown = warm(m, size, amps), warm(m, size, amps, True)
         print(f"  {name}, at {amps:.2f} A: about {still[1]:.0f} C with no fan ({still[0]:.0f} to {still[2]:.0f}), "
@@ -286,7 +289,7 @@ def heat():
 def which_motor(need):
     head("9. Which motor for which job")
     print("  Wheels: time to turn 45/90/135/180 deg, how hard the motor holds, and its heat with no fan")
-    for name, m, size, amps in (("40 mm NEMA 17", SHORT, "short", 0.45), ("59 mm NEMA 17", LONG, "long", WHEEL_A),
+    for name, m, size, amps in (("owned 40 mm NEMA 17", OWN, "short", WHEEL_A), ("bought 40 mm NEMA 17", SHORT, "short", 0.45),
                                 ("small NEMA 14", SMALL, "small", 0.12), ("small NEMA 14", SMALL, "small", 0.20)):
         t = "/".join(f"{x*1000:.0f}" for x in wheel_times(m, amps)[1:])
         print(f"    {name} at {amps:.2f} A: {t} ms, {m['T']*amps/m['I']*100:4.1f} N.cm, {warm(m, size, amps)[1]:.0f} C")
@@ -296,12 +299,35 @@ def which_motor(need):
               f"{slide_time(234, HEAD_KG, m, amps)*1000:.0f} ms")
     print("  Paper feed, straight on the shaft: 10 mm in 0.1 s")
     r = 0.0202                                           # sprocket radius, m
-    for name, m, amps in (("40 mm NEMA 17", SHORT, FEED_A), ("59 mm NEMA 17", LONG, FEED_A), ("small NEMA 14", SMALL, 0.28)):
+    for name, m, amps in (("owned 40 mm NEMA 17", OWN, FEED_A), ("bought 40 mm NEMA 17", SHORT, 0.85), ("small NEMA 14", SMALL, 0.28)):
         row = []
         for pull, paper in ((3, .05), (10, .15)):        # N of pull and kg of moving paper, both ASSUMED
             f = (m["J"] + 2e-5 + paper * r ** 2) * 4 * .01 / r / .01 + pull * r
             row.append(f"{v2.pullout(m, 10, amps / m['I']) / f:.1f}x at {pull} N")
         print(f"    {name} at {amps:.2f} A: " + ", ".join(row))
+
+
+def owned_motor(need):
+    head("10. The owned motors: what if they are stronger or weaker than assumed?")
+    for torque in (0.40, 0.45, 0.60, 0.76):
+        m = dict(OWN, T=torque)
+        row = [v2.pullout(m, 2 * math.pi * 10, a / m["I"]) / need for a in (1.05, 1.25)]
+        print(f"  holds {torque:.2f} N.m at 2.1 A: as the press motor {row[0]:.2f}x at 1.05 A, {row[1]:.2f}x at 1.25 A. "
+              f"On a wheel at {WHEEL_A} A it holds {torque*WHEEL_A/2.1*100:.0f} N.cm")
+    print("  Bench test: at 1.05 A, held still, hook a kitchen scale 100 mm from the shaft and pull slowly.")
+    for torque in (0.45, 0.65, 0.76):
+        print(f"    a {torque:.2f} N.m motor slips at about {torque*1.05/2.1/0.1/9.81*1000:.0f} g")
+
+
+def paper_lag():
+    head("11. How far the paper may lag behind the feed motor, and what the die can stand")
+    r = 0.0202
+    hold = OWN["T"] * FEED_A / OWN["I"]
+    for pull in (1, 3, 10):
+        lag = math.degrees(math.asin(min(1, pull * r / hold))) / 90 * 1.8 / 360 * 127
+        print(f"  {pull:>2} N of drag: {lag:.2f} mm behind")
+    spare = v2.LINE - v2.COL - v2.DOT_BASE / 2 - LAND[1]
+    print(f"  the die's edge has {spare:.2f} mm to spare before the line above. A steady lag does no harm, only a changing one")
 
 
 if __name__ == "__main__":
@@ -315,3 +341,5 @@ if __name__ == "__main__":
     speed(clear)
     heat()
     which_motor(need)
+    owned_motor(need)
+    paper_lag()

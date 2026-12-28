@@ -19,7 +19,7 @@ DEEP = 0.5                      # its sensing spot lies this far under its marke
 D, L, BR = 6.0, 3.0, 1.17
 
 # ---- the wheels
-WHEEL_X, AXLE_Z = 25.25, -24.5  # wheel axes at x = -25.25 and 25.25
+WHEEL_X, AXLE_Z = 25.25, -24.8  # wheel axes at x = -25.25 and 25.25
 FACE_R = 22.2                   # magnet's outer end, from the wheel's axis. It sits under 0.9 mm of plastic
 SENSOR_Y = -4.9                 # the wheel sensor's marked face
 

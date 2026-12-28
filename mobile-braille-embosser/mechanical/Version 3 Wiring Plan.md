@@ -80,7 +80,7 @@ So testing Stop alone isn't enough. [Test the hood every day too](#every-day-and
 | 5 V, buttons, beeper, and the link between the boards | | Stay in the box. Not drawn | See below |
 
 - **Sleeve the head's cable loosely, and use bare silicone wires, not a jacketed cable.** It flexes on every line. It needs **228 mm** between the tie on the head and the tie on the floor. The bend is about 29 mm in radius. Shorter would pull at the far left.
-- **The three motors already owned** come with leads about 1 m long, in stiff 24 AWG wire. That reaches the box from the press without a joint, at about 650 mm. For the two on the head, cut the leads short at the ledge and join them to silicone wire there, because stiff wire tires when it bends on every line.
+- **The three motors already owned** come with leads about 1 m long, in stiff 24 AWG wire. The paper feed's needs no joint. For the two on the head, cut the leads short at the ledge and join them to silicone wire there, because stiff wire tires when it bends on every line.
 - **Their colors, from the seller's drawing:** black and green are one coil, and red and blue are the other. Keep each pair side by side in the board's plug. Check with a meter: the two wires of a coil beep to each other, and to nothing else.
 - **Their plugs don't lock.** Fit the plugs that the motor board's sockets are made for.
 - **The model doesn't show that loop moving.** By calculation it stays 36 mm clear of the left plate. At the far right about 120 mm of it hangs loose above the floor, so watch it there by hand before any power.

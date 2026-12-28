@@ -35,9 +35,9 @@ This is everything that rides on the carriage.
 | --- | --- | --- |
 | Printed carriage body | 1 | Holds everything, and slides on one steel rail |
 | Printed wheel | 2 | Eight sides, one for each pattern of three dots |
-| Pin | 24 | A loose steel roller from a needle bearing. Drawn as 1.5 × 19.5 mm, but [1.5 × 19.8 mm is the size sold](#pins-you-can-buy-in-the-us). Its rounded end is the dot maker |
+| Pin | 24 | A loose steel roller from a needle bearing. 1.5 × 19.8 mm, [a size sold in the US](#pins-you-can-buy-in-the-us). Its rounded end is the dot maker |
 | Steel shaft collar | 2 | Sits inside the wheel. The pins stand on it, so they can't sink into plastic |
-| Motor, NEMA 17, 59 mm long | 2 | The wheel goes straight on its shaft. No belt, no pulleys |
+| Motor, NEMA 17, 40 mm long | 2 | The wheel goes straight on its shaft. No belt, no pulleys |
 | Small bearing | 2 | Holds the far end of each motor shaft |
 | Stop screw | 4 | The lift plate comes to rest here under the die. Turn it to change the dot height |
 | Printed lift plate, with springs and screws | 1 plate | Keeps the paper just above the pins, peels it off after each press, and covers the pins |
@@ -75,7 +75,7 @@ This is the part we had never settled. The answer proposed here is **four straig
 | How much shallower is a full cell than a single dot? | About 0.21 mm, 44% of a dot | About 0.03 mm, 6% of a dot |
 | Custom metal parts | 2 | 0 |
 | Belts | 4 | 1 |
-| Motor sizes | 2 | 2. Three long ones the project lead already owns, and two shorter ones. All are NEMA 17 |
+| Motor sizes | 2 | 2. Four 40 mm ones, three of them already owned, and one 60 mm one. All are NEMA 17 |
 | Motors on the moving carriage | 3 | 2 |
 | Time to print a line, at 10 to 12 presses a second | About 4.5 s | About 5 to 5.5 s. With one wheel, 7 to 8 s |
 
@@ -117,7 +117,7 @@ The head is only part of the problem. Of version 2's 419 pieces, 174 are screws,
 - **One hood instead of many guards.** One hood covers the die bar, with two cut-off switches. It also covers the feed pins and holds the paper on them. Version 2 had two feed covers, two windows, and four switches.
 - **One kind of screw.** M3 wherever possible, with few lengths. Snap fits and slots for anything that carries no load.
 - **Wire channels printed into the base,** in place of 29 separate clips, bars, and mounts. See [the wiring](#the-wiring).
-- **One fan, not two.** The wheel motors should run cool enough without one, at about 48 °C. The press and belt motors would reach about 67 and 88 °C, so they need its air.
+- **One fan, not two.** The wheel motors should run cool enough without one, at about 53 °C. The press and belt motors would reach about 74 and 88 °C, so they need its air.
 - **No easel.** Pages come out flat at the back.
 - **A plainer control panel.** Stop, Info, Paper, and Go stay. The shaking pulse pad behind Go was 14 pieces, and it's left out for now. It told a deaf-blind user what the machine was doing, so that user gets no signal from the machine until something replaces it.
 
@@ -199,33 +199,45 @@ Drawing it found one real clash. The left hood switch's wires would have rubbed 
 
 ## The motors
 
-The project lead owns three long NEMA 17 motors (BESJMYT, 59 mm, 2.1 A) and six small NEMA 14 motors (STEPPERONLINE, 26 mm, 0.4 A). The machine needs five motors. **Use the three long ones, and buy two 40 mm NEMA 17s, about $18.** That saves about $28.
+The machine needs five motors. The project lead owns three NEMA 17s (BESJMYT, 2.1 A) and six small NEMA 14s (STEPPERONLINE, 26 mm, 0.4 A). **Use the three owned NEMA 17s on the wheels and the paper feed, and buy two: one 60 mm for the press, and one 40 mm for the belt.** The two cost about $25.
 
 | Job | Motor | Drive current to start with | Why |
 | --- | --- | --- | --- |
-| Press | Long, owned | 1.05 A | About 1.95 times the push it needs, up from 1.6. Runs cooler too |
-| Both wheels | Long, owned | 0.6 A | Hold the wheels about 1.6 times as hard as the 40 mm motors, and run slightly cooler |
-| Belt | 40 mm, to buy | 0.85 A | A long one would stick out through the back wall |
-| Paper feed | 40 mm, to buy | 0.85 A | A long one leaves only 4 mm to the electronics box's lid, where a cut-off wire runs |
+| Press | 60 mm NEMA 17, 2.1 A, 0.65 N·m, **to buy**, such as the 17HS24-2104S | 1.05 A | About 1.7 times the push it needs, or 2 times at 1.25 A |
+| Both wheels | Owned, 40 mm | 0.65 A | Hold as well as any 40 mm motor, and stay near 53 °C |
+| Paper feed | Owned, 40 mm | 1.2 A moving, half that when still | 3.7 times the pull it needs with light drag, 1.2 times with heavy drag |
+| Belt | 40 mm NEMA 17, 1.5 A, 0.45 N·m, **to buy** | 0.85 A | A longer one would stick out through the back wall |
 
-**Why not the small ones?** They would work, but poorly:
+**What changed on December 28, 2026.** The owned motors were sold as 59 mm long with 0.76 N·m of holding strength. The project lead confirmed that they are **40 mm** long. A 40 mm motor usually holds only about 0.45 N·m, so the listing's strength probably belongs to a longer motor. On the press, that would leave only about 1.15 times the push it needs. That's too close, so the press gets a motor that is known to be longer.
 
-- **On the wheels,** they get hot. At a current that keeps them cool enough, they hold only about a fifth as hard as the long ones, so dots could shift.
-- **On the belt,** a line would take over a second longer.
-- **On the paper feed,** they are too weak if the paper drags.
+**You may not need to buy the 60 mm one.** Test an owned motor first, once the motor board is here:
 
-Keep them for something else. The small test kit doesn't need a motor.
+1. Set it to 1.05 A and hold it still.
+2. Clamp an arm on its shaft, and hook a scale on it 100 mm from the middle of the shaft.
+3. Pull slowly, and write down where it slips.
 
-**The shaft fits, going by the seller's drawing** (from the project lead, December 28, 2026). It is 23 mm long, give or take 0.5, and 5 mm wide with a flat. That still reaches right through each wheel's far bearing.
-
-**Before building, measure one motor's body.** The same drawing shows a body 40 mm long, but the motors were sold as 59 mm. It may be a drawing of a shorter motor.
-
-| If the body is | Then |
+| It slips at about | Then |
 | --- | --- |
-| 59 mm | Everything here stands. Check the shaft with a ruler too, because the drawing may be of another motor |
-| 40 mm | They still fit, but they are probably weaker than the listing says. The press goes back to about 1.6 times the push it needs |
+| 230 g | It's an ordinary 40 mm motor. Buy the 60 mm one for the press |
+| 330 g or more | It's as strong as the 60 mm one. Use it on the press, and buy two 40 mm ones instead. Its heat still has to be measured |
 
-The two long motors make the moving head about 0.4 kg heavier. That costs about 0.2 seconds a line.
+### The owned motors' drawing
+
+From the seller, supplied by the project lead. The [picture](images/besjmyt-nema17-drawing.webp) is kept for reference, and this table has everything on it.
+
+| Feature | Size |
+| --- | --- |
+| Body | 42.3 mm square at most, 40 mm long at most |
+| Shaft | 23 mm long, give or take 0.5, from the motor's face. 5 mm wide, with a flat that leaves 4.5 mm |
+| Raised ring on the face | 22 mm wide, 2 mm high |
+| Screw holes | Four M3, 31 mm apart, at least 4.5 mm deep |
+| Wires | Four, 24 AWG, 1010 mm long, leaving at the back end |
+| Plug | 4-pin, 2.54 mm. In order: black, green, red, blue |
+| Coils | Black is A+, green is A−, red is B+, blue is B− |
+
+The 23 mm shaft still reaches right through each wheel's far bearing.
+
+**Why not the small ones?** On the wheels they get hot, or hold only about a third as hard. On the belt they'd add over a second a line. On the paper feed they're too weak if the paper drags. Keep them for something else.
 
 ## The sensors
 
@@ -294,7 +306,7 @@ These are still open:
 
 - **The hood's two switches can both fail the same way.** Whoever checks the design should decide whether it needs a [real interlock switch](Version%203%20Wiring%20Plan.md#a-choice-for-whoever-checks-this-a-real-interlock-switch).
 
-- The press motor can push far harder than 240 N into a jam, perhaps over 1,000 N near the bottom of its stroke. The longer motor pushes about 20% harder than the first choice at the same 1.05 A. At about 0.87 A it pushes the same. Set its current no higher than it needs. The second reviewer allowed for how much the parts bend, and estimated about 370 N at 1.05 A, or 620 N if the current were wrongly set to 2.1 A. The parts were tested at 240 N, with room to spare for about 600.
+- The press motor can push far harder than 240 N into a jam, perhaps over 1,000 N near the bottom of its stroke. Set its current no higher than it needs. The second reviewer allowed for how much the parts bend, and estimated about 370 N at 1.05 A, or 620 N if the current were wrongly set to 2.1 A. That was for a slightly stronger motor than the one now planned. The parts were tested at 240 N, with room to spare for about 600.
 - Nobody has measured temperatures, airflow, or noise.
 - With the shaking buzzer left out, a deaf-blind person gets no warning before the machine moves. That makes the hood's cut-off matter more.
 - Cutting music wire throws sharp ends. Wear eye protection.
@@ -310,7 +322,7 @@ Most of it carries over. The Wi-Fi board stays the same, and so do the motor boa
 | `EMBOSSER_WHEEL_SPACING_UM` | 26500 | 50500. The left column then waits 8 cells, not 4 |
 | `EMBOSSER_CARRIAGE_TRAVEL_UM` | 225000 | At least 240000 |
 | `EMBOSS_STEPS_Y_ROTATION_UM` | 31750 | 127000, because the feed motor drives the shaft directly |
-| Motor currents and timing | For small wheel motors | Press 1.05 A, wheels 0.6 A, belt and feed 0.85 A, to start with |
+| Motor currents and timing | For small wheel motors | Press 1.05 A, wheels 0.65 A, belt 0.85 A, feed 1.2 A, to start with |
 | Wheel start | One sensor each | One shared sensor. Turn one wheel at a time. The middle of the pulse is midway between two patterns, and it differs for the two wheels |
 | Die is up | Slot sensor | Magnetic sensor. Low means up. Also count steps, and stop if it changes at the wrong step |
 
@@ -318,7 +330,7 @@ No firmware has been changed yet. Version 2's still matches version 2.
 
 ## Cost
 
-**Roughly $630, or $490 to $770.** This is a sketch from version 2's price list, not a quote, and the design isn't final. It leaves out shipping, tax, paper, and tools.
+**Roughly $640, or $500 to $780.** This is a sketch from version 2's price list, not a quote, and the design isn't final. It leaves out shipping, tax, paper, and tools.
 
 | Group | Version 2 | Version 3 (rough) | Why it changes |
 | --- | --- | --- | --- |
@@ -330,19 +342,46 @@ No firmware has been changed yet. Version 2's still matches version 2.
 | Filament and rubber | $170 | $100 | Three spools |
 | Rail, bars, windows, glue | $107 | $71 | |
 | Fans, hood switches, and heat switches | $46 | $25 | One fan, two hood switches, four heat switches |
-| Motors | $44 | $18 | Two to buy. Three are already owned |
+| Motors | $44 | $25 | Two to buy. Three are already owned |
 | Boards, power supply, stop button, relay, power switch | $180 | $180 | Kept on purpose |
 
 The last row is the floor. The boards, listed supply, and safety parts cost about $180 in any version. Starting with one wheel saves about $30.
 
+## Double-check of the whole machine
+
+Done on December 28, 2026, by reading the whole model and redoing the sums. The same assistant that drew the machine did it, so it isn't an independent check. No fix added a part.
+
+| What was wrong | What changed |
+| --- | --- |
+| The press motor was counted on for more strength than a 40 mm motor usually has | [A 60 mm motor on the press](#the-motors) |
+| The wheels were drawn for 19.5 mm pins. The size sold is 19.8 mm, so their tips would have been level with the top of the plate that is meant to cover them | The wheels sit 0.3 mm lower, and the floor under them is cut 0.8 mm deeper |
+| The four screws that hold the head to its rail block would have hit the bottom of their holes just as they got tight, and might not have gripped | They now stop 0.5 mm short |
+| The die's edge had 0.08 mm to spare before the line above, but the paper can move about 0.1 mm more or less than it should | The die is 0.6 mm narrower. It now has 0.38 mm to spare |
+| Nothing could tighten the belt | The belt motor slides up to 2 mm before its two screws are tightened |
+
+**Checked, and it held up:**
+
+- The dots come out the right way round, with dot 1 at the top left as the page is read.
+- The head can go 2 mm past each end of its travel before it touches anything.
+- With the die down and the head at either end, nothing touches that shouldn't.
+- Every motor screw stops at least 0.5 mm short of the bottom of its hole.
+- All 11 strength tests were run again, and all pass. The closest are the very hard slap, at 1.51 against a target of 1.5, and the head, which bends 0.096 mm against a limit of 0.1.
+
+**Found, and still to settle on the real machine:**
+
+- **The two shafts.** Only small screws grip the plain 8 mm rods. In a jam a rod could slip, and the die bar would then come down crooked. File a small flat on each rod where a screw presses.
+- **The press cam on its motor.** Only the flat on the motor's shaft turns it. If it's loose it will knock and wear, so it must be a firm push fit. Check it after the first week.
+- **Clearing a jam.** With the power off, the only way to free the die is to open the hood and lift the bar by hand. At the very bottom of its stroke that may not work, and nothing yet says what to do then.
+- **One check gave no answer.** The computer couldn't test every moving part against every other part at every position at once. Each motion was tested by itself, plus seven mixed positions.
+
 ## What could go wrong
 
 1. **The dots may not feel right.** Test the die by hand before building anything else.
-2. **The press motor is about strong enough.** It has nearly 2 times the push it needs, which is the usual rule. That rests on the seller's numbers and on a guess of 30 N a dot. It can take more current if a dot needs more, but then a jam is worse.
+2. **The press motor is about strong enough.** It has about 1.7 times the push it needs, and the usual rule is 2. That rests on the seller's numbers and on a guess of 30 N a dot. It can take more current if a dot needs more, but then a jam is worse.
 3. **The pins' tips may be too flat.** A half-ball tip leaves 0.11 mm of spare room beside the 1.0 mm wires. Pins sold as "rounded" can be much flatter, and then the wires pinch the paper. See [the pins](#pins-you-can-buy-in-the-us).
-4. **The rows must line up** with the die within about 0.15 mm, front to back. The die's flat edge also has only 0.08 mm to spare before it reaches the next line's dots.
+4. **The rows must line up** with the die within about 0.15 mm, front to back. Each wheel can slide about 0.5 mm along its motor's shaft before its lock screw is tightened, so set each one against the die. The die's flat edge has 0.38 mm to spare before it reaches the line above.
 5. **Paper has to come off the pins every time.** The lift plate does that, and it relies on small springs.
-6. **Heat.** With no fan, the estimate is 55 to 85 °C for the press motor and 71 to 113 °C for the belt motor. In the fan's air it is 43 to 66 °C and 52 to 84 °C. PETG softens near 69 °C, so the belt motor is the one to watch.
+6. **Heat.** With no fan, the estimate is 61 to 93 °C for the press motor and 71 to 113 °C for the belt motor. In the fan's air it is 46 to 71 °C and 52 to 84 °C. PETG softens near 69 °C, so the belt motor is the one to watch.
 7. **The printed parts only just pass.** The computer strength checks on the arm, head, rod, side plates, and hood all pass, most by a small margin. The left side plate and hood must be printed solid. They leave out screws, heat, and months of repeated pressing.
 8. **The program must never turn a wheel while the die is down.** The pins would hit the lift plate.
 9. **Someone may own a patent on this.** An earlier design, [WO2009065115A1](https://patents.google.com/patent/WO2009065115A1/en), described an embossing wheel, a full-length grooved anvil, and moving either one toward the other. It is listed as no longer in force, but newer patents exist. Have the college's technology transfer office look before selling anything.
@@ -399,7 +438,7 @@ The 19.5 mm roller in the first drawing isn't a stock size. Sellers list 15.8 an
 
 | Pin | Where | Use it in the kit? | Use it in the machine as drawn? |
 | --- | --- | --- | --- |
-| **NRA 1.5 × 19.8 mm needle roller** (first choice) | 123Bearing, about $2 each, 12 in stock | Yes | Yes. The wheels end up 0.9 mm apart, not 1.5 mm |
+| **NRA 1.5 × 19.8 mm needle roller** (first choice) | 123Bearing, about $2 each, 12 in stock | Yes | Yes. The machine is now drawn around it. The two wheels' pins pass 0.9 mm apart |
 | 1.5 × 20 mm hardened dowel pin, DIN 6325 | Metric & Multistandard, or a pack of 100 on Amazon | Yes, but the ends are flatter | No. The longest ones could make the two wheels touch |
 | NRA 1.5 × 15.8 mm needle roller | 123Bearing, about $1 each | Not without another resize | Only with a bigger collar in each wheel |
 | Anything marked NRB | | No. The ends are flat | No |
