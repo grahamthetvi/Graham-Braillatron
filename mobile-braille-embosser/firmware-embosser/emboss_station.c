@@ -12,6 +12,7 @@
 #define REPEAT_MS 5000u
 #define GAP_MS 300u          /* silence that keeps two patterns apart */
 #define AFTER_WARNING_MS 100u
+#define TEST_GO_MS 500u      /* Go was let go this recently, so it brought the power back */
 
 /* On, off, on, ... in milliseconds. */
 typedef struct pattern_parts {
@@ -27,6 +28,10 @@ static const pattern_parts patterns[] = {
     [EMBOSS_PATTERN_FAULT] = {{700, 300, 700}, 3},
     [EMBOSS_PATTERN_PAGE] = {{200, 250, 200, 250, 200}, 5},
     [EMBOSS_PATTERN_WELL] = {{200, 250, 700}, 3},
+#if EMBOSSER_VERSION >= 3
+    [EMBOSS_PATTERN_LIFT_HOOD] = {{700, 300, 200}, 3},
+    [EMBOSS_PATTERN_PRESS_STOP] = {{700, 300, 200, 250, 200}, 5},
+#endif
 };
 
 static uint64_t now_ms(const emboss_station *station)
@@ -85,6 +90,15 @@ static emboss_pattern condition(const emboss_station *station)
     if (!alive(station)) {
         return EMBOSS_PATTERN_FAULT;
     }
+#if EMBOSSER_VERSION >= 3
+    if (station->test == EMBOSS_TEST_FAILED) {
+        return EMBOSS_PATTERN_FAULT;
+    }
+    if (!station->radio.faulted && station->test != EMBOSS_TEST_PASSED) {
+        return station->test == EMBOSS_TEST_HOOD ? EMBOSS_PATTERN_LIFT_HOOD
+                                                 : EMBOSS_PATTERN_PRESS_STOP;
+    }
+#endif
     if (!station->radio.faulted) {
         return EMBOSS_PATTERN_NONE;
     }
@@ -137,6 +151,33 @@ static void send_frame(void *user, const uint8_t *frame, size_t len)
     station->hal.link_write(station->hal.user, frame, len);
 }
 
+#if EMBOSSER_VERSION >= 3
+/* The daily test watches the motors' power go, and makes sure that only Go brings it back. */
+static void watch_test(emboss_station *station, uint8_t before, uint8_t after)
+{
+    const emboss_button_state *go = &station->button[EMBOSS_BUTTON_GO];
+
+    if ((after & EMBOSS_REPORT_POWER) == 0) {
+        if (station->test_ready && station->test < EMBOSS_TEST_PASSED) {
+            station->test = station->test == EMBOSS_TEST_HOOD ? EMBOSS_TEST_STOP
+                                                              : EMBOSS_TEST_PASSED;
+            station->test_waiting = 1;
+        }
+        station->test_ready = 0;
+        return;
+    }
+    if (station->test_waiting && (before & EMBOSS_REPORT_POWER) == 0) {
+        station->test_waiting = 0;
+        if (!go->raw && now_ms(station) - go->raw_since > TEST_GO_MS) {
+            station->test = EMBOSS_TEST_FAILED;
+        }
+    }
+    if ((after & EMBOSS_REPORT_READY) != 0 && !station->radio.faulted) {
+        station->test_ready = 1;
+    }
+}
+#endif
+
 static void on_report(emboss_station *station, const uint8_t *payload, uint8_t len)
 {
     if (len < EMBOSS_REPORT_BYTES) {
@@ -145,6 +186,9 @@ static void on_report(emboss_station *station, const uint8_t *payload, uint8_t l
     if ((payload[2] & EMBOSS_REPORT_POWER) != 0 && (station->power & EMBOSS_REPORT_POWER) == 0) {
         station->power_at = now_ms(station);
     }
+#if EMBOSSER_VERSION >= 3
+    watch_test(station, station->power, payload[2]);
+#endif
     station->power = payload[2];
     if (payload[0] == BRAILLATRON_JOB_FAULT) {
         station->fault = (braillatron_fault_reason)payload[1];
@@ -276,6 +320,12 @@ static void run_job(emboss_station *station)
         }
         return;
     }
+#if EMBOSSER_VERSION >= 3
+    if (station->test != EMBOSS_TEST_PASSED) {
+        station->warned = 0;
+        return; /* the job waits for the daily test */
+    }
+#endif
     if (station->radio.faulted || !alive(station) || station->cancelling) {
         station->warned = 0; /* warn again after Go */
         return;
@@ -671,6 +721,12 @@ braillatron_job_state emboss_station_state(const emboss_station *station,
         *fault = BRAILLATRON_PRINT_FAULT_MOTION;
         return BRAILLATRON_JOB_FAULT;
     }
+#if EMBOSSER_VERSION >= 3
+    if (station->test == EMBOSS_TEST_FAILED) {
+        *fault = BRAILLATRON_PRINT_FAULT_SAFETY;
+        return BRAILLATRON_JOB_FAULT;
+    }
+#endif
     if (station->radio.faulted) {
         *fault = station->fault;
         return BRAILLATRON_JOB_FAULT;
@@ -695,6 +751,20 @@ const char *emboss_station_words(const emboss_station *station)
     if (!alive(station)) {
         return "Fault. The motor board is not answering. Check the wires between the two boards.";
     }
+#if EMBOSSER_VERSION >= 3
+    if (station->test == EMBOSS_TEST_FAILED) {
+        return "Do not use the embosser. The motors got their power back before anyone pressed "
+               "Go. Unplug it and have the safety wiring checked.";
+    }
+    if (!station->radio.faulted && station->test == EMBOSS_TEST_HOOD) {
+        return "Safety test, part 1 of 2. Lift the hood. The motors should lose their power. "
+               "Then shut the hood and press Go on the embosser.";
+    }
+    if (!station->radio.faulted && station->test == EMBOSS_TEST_STOP) {
+        return "Safety test, part 2 of 2. Press Stop. The motors should lose their power. "
+               "Then release Stop and press Go on the embosser.";
+    }
+#endif
     switch (emboss_station_state(station, &fault)) {
     case BRAILLATRON_JOB_RECEIVING:
         return "Receiving a file.";
@@ -711,8 +781,12 @@ const char *emboss_station_words(const emboss_station *station)
     }
     switch (fault) {
     case BRAILLATRON_PRINT_FAULT_SAFETY:
+#if EMBOSSER_VERSION == 2
         return "Stopped. Release Stop, close the windows and feed covers, then press Go on the "
                "embosser.";
+#else
+        return "Stopped. Release Stop, shut the hood, then press Go on the embosser.";
+#endif
     case BRAILLATRON_PRINT_FAULT_PAPER:
         return "Out of paper. Load paper, then press Go on the embosser.";
     default:

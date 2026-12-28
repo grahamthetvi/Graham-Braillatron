@@ -327,7 +327,7 @@ Load both boards from the same copy of this project. The messages between them m
 
 1. Install [PlatformIO](https://platformio.org/): `pip install platformio`. It works on Windows, Mac, and Linux.
 2. Take the board out of the machine, or switch the machine off and unplug the Spider's link.
-3. Plug the computer into the socket marked **UART**. In `firmware-embosser/esp32/`, run `pio run -t upload`.
+3. Plug the computer into the socket marked **UART**. In `firmware-embosser/esp32/`, run `pio run -e version2 -t upload`. Without `-e version2` you get the program for version 3, which is wrong for this machine.
 4. Move the cable to the socket marked **USB**. That one is for printing.
 
 If your board has only one USB socket, hold its BOOT button while you plug it in, then upload. Later on, send `BRFSET update` first instead.

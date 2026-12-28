@@ -18,7 +18,8 @@
  * turn at the pace of the carriage, which costs about 40 % more time per line.
  *
  * End of a line: the carriage returns while both wheels turn to their blank
- * side. Their zeros are checked, and then the paper feeds. A missed step cannot
+ * side. Their zeros are checked, and then the paper feeds. On version 3 the
+ * wheels are checked one at a time, by turning each past the shared sensor. A missed step cannot
  * carry on into the next line.
  *
  * Any disagreement with a sensor is fault motion. The pipeline then ejects the
@@ -54,6 +55,10 @@ extern "C" {
  * pins_clear  nonzero only when the sensor sees light through the wide notch in
  *             the press disc. An unplugged sensor must read zero.
  * wheel_blank nonzero when that wheel's sensor sees the notch for its blank side.
+ *             On version 3 both wheels share a sensor. It sees a magnet as it goes
+ *             past, and nothing while the wheels rest on any side.
+ * check_wheel version 3 only. Turns one wheel from blank past its magnet and
+ *             back. Zero if the magnet was not where homing found it.
  * home_trip   nonzero if the carriage switch closed during the last homing or
  *             the last move toward home. Writes the carriage position at which
  *             it closed, counted in steps sent.
@@ -70,6 +75,9 @@ typedef struct emboss_board {
     void (*press)(void *user, uint32_t clear_us, uint32_t stroke_us);
     int (*pins_clear)(void *user);
     int (*wheel_blank)(void *user, uint8_t socket);
+#if EMBOSSER_VERSION >= 3
+    int (*check_wheel)(void *user, uint8_t socket, uint32_t accel, uint32_t speed);
+#endif
     int (*home_trip)(void *user, int32_t *x_um);
     int (*home)(void *user);
     void (*set_enable)(void *user, int enabled);

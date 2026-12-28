@@ -19,8 +19,20 @@
 #define IDLE_TICKS (40u * TICK)
 #define BYTE_TICKS (868u) /* 115200 baud */
 #define PAGES 4
+#if EMBOSSER_VERSION == 2
 #define CLEAR_HALF 631  /* pins truly out of the paper */
 #define NOTCH_HALF 586
+#else
+/* The die meets the paper at 76 degrees. Its sensor lets go at 60 and sees it again at 52. */
+#define CLEAR_HALF 675
+#define PRESS_OFF 533
+#define PRESS_ON 462
+/* Each wheel's magnet: where it is, from blank, and the same for the shared sensor. */
+#define MAGNET_A 1000
+#define MAGNET_B (-600)
+#define MAGNET_OFF 107
+#define MAGNET_ON 71
+#endif
 #define WHEEL_NOTCH 42
 #define SWITCH_AT 80    /* the carriage switch, in steps from X = 0 */
 #define PIPE 8192u
@@ -71,6 +83,9 @@ typedef struct sim {
     int unpowered_steps;
     int presses;
     int64_t press_was;
+    int magnet_seen;       /* version 3's magnetic sensors let go later than they catch */
+    int die_seen;
+    int press_off;
     /* faults to inject */
     int input_stuck[EMBOSS_INPUTS]; /* 0 works, 1 reads 0, 2 reads 1 */
     int slip_socket;
@@ -81,7 +96,8 @@ typedef struct sim {
     int close_socket;      /* or the press closes just after this motor's step */
     int64_t close_at;
     int64_t blink_at;      /* or its sensor reads wrong, once, just after it */
-    int blink;
+    int blink;             /* only the check before each step sees it */
+    int stepping;
     emboss_input unplug;
     uint64_t stop_at;
     int feeding_at_stop;

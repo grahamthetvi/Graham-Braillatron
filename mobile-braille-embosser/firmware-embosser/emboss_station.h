@@ -10,6 +10,12 @@
  * fault.
  *
  * Every job starts with one long pulse. The motors move only after it.
+ *
+ * Version 3 also asks for the daily safety test each time it is switched on.
+ * Nothing is printed until the motors have lost their power twice while the
+ * machine stood ready: first by lifting the hood, then by pressing Stop. After
+ * each, the power must stay off until Go. All this comes over one wire, so the
+ * program cannot tell the hood from Stop, and it must not be the only check.
  */
 
 #ifndef EMBOSS_STATION_H
@@ -51,7 +57,21 @@ typedef enum emboss_pattern {
     EMBOSS_PATTERN_FAULT,   /* two long */
     EMBOSS_PATTERN_PAGE,    /* three short, once */
     EMBOSS_PATTERN_WELL     /* short, long: an answer, nothing is wrong */
+#if EMBOSSER_VERSION >= 3
+    ,
+    EMBOSS_PATTERN_LIFT_HOOD, /* long, short: test the hood */
+    EMBOSS_PATTERN_PRESS_STOP /* long, short, short: test Stop */
+#endif
 } emboss_pattern;
+
+#if EMBOSSER_VERSION >= 3
+typedef enum emboss_safety_test {
+    EMBOSS_TEST_HOOD = 0,
+    EMBOSS_TEST_STOP,
+    EMBOSS_TEST_PASSED,
+    EMBOSS_TEST_FAILED /* power came back before Go. Only switching off ends this */
+} emboss_safety_test;
+#endif
 
 typedef enum emboss_job_kind {
     EMBOSS_JOB_NONE = 0,
@@ -102,6 +122,11 @@ typedef struct emboss_station {
     uint32_t offset;
     char page[512];
     uint8_t pages_seen;
+#if EMBOSSER_VERSION >= 3
+    emboss_safety_test test;
+    int test_ready;   /* the motors have had power, so losing it counts */
+    int test_waiting; /* a part has just passed, and the power must stay off until Go */
+#endif
     /* pulses */
     emboss_pattern playing;
     size_t part;

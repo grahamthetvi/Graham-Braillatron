@@ -54,6 +54,20 @@ static void drop_dots(sim *s, uint8_t socket, int64_t from_centre_um)
     s->cells[page][row][near / 12] |= near % 12 == 0 ? pattern : (uint8_t)(pattern << 3);
 }
 
+#if EMBOSSER_VERSION >= 3
+/* Magnetic sensors: on when the magnet is near, off only when it is further away. */
+static void see_magnets(sim *s)
+{
+    int64_t a = llabs(wrap(s->at[EMBOSS_STEPS_SOCKET_WHEEL_A] - MAGNET_A));
+    int64_t b = llabs(wrap(s->at[EMBOSS_STEPS_SOCKET_WHEEL_B] - MAGNET_B));
+    int64_t near = a < b ? a : b;
+    int64_t die = llabs(wrap(s->at[EMBOSS_STEPS_SOCKET_PRESS]));
+
+    s->magnet_seen = near <= (s->magnet_seen ? MAGNET_OFF : MAGNET_ON);
+    s->die_seen = die <= (s->die_seen ? s->press_off : PRESS_ON);
+}
+#endif
+
 static int pins_out(const sim *s)
 {
     return llabs(wrap(s->at[EMBOSS_STEPS_SOCKET_PRESS])) <= CLEAR_HALF;
@@ -80,9 +94,8 @@ void set_power(sim *s, uint32_t mv)
     s->mv = mv;
 }
 
-static void hal_step(void *user, uint8_t socket, int level)
+static void move_step(sim *s, uint8_t socket, int level)
 {
-    sim *s = user;
     uint64_t gap;
     int64_t press;
 
@@ -141,6 +154,14 @@ static void hal_step(void *user, uint8_t socket, int level)
     s->press_was = press;
 }
 
+static void hal_step(void *user, uint8_t socket, int level)
+{
+    move_step(user, socket, level);
+#if EMBOSSER_VERSION >= 3
+    see_magnets(user);
+#endif
+}
+
 /* --------------------------------------------------------------- the wires */
 
 static uint32_t hal_ticks(void *user)
@@ -188,16 +209,27 @@ static int hal_input(void *user, emboss_input which)
         return s->input_stuck[which] - 1;
     }
     switch (which) {
+#if EMBOSSER_VERSION >= 3
+    case EMBOSS_INPUT_WHEEL_A:
+        see_magnets(s);
+        return s->magnet_seen;
+#else
     case EMBOSS_INPUT_WHEEL_A:
         return llabs(wrap(s->at[EMBOSS_STEPS_SOCKET_WHEEL_A])) <= WHEEL_NOTCH;
     case EMBOSS_INPUT_WHEEL_B:
         return llabs(wrap(s->at[EMBOSS_STEPS_SOCKET_WHEEL_B])) <= WHEEL_NOTCH;
+#endif
     case EMBOSS_INPUT_PINS_CLEAR:
-        if (s->blink > 0) {
+        if (s->blink > 0 && s->stepping) {
             s->blink--;
             return 0;
         }
+#if EMBOSSER_VERSION >= 3
+        see_magnets(s);
+        return s->die_seen;
+#else
         return llabs(wrap(s->at[EMBOSS_STEPS_SOCKET_PRESS])) <= NOTCH_HALF;
+#endif
     case EMBOSS_INPUT_HOME_SWITCH:
         return s->at[EMBOSS_STEPS_SOCKET_X] <= SWITCH_AT;
     default:
@@ -358,7 +390,9 @@ static void hal_idle(void *user)
             s->now += (uint64_t)rand() % s->late_ticks;
         }
         s->alarm_on[next] = 0;
+        s->stepping = 1;
         emboss_motion_alarm(&s->machine.motion, (uint8_t)next);
+        s->stepping = 0;
     }
     if (s->now < end) {
         s->now = end;
@@ -402,6 +436,9 @@ void start(sim *s, void (*speeds)(emboss_machine_config *))
     s->at[EMBOSS_STEPS_SOCKET_WHEEL_A] = 1234;
     s->at[EMBOSS_STEPS_SOCKET_WHEEL_B] = -20; /* starts inside its notch */
     s->at[EMBOSS_STEPS_SOCKET_PRESS] = 1700;  /* the pins are through the paper */
+#if EMBOSSER_VERSION >= 3
+    s->press_off = PRESS_OFF;
+#endif
     s->beating = 1;
     s->late_ticks = 20;
     embosser_link_parser_init(&s->back);

@@ -18,6 +18,8 @@ typedef struct desk {
     sim s;
     emboss_station station;
     int stop_down;
+    int hood_up;
+    int relay_sticks; /* the relay pulls in again without Go */
     int relay;
     int down[EMBOSS_BUTTONS];
     int go_at_press; /* Go goes down in the middle of a line, at this press */
@@ -128,7 +130,7 @@ static void desk_tick(sim *s)
         d.down[EMBOSS_BUTTON_GO] = 1;
     }
     /* The relay: Stop breaks it, Go makes it, and then it holds itself. */
-    d.relay = !d.stop_down && (d.relay || d.down[EMBOSS_BUTTON_GO]);
+    d.relay = !d.stop_down && !d.hood_up && (d.relay || d.relay_sticks || d.down[EMBOSS_BUTTON_GO]);
     if ((s->mv > 0) != d.relay) {
         set_power(s, d.relay ? 24000 : 0);
     }
@@ -211,6 +213,9 @@ static void switch_on(void)
     d.s.answer = answer_from_spider;
     d.s.now = 5000u * TICK;
     emboss_station_init(&d.station, &hal);
+#if EMBOSSER_VERSION >= 3
+    d.station.test = EMBOSS_TEST_PASSED; /* test_daily has the real thing */
+#endif
 }
 
 static void make_ready(void)
@@ -621,12 +626,124 @@ static void test_noise(void)
     }
 }
 
+#if EMBOSSER_VERSION >= 3
+static void new_day(void)
+{
+    switch_on();
+    d.station.test = EMBOSS_TEST_HOOD;
+    wait_ms(1000);
+    give("GOOD MORNING");
+}
+
+static void go_and_listen(const char *want, const char *message)
+{
+    watch();
+    tap(EMBOSS_BUTTON_GO);
+    wait_ms(4000);
+    expect_heard(want, message);
+    expect(d.first_move == 0, "and nothing moves");
+}
+
+/* The hood, then Stop. Nothing may move until both have cut the motors' power. */
+static void test_daily(void)
+{
+    int i;
+
+    new_day();
+    expect(strstr(emboss_station_words(&d.station), "Stopped") != NULL, "first it is stopped");
+    go_and_listen("LS", "Go asks for the hood");
+    expect(strstr(emboss_station_words(&d.station), "Lift the hood") != NULL, "in words too");
+    for (i = 0; i < 2; i++) { /* pressing the buttons is no way round it */
+        watch();
+        tap(EMBOSS_BUTTON_PAPER);
+        wait_ms(1500);
+        hold(EMBOSS_BUTTON_INFO);
+        wait_ms(1500);
+        tap(EMBOSS_BUTTON_GO);
+        wait_ms(20000);
+        expect(d.first_move == 0, "no button moves anything before the test");
+    }
+    d.hood_up = 1;
+    wait_ms(1000);
+    d.hood_up = 0;
+    wait_ms(3000);
+    expect(d.s.mv == 0 && state() == BRAILLATRON_JOB_FAULT, "shutting the hood starts nothing");
+    go_and_listen("LSS", "the next Go asks for Stop");
+    expect(strstr(emboss_station_words(&d.station), "Press Stop") != NULL, "in words too");
+    d.stop_down = 1;
+    wait_ms(1000);
+    d.stop_down = 0;
+    wait_ms(3000);
+    expect(d.first_move == 0, "still nothing has moved");
+    go_on();
+    expect_warning("after the test, Go gives the usual warning");
+    expect(state() == BRAILLATRON_JOB_DONE, "and the waiting file prints");
+    expect_page(&d.s, 0, "GOOD MORNING", "correctly");
+
+    /* Later stops the same day are ordinary ones. */
+    d.stop_down = 1;
+    wait_ms(1000);
+    d.stop_down = 0;
+    give("AGAIN");
+    go_on();
+    expect(state() == BRAILLATRON_JOB_DONE, "a later stop does not ask again");
+
+    /* A slow hand: Go is still down when the hood shuts, which the relay allows. */
+    new_day();
+    tap(EMBOSS_BUTTON_GO);
+    wait_ms(3000);
+    d.hood_up = 1;
+    wait_ms(1000);
+    d.down[EMBOSS_BUTTON_GO] = 1;
+    wait_ms(300);
+    d.hood_up = 0;
+    wait_ms(300);
+    d.down[EMBOSS_BUTTON_GO] = 0;
+    wait_ms(1000);
+    expect(d.station.test == EMBOSS_TEST_STOP, "holding Go is not a failed test");
+
+    /* The relay lets the power back by itself. */
+    for (i = 0; i < 2; i++) {
+        new_day();
+        tap(EMBOSS_BUTTON_GO);
+        wait_ms(3000);
+        if (i == 1) {
+            d.hood_up = 1;
+            wait_ms(1000);
+            d.hood_up = 0;
+            wait_ms(1000);
+            tap(EMBOSS_BUTTON_GO);
+            wait_ms(3000);
+        }
+        d.stop_down = 1;
+        wait_ms(1000);
+        d.relay_sticks = 1;
+        d.stop_down = 0;
+        wait_ms(3000);
+        expect(d.station.test == EMBOSS_TEST_FAILED, "power that comes back before Go is caught");
+        expect(strstr(emboss_station_words(&d.station), "Do not use") != NULL, "in plain words");
+        hear_repeats();
+        expect(strncmp(heard(), "LLLL", 4) == 0, "and as a fault");
+        watch();
+        tap(EMBOSS_BUTTON_GO);
+        wait_ms(20000);
+        tap(EMBOSS_BUTTON_PAPER);
+        wait_ms(3000);
+        expect(d.first_move == 0, "and Go does not get past it");
+    }
+}
+#else
+static void test_daily(void)
+{
+}
+#endif
+
 int main(int argc, char **argv)
 {
     static void (*const tests[])(void) = {test_first_page, test_file_before_go, test_stops,
                                           test_go_held,    test_cancel,         test_paper_out,
                                           test_jam,        test_status_page,    test_link,
-                                          test_noise};
+                                          test_noise,      test_daily};
     int only = argc > 1 ? atoi(argv[1]) : -1;
     int i;
 

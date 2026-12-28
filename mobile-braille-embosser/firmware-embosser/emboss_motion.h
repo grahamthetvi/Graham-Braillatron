@@ -31,9 +31,16 @@ extern "C" {
 
 /* Inputs. Each is wired so that a pulled-out plug gives the safe answer. */
 typedef enum emboss_input {
+#if EMBOSSER_VERSION == 2
     EMBOSS_INPUT_WHEEL_A = 0, /* 1 in the notch. Unplugged: 0 */
     EMBOSS_INPUT_WHEEL_B,     /* 1 in the notch. Unplugged: 0 */
     EMBOSS_INPUT_PINS_CLEAR,  /* 1 in the wide notch. Unplugged: 0 */
+#else
+    /* One sensor between the wheels sees either one's magnet. Unplugged: 0 */
+    EMBOSS_INPUT_WHEEL_A = 0,
+    EMBOSS_INPUT_WHEEL_B = 0,
+    EMBOSS_INPUT_PINS_CLEAR, /* 1 while the die is up. Unplugged: 0 */
+#endif
     EMBOSS_INPUT_HOME_SWITCH, /* 1 while the carriage presses it. Unplugged: 1 */
     EMBOSS_INPUT_PAPER,       /* 1 with paper. Unplugged: 0 */
     EMBOSS_INPUTS
@@ -98,6 +105,9 @@ typedef struct emboss_axis_state {
     int watch_level;
     int watch_stops;     /* slow to a stop once it is seen */
     int watch_run;
+#if EMBOSSER_VERSION >= 3
+    int watch_after; /* first wait for the other level to be seen */
+#endif
     int32_t watch_at;    /* where it changed */
     volatile int watch_seen;
     float stop_a;        /* braking for watch_stops */
@@ -119,6 +129,10 @@ typedef struct emboss_homing {
     int32_t wheel_notch_max;
     int32_t press_clear_half; /* the pins are clear this far each side of zero */
     int32_t press_slip;       /* more than this off at the notch edge is a slip */
+#if EMBOSSER_VERSION >= 3
+    int32_t wheel_magnet[2];  /* steps from blank to where wheel A's and B's magnet is seen */
+    int32_t wheel_slip;       /* a magnet further than this from its place is a slip */
+#endif
 } emboss_homing;
 
 extern const emboss_homing emboss_homing_design;
@@ -134,6 +148,9 @@ typedef struct emboss_motion {
     int enabled;
     int bench; /* loose motors: no pins-clear check on moves */
     volatile int guard;        /* something moved while the pins were not clear */
+#if EMBOSSER_VERSION >= 3
+    int32_t wheel_half[2];     /* half the width of each wheel's pulse, in steps */
+#endif
     int press_edge;            /* where the notch ended while homing, in steps */
     int press_turning;
 } emboss_motion;
