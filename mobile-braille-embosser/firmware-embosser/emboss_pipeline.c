@@ -7,7 +7,7 @@
  *
  * Cell n is at carriage X = n x 6000. The right column of cell n is pressed
  * there, together with the left column of cell n - 4, which has just come under
- * wheel A (embosser_head.h has the arithmetic). A newline makes up to four more
+ * wheel A (embosser_head.h has the arithmetic). A newline makes up to eight more
  * stops for the left columns still waiting, then returns the carriage and
  * feeds one line. Stops with nothing to press are skipped.
  *
@@ -146,7 +146,7 @@ static void travel_to(emboss_pipeline *pipeline, int32_t target_x_um)
 }
 
 /* Stop at the current cell: this cell's right column, and the left column that
- * has waited four cells. */
+ * has waited (embosser_head.h). */
 static void stop_and_press(emboss_pipeline *pipeline, uint8_t mask)
 {
     size_t slot = (size_t)pipeline->cell % EMBOSSER_LEFT_DELAY_CELLS;

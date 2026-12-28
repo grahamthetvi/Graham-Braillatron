@@ -34,7 +34,7 @@ Written December 28, 2026, to start the next round of work. Background is in the
 7. **Cut more parts.** Aim for about 50 pieces in steps 3 to 6, and about 215 in all. Look at the 74 screws and nuts first. Don't remove safety parts to get there.
 8. **Lower the risk of a jam.** The press motor could push over 1,000 N near the bottom of its stroke. Limit its current, and look for a way to sense a jam.
 9. **Run a hazard check on the whole machine** once the electronics are drawn. Someone qualified must also check it.
-10. **Update the firmware** for version 3's wheel spacing, head travel, and feed. The numbers are [in the proposal](Version%203%20Proposal.md#what-changes-in-the-firmware). Also: never turn a wheel while the die is down, and halve the feed motor's current when the paper is still.
+10. **Update the firmware** for version 3's wheel spacing, head travel, and feed. The numbers are [in the proposal](Version%203%20Proposal.md#what-changes-in-the-firmware). Also: never turn a wheel while the die is down, and halve the feed motor's current when the paper is still. **Written, and tested only on a simulated machine.** Motor currents, speeds, and sensor angles [still need bench results](../firmware-embosser/README.md#not-measured-for-version-3).
 11. **Write the parts list with real prices,** then the build steps. The $660 total is still a rough estimate.
 12. **Before selling any,** have the college's technology transfer office look at patents.
 

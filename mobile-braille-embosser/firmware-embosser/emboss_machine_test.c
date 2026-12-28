@@ -43,6 +43,9 @@ static void ready(sim *s, void (*speeds)(emboss_machine_config *))
     expect(s->state == BRAILLATRON_JOB_IDLE, "Go makes it ready");
 }
 
+/* One line of paper, rounded down. */
+#define LINE_STEPS (EMBOSSER_VERSION == 2 ? 1007 : 251)
+
 static const char text_line[] = "! /UD5T R1D ! PAGE AL\\D & ?5 WROT\n";
 static const char full_line[] = "=================================\n";
 static char page_text[27 * 34 + 2];
@@ -147,7 +150,7 @@ static double page_at(void (*speeds)(emboss_machine_config *), const char *name)
         emboss_machine_run(&s.machine);
     }
     begin = s.now;
-    while (s.steps[EMBOSS_STEPS_SOCKET_Y] < 27 * 1007 && s.state != BRAILLATRON_JOB_FAULT) {
+    while (s.steps[EMBOSS_STEPS_SOCKET_Y] < 27 * LINE_STEPS && s.state != BRAILLATRON_JOB_FAULT) {
         emboss_machine_run(&s.machine);
     }
     line = (double)(s.now - begin) / TICK / 1e6 / 26;
@@ -165,7 +168,7 @@ static double page_at(void (*speeds)(emboss_machine_config *), const char *name)
         expect((double)s.least_gap[i] > 1e7 / top - 5.0 * (double)s.late_ticks,
                "no motor is stepped too fast");
     }
-    expect(s.at[EMBOSS_STEPS_SOCKET_Y] == llround(279400.0 / 31750.0 * 3200.0),
+    expect(s.at[EMBOSS_STEPS_SOCKET_Y] == llround(279400.0 / EMBOSS_STEPS_Y_ROTATION_UM * 3200.0),
            "a page is exactly 279.4 mm");
     return line;
 }
@@ -176,7 +179,11 @@ static void test_page(void)
     double slow = page_at(emboss_machine_slow, "slow speed");
 
     printf("  a line, over a whole page: %.2f s at design speed, %.2f s at slow speed\n", fast, slow);
+#if EMBOSSER_VERSION == 2
     expect(fast < 5.0, "a line takes under 5 seconds at design speed");
+#else
+    expect(fast < 5.5, "a line takes about 5 seconds at version 2's design speed");
+#endif
 }
 
 /* Stop at 60 moments of a page. Nothing until Go, then the whole page again. */
@@ -208,7 +215,7 @@ static void test_stop(int moment)
     expect(s.done == 1, "the page is finished after Go");
     /* A stop while the paper moves loses the top of the page. That is known. */
     if (!s.feeding_at_stop) {
-        expect_page(&s, s.at[EMBOSS_STEPS_SOCKET_Y] > 40000 ? 1 : 0, page_text,
+        expect_page(&s, s.at[EMBOSS_STEPS_SOCKET_Y] > SECOND_PAGE ? 1 : 0, page_text,
                     "the whole page is printed again");
         expect(s.bad_dots == 0, "and no dot is off its place");
     }
@@ -285,7 +292,8 @@ static void test_sensors(void)
         run_us(&s, 30000000);
         expect(s.fault == BRAILLATRON_PRINT_FAULT_MOTION && !s.enabled,
                "a shorted sensor stops the homing");
-        expect(llabs(s.at[EMBOSS_STEPS_SOCKET_X] - 9000) <= 18800 + 40,
+        expect(llabs(s.at[EMBOSS_STEPS_SOCKET_X] - 9000) <=
+                   s.machine.config.homing.x_travel_um * 2 / 25 + 40,
                "the carriage gives up looking for its switch");
         /* Pulled out in the middle of a line. */
         ready(&s, emboss_machine_design);
@@ -322,6 +330,108 @@ static void test_pins_rise(void)
     expect(s.moved_in_paper <= 3, "and the carriage stops within three steps");
 }
 
+/* The press closes just after a step of each motor in turn, while it is moving. */
+static void test_press_closes(void)
+{
+    static sim s;
+    int socket;
+    int printing;
+
+    for (socket = EMBOSS_STEPS_SOCKET_X; socket <= (int)EMBOSS_STEPS_SOCKET_WHEEL_B; socket++) {
+        for (printing = 0; printing < 2; printing++) {
+            if (socket == EMBOSS_STEPS_SOCKET_Y && !printing) {
+                continue; /* the paper does not move while homing */
+            }
+            ready(&s, emboss_machine_design);
+            s.close_socket = socket;
+            s.close_at = 100;
+            if (printing) {
+                s.close_at = 0;
+                send(&s, full_line);
+                send(&s, text_line);
+                while (s.presses < 3 && s.state != BRAILLATRON_JOB_FAULT) {
+                    emboss_machine_run(&s.machine);
+                }
+                s.close_at = s.steps[socket] + 100;
+            }
+            send(&s, text_line);
+            run_us(&s, 30000000);
+            expect(s.steps[socket] >= s.close_at, "the press did close on a moving motor");
+            expect(s.fault == BRAILLATRON_PRINT_FAULT_MOTION && !s.enabled,
+                   "a press that closes on a moving motor stops the job");
+#if EMBOSSER_VERSION == 2
+            expect(s.moved_in_paper <= 3 * 3, "and each motor stops within three steps");
+#else
+            expect(s.moved_in_paper == 0, "and nothing makes one more step with the die down");
+#endif
+        }
+    }
+}
+
+/* One wrong reading of the press sensor in the middle of a wheel's turn. */
+static void test_press_sensor_blinks(void)
+{
+    static sim s;
+    int64_t steps;
+
+    ready(&s, emboss_machine_design);
+    send(&s, text_line);
+    finish(&s, 1);
+    steps = s.steps[EMBOSS_STEPS_SOCKET_WHEEL_B];
+    ready(&s, emboss_machine_design);
+    s.close_socket = EMBOSS_STEPS_SOCKET_WHEEL_B;
+    s.blink_at = steps - 200;
+    send(&s, text_line);
+    emboss_radio_finish(&s.radio);
+    finish(&s, 1);
+    expect(s.blink == 0 && s.steps[EMBOSS_STEPS_SOCKET_WHEEL_B] == steps,
+           "one wrong reading loses no step");
+    expect(s.done == 1, "and does not stop the job");
+    expect_page(&s, 0, text_line, "and the line is right");
+}
+
+/*
+ * The driver chip lowers its own current, so this can only check what it was
+ * told: how low, and how soon. The sums are from its data sheet, at 12 MHz.
+ */
+static void test_feed_motor_rests(void)
+{
+    static sim s;
+    uint32_t reg;
+    uint32_t hold;
+    uint32_t run;
+    double wait;
+
+    ready(&s, emboss_machine_design);
+    send(&s, page_text);
+    finish(&s, 1);
+    reg = s.driver[EMBOSS_STEPS_SOCKET_Y].reg[0x10];
+    hold = reg & 31u;
+    run = (reg >> 8) & 31u;
+    wait = (s.driver[EMBOSS_STEPS_SOCKET_Y].reg[0x11] + (reg >> 16 & 15u) * (run - hold)) *
+           262144.0 / 12e6;
+    printf("  feed motor: %u mA moving, %u mA still, %.1f s after it stops\n",
+           (unsigned)tmc2209_current_ma((int)run, 110, 1),
+           (unsigned)tmc2209_current_ma((int)hold, 110, 1), wait);
+    expect(2 * (hold + 1) <= run + 1, "the feed motor holds still paper with half the current");
+#if EMBOSSER_VERSION >= 3
+    expect(wait < 1.0, "within a second of stopping");
+#endif
+}
+
+static void test_home_from_the_far_end(void)
+{
+    static sim s;
+
+    ready(&s, emboss_machine_design);
+    s.at[EMBOSS_STEPS_SOCKET_X] = EMBOSSER_CARRIAGE_TRAVEL_UM * 2 / 25;
+    send(&s, text_line);
+    emboss_radio_finish(&s.radio);
+    finish(&s, 1);
+    expect(s.done == 1, "it finds zero from the far end of the rail");
+    expect_page(&s, 0, text_line, "and prints");
+}
+
 static void test_slips(void)
 {
     static sim s;
@@ -338,7 +448,7 @@ static void test_slips(void)
         send(&s, text_line);
         run_us(&s, 20000000);
         expect(s.fault == BRAILLATRON_PRINT_FAULT_MOTION, "a slipped motor stops the job");
-        expect(s.at[EMBOSS_STEPS_SOCKET_Y] < 1007, "before the next line");
+        expect(s.at[EMBOSS_STEPS_SOCKET_Y] < LINE_STEPS, "before the next line");
         press_go(&s);
         run_us(&s, 500000);
         emboss_radio_finish(&s.radio);
@@ -469,7 +579,7 @@ static void test_lost_messages(void)
                 }
             }
             expect(!emboss_radio_busy(&s.radio), "a lost message never hangs the job");
-            printed = s.at[EMBOSS_STEPS_SOCKET_Y] > 40000 ? 1 : 0;
+            printed = s.at[EMBOSS_STEPS_SOCKET_Y] > SECOND_PAGE ? 1 : 0;
             expect_page(&s, printed, three, "and the page is right");
         }
     }
@@ -508,7 +618,8 @@ int main(int argc, char **argv)
         test_stop_early,  test_stop_middle,    test_stop_late,       test_link_unplugged,
         test_sensors,     test_slips,          test_drivers,         test_idle_current,
         test_cancel,      test_too_much,       test_pins_rise,
-        test_lost_messages};
+        test_lost_messages, test_press_closes, test_press_sensor_blinks,
+        test_feed_motor_rests, test_home_from_the_far_end};
     int only = argc > 1 ? atoi(argv[1]) : -1;
     int i;
 

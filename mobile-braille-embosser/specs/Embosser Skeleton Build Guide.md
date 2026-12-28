@@ -303,8 +303,8 @@ There are three versions. **Use them in this order.**
 | `slow` | The embosser at half speed, about 9 seconds a line |
 | `fast` | The embosser at its design speed |
 
-1. On a Linux computer, install `gcc-arm-none-eabi` and `libnewlib-arm-none-eabi`. In `firmware-embosser/`, run `make spider`.
-2. Copy `spider/build/bench/firmware.bin` onto a micro SD card. Keep the name `firmware.bin`.
+1. On a Linux computer, install `gcc-arm-none-eabi` and `libnewlib-arm-none-eabi`. In `firmware-embosser/`, run `make spider EMBOSSER_VERSION=2`. Without that ending you get the program for version 3, which is wrong for this machine.
+2. Copy `spider/build/v2/bench/firmware.bin` onto a micro SD card. Keep the name `firmware.bin`.
 3. With the board off, put the card in the Spider, then power the board. FYSETC says to wait about 30 seconds while the light beside the card blinks.
 4. Join a USB serial adapter to the Raspberry Pi plug, in place of the ESP32-S3. It must be a **3.3 V** one. Connect only TX, RX, and ground, crossed as above.
 5. Open a serial terminal at 115200 baud, type `help`, and press Enter. The answers are plain lines of text, so a screen reader can read them.

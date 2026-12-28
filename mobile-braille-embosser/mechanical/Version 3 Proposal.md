@@ -164,7 +164,7 @@ Most of it carries over. The motor board, the Wi-Fi board, and the order of moto
 | `EMBOSS_STEPS_Y_ROTATION_UM` | 31750 | 127000, because the feed motor drives the shaft directly |
 | Motor currents and timing | For small wheel motors | Set again for the larger ones |
 
-No firmware has been changed yet. Version 2's still matches version 2.
+The [firmware](../firmware-embosser/README.md) now uses the first three. The motor currents and timing are still version 2's, marked as unmeasured, until a bench test gives real ones. It has run only on simulated machines. Version 2's program can still be built, unchanged.
 
 ## Cost
 

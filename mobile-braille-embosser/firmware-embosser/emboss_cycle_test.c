@@ -347,7 +347,12 @@ static void time_line(const char *text, const char *name)
     send_line(&b, text);
     us = b.m.now_us - b.m.first_move_us;
     printf("  %s: %.2f s, %d presses\n", name, (double)us / 1e6, b.m.presses);
+#if EMBOSSER_VERSION == 2
     expect_true(us < 5000000, "a full line takes less than 5 seconds");
+#else
+    /* Four more presses a line than version 2, at version 2's speeds. */
+    expect_true(us < 5500000, "a full line takes about 5 seconds");
+#endif
     expect_clean(&b, name);
     expect_line(&b, 0, text, name);
 }
@@ -476,7 +481,8 @@ static void test_recovery(int how)
     } else if (how == 2) {
         b.m.slip_at = at;
     } else {
-        b.m.wheel_slip_at = at;
+        /* Wheel A first turns once the first cell reaches it. */
+        b.m.wheel_slip_at = at - 5 + EMBOSSER_LEFT_DELAY_CELLS + 1;
     }
     send_line(&b, full);
     expect_true(emboss_pipeline_state(&b.pipeline) == BRAILLATRON_JOB_FAULT, "it stopped");

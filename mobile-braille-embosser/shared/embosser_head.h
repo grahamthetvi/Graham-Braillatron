@@ -9,19 +9,18 @@
  *
  * How the wheels share a line:
  *
- *   Wheel A makes the left column of a cell (dots 1, 2, 3) and sits 13.25 mm
- *   left of the carriage centre. Wheel B makes the right column (dots 4, 5, 6)
- *   and sits 13.25 mm right of it. The carriage prints left to right, so
- *   wheel B reaches each cell first.
+ *   Wheel A makes the left column of a cell (dots 1, 2, 3) and sits half the
+ *   wheel spacing left of the carriage centre. Wheel B makes the right column
+ *   (dots 4, 5, 6) and sits the same distance right of it. The carriage prints
+ *   left to right, so wheel B reaches each cell first.
  *
- *   Wheel spacing          4 x 6.0 + 2.5 = 26.5 mm
- *   Left column belongs    2.5 mm to the left of the right column
- *   Extra carriage travel  26.5 - 2.5 = 24.0 mm, exactly four cells
+ *                          version 3                 version 2
+ *   Wheel spacing          8 x 6.0 + 2.5 = 50.5 mm   4 x 6.0 + 2.5 = 26.5 mm
+ *   Extra carriage travel  50.5 - 2.5 = 48.0 mm      26.5 - 2.5 = 24.0 mm
+ *   Left column waits      exactly 8 cells           exactly 4 cells
  *
- * So the RIGHT column is pressed at once and the LEFT column waits four cells.
- * Because the wait is a whole number of cells, one press at each stop does
- * both wheels. Delaying the right column by 26.5 mm instead puts the two
- * halves of a cell 50.5 mm apart.
+ * So the RIGHT column is pressed at once and the LEFT column waits. Because the
+ * wait is a whole number of cells, one press at each stop does both wheels.
  */
 
 #ifndef BRAILLATRON_EMBOSSER_HEAD_H
@@ -29,8 +28,23 @@
 
 #include "print_contract.h"
 
+/*
+ * Which machine this is built for. Version 3 unless the build says otherwise:
+ * make EMBOSSER_VERSION=2. A program for one must never run on the other.
+ */
+#ifndef EMBOSSER_VERSION
+#define EMBOSSER_VERSION 3
+#endif
+#if EMBOSSER_VERSION != 2 && EMBOSSER_VERSION != 3
+#error "EMBOSSER_VERSION must be 2 or 3"
+#endif
+
 #define EMBOSSER_COLUMN_PITCH_UM     2500
+#if EMBOSSER_VERSION == 2
 #define EMBOSSER_WHEEL_SPACING_UM   26500
+#else
+#define EMBOSSER_WHEEL_SPACING_UM   50500
+#endif
 
 #define EMBOSSER_LEFT_DELAY_UM  (EMBOSSER_WHEEL_SPACING_UM - EMBOSSER_COLUMN_PITCH_UM)
 #define EMBOSSER_LEFT_DELAY_CELLS (EMBOSSER_LEFT_DELAY_UM / BRAILLATRON_CELL_PITCH_UM)
@@ -40,11 +54,16 @@
 #define EMBOSSER_RIGHT_COLUMN(mask) ((uint8_t)(((mask) >> 3) & 0x07u))  /* dots 4, 5, 6 */
 
 /*
- * 33 cells need 32 x 6 + 24 = 216 mm of the 225 mm carriage travel. A 40-cell
- * line would need 258 mm.
+ * Version 3: 33 cells need 32 x 6 + 48 = 240 mm, which is all of this travel.
+ * It is the least that works, so the real rail must allow a little more.
+ * Version 2: 32 x 6 + 24 = 216 mm of 225 mm.
  */
 #define EMBOSSER_LINE_CELLS            33
+#if EMBOSSER_VERSION == 2
 #define EMBOSSER_CARRIAGE_TRAVEL_UM 225000
+#else
+#define EMBOSSER_CARRIAGE_TRAVEL_UM 240000
+#endif
 
 /*
  * 11 in between perforations. That is not a whole number of 10 mm lines, so a

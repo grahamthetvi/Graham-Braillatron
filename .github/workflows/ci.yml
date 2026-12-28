@@ -33,7 +33,9 @@ jobs:
           sudo apt-get install -y gcc-arm-none-eabi libnewlib-arm-none-eabi
 
       - name: Compile the embosser's motor board firmware
-        run: make -C mobile-braille-embosser/firmware-embosser spider
+        run: |
+          make -C mobile-braille-embosser/firmware-embosser spider
+          make -C mobile-braille-embosser/firmware-embosser spider EMBOSSER_VERSION=2
 
   esp32:
     runs-on: ubuntu-latest

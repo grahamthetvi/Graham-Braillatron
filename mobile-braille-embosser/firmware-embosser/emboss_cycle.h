@@ -3,6 +3,9 @@
  * sensors. It sits between emboss_pipeline (what to press) and the board's step
  * pulses (not written yet). Host-testable: no STM32 HAL, no ESP-IDF.
  *
+ * "The pins are clear" means that the press is out of the way. In version 2 the
+ * pins rise into the paper. In version 3 the die comes down onto them.
+ *
  * One stop:
  *
  *   pins clear            carriage and both wheels start together, and the
@@ -91,6 +94,7 @@ typedef struct emboss_cycle_timing {
  * Design figures for a 24 V supply, a 40 mm carriage motor, and a 1.25 kg head.
  * They come from mechanical/analysis/head_analysis.py, not from a machine.
  * Start slower than this on the bench.
+ * That was version 2. None of them has been worked out or measured for version 3.
  */
 extern const emboss_cycle_timing emboss_cycle_design;
 

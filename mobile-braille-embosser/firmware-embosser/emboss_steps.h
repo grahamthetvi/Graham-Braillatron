@@ -32,7 +32,11 @@ extern "C" {
 #define EMBOSS_STEPS_FULL_STEPS_PER_REV 200u
 #define EMBOSS_STEPS_MICROSTEPS 16u
 #define EMBOSS_STEPS_X_ROTATION_UM 40000u
+#if EMBOSSER_VERSION == 2
 #define EMBOSS_STEPS_Y_ROTATION_UM 31750u /* from the 3D model; measure it */
+#else
+#define EMBOSS_STEPS_Y_ROTATION_UM 127000u /* the motor drives the shaft directly; UNMEASURED */
+#endif
 
 #define EMBOSS_STEPS_FACES 8
 #define EMBOSS_STEPS_PER_FACE \
@@ -49,7 +53,7 @@ typedef struct emboss_axis_drive {
 /*
  * Travel is added up in micrometres and the step target is worked out from the
  * total, so a line that is not a whole number of steps never builds up an
- * error. 10 mm on the tractor is 1007.87 steps.
+ * error. 10 mm on the tractor is 251.97 steps, or 1007.87 on version 2.
  */
 typedef struct emboss_axis {
     emboss_axis_drive drive;
