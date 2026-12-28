@@ -39,7 +39,8 @@ Written December 28, 2026, to start the next round of work. Background is in the
    - [ ] Have someone qualified check the plan before any power goes on.
 5. **Sensors.** [What they are and where they sit](Version%203%20Proposal.md#the-sensors).
    - [x] Place them, with their wires: head start, both wheels' start, die up, and paper edge.
-   - [ ] Measure a long motor's shaft. It must be 5 mm wide with a flat, and 24 mm long.
+   - [x] Find the long motors' shaft length. The seller's drawing says 23 mm, which fits.
+   - [ ] Measure a long motor's body. The drawing says 40 mm, but they were sold as 59 mm. [Why it matters](Version%203%20Proposal.md#the-motors).
    - [ ] Measure the slot sensor before printing the left side plate. The depth of its slot and the height of its light are guesses.
    - [ ] On the bench, check that the wheel sensor isn't upset by the motors' own magnetism.
    - [ ] On the machine, check that "die is up" goes away before the die touches the paper.
@@ -47,10 +48,13 @@ Written December 28, 2026, to start the next round of work. Background is in the
    - [x] Draw Stop, Info, Paper, and Go, with braille and print labels. The panel is the top of the electronics box.
    - [ ] Print one label and read it by touch. The dots print on an upright wall, so they may come out rough.
 7. **Cut more parts.** Aim for about 215 in all. The machine is at 205, so the goal is met. Look at the 80 screws and nuts next. The three small parts that tell the program whether the motors have power might go too, if the motor drivers can report it. Don't remove safety parts to get there.
-8. **Lower the risk of a jam.** The press motor could push over 1,000 N near the bottom of its stroke. The longer motor pushes about 20% harder at the same current. Limit its current, and look for a way to sense a jam.
-9. **Run a hazard check on the whole machine.** Everything is drawn now. The last check didn't cover the electronics box, the wiring, or the sensors. Someone qualified must also check it.
-10. **Update the firmware** for version 3's wheel spacing, head travel, and feed. The numbers are [in the proposal](Version%203%20Proposal.md#what-changes-in-the-firmware). Also: find both wheels' start with the one shared sensor, read "die is up" from the new sensor, never turn a wheel while the die is down, and halve the feed motor's current when the paper is still. The V3.0 motor board keeps the same chip pins, but its drivers' logic runs on 5 V, so check the pull-ups in `board.c`.
-11. **Write the parts list with real prices,** then the build steps. The $630 total is still a rough estimate.
+8. **Lower the risk of a jam.** The press motor could push over 1,000 N near the bottom of its stroke. The longer motor pushes about 20% harder at the same current. The second hazard check worked it out with the parts bending, and estimated about 370 N at the planned 1.05 A. Limit its current in the program, and look for a way to sense a jam.
+9. **Run a hazard check on the whole machine.** [What it found](Version%203%20Proposal.md#safety).
+   - [x] Check the whole drawing with a fresh reviewer, and change what it found.
+   - [ ] Decide whether the hood needs a [real interlock switch](Version%203%20Wiring%20Plan.md#a-choice-for-whoever-checks-this-a-real-interlock-switch).
+   - [ ] Have someone qualified in electrical and machine safety check the design, and the finished machine before its first power.
+10. **Update the firmware** for version 3's wheel spacing, head travel, and feed. The numbers are [in the proposal](Version%203%20Proposal.md#what-changes-in-the-firmware). Also: find both wheels' start with the one shared sensor, read "die is up" from the new sensor, never turn a wheel while the die is down, and halve the feed motor's current when the paper is still. The V3.0 motor board keeps the same chip pins, but its drivers' logic runs on 5 V, so check the pull-ups in `board.c`. From the hazard check: ask for the daily hood and Stop test and refuse to print until the motors' power has gone away both times, pull the "motors have power" pin down for a moment before each reading, and cap the press motor's current.
+11. **Write the parts list with real prices,** then the build steps. They must say to pause the wheels' print for the magnets, and to glue and tug-test all 24 pins. The $630 total is still a rough estimate.
 12. **Before selling any,** have the college's technology transfer office look at patents.
 
 ## Prices still needed from the project lead

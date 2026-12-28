@@ -216,7 +216,14 @@ The project lead owns three long NEMA 17 motors (BESJMYT, 59 mm, 2.1 A) and six 
 
 Keep them for something else. The small test kit doesn't need a motor.
 
-**Before building, measure one long motor.** The seller doesn't list the shaft's length. The wheels need a shaft **24 mm long, 5 mm wide, with a flat**. If it's under 22 mm, use the long motors only on the press, and buy two more 40 mm ones for the wheels. Also check which wires belong together, because colors vary.
+**The shaft fits, going by the seller's drawing** (from the project lead, December 28, 2026). It is 23 mm long, give or take 0.5, and 5 mm wide with a flat. That still reaches right through each wheel's far bearing.
+
+**Before building, measure one motor's body.** The same drawing shows a body 40 mm long, but the motors were sold as 59 mm. It may be a drawing of a shorter motor.
+
+| If the body is | Then |
+| --- | --- |
+| 59 mm | Everything here stands. Check the shaft with a ruler too, because the drawing may be of another motor |
+| 40 mm | They still fit, but they are probably weaker than the listing says. The press goes back to about 1.6 times the push it needs |
 
 The two long motors make the moving head about 0.4 kg heavier. That costs about 0.2 seconds a line.
 
@@ -236,10 +243,10 @@ A fifth signal tells the program whether the motors have power. It comes from th
 - **One sensor for two wheels** saves a sensor, a cable, and a socket. When both wheels rest on a pattern, it reads nothing.
 - **A loose wire is meant to stop the machine.** With the press sensor unplugged, the die never reads "up", so nothing may move. With the paper sensor unplugged, it reads "no paper".
 - **Magnets go in with the south pole facing out.** The sensor doesn't see the other pole. Test each one against a sensor before gluing it.
-- **Small magnets are dangerous if swallowed.** Glue all three in, count the spares, and keep them away from children.
+- **Small magnets are dangerous if swallowed.** Two can pull together through the gut. Each wheel's magnet is now sealed inside the plastic: pause the print at 7.1 mm, check which way the south pole faces, drop it in with a dot of glue, and carry on. The push rod's magnet is glued, and the side plate is too close for it to come out. Buy exactly three, and lock up any spares.
 - **Print the head in a dark or solid color.** The sensor's light might pass through a thin, pale finger.
 
-By calculation, the wheel sensor gets 28 to 38 mT, and it needs 20. The press sensor lets go after the push rod drops 0.6 to 1.4 mm, and the die meets the paper at 1.3 mm. That second one is close, so it must be tried and adjusted on the real machine. The sums are in [`analysis/v3_sensor_check.py`](analysis/v3_sensor_check.py). They leave out stray magnetism from the motors, which nobody has measured.
+By calculation, the wheel sensor gets 24 to 33 mT, and it needs 20. The press sensor lets go after the push rod drops 0.6 to 1.4 mm, and the die meets the paper at 1.3 mm. That second one is close, so it must be tried and adjusted on the real machine. The sums are in [`analysis/v3_sensor_check.py`](analysis/v3_sensor_check.py). They leave out stray magnetism from the motors, which nobody has measured.
 
 **Checked by computer only.** The head, wheels, and hood still clear everything as they move, with the finger inside the slot sensor. Every strength test was run again and passes. The closest are the very hard slap, at 1.51 against a target of 1.5, and the head, which bends 0.096 mm against a limit of 0.1.
 
@@ -263,17 +270,33 @@ The die bar presses with about 240 N, which is about 54 lb. It could crush or pi
 
 - **Hood.** It is meant to cover the bar, arms, rods, shaft, and feed pins whenever the motors have power. The gap where the paper passes is drawn at 3.5 mm or less.
 - **Two hood switches, one at each end,** wired one after the other. Opening the hood is meant to cut the motors' power through the same relay as the red stop button, with no program involved. Each switch is set with a small screw, and both must be set and tested on the real machine.
-- **Loading paper.** Paper goes on the pins with the hood open and the motors off. The closed hood holds it there.
+- **Loading paper.** Press Stop, then open the hood. Paper goes on the pins with the hood open and the motors off. The closed hood holds it there.
 - **Four heat switches,** normally closed, about 65 °C, on the feed, press, belt, and head motors. They are wired in the same chain, so heat is meant to cut the power even if the program stops working.
 - **Cover on the feed motor.** It sits where a left hand goes, and could get hot enough to burn. The electronics box now covers it. The program should also halve its current when the paper isn't moving.
 - **Power.** The red stop button, fuse, ground wires, and sealed, listed 24 V desktop supply stay as they are in version 2. Never use an open supply with bare mains screws. The electronics box must be flame-retardant plastic.
 - Pins are covered by the lift plate whenever the die is up.
 
-**A hazard check was done on the drawing on December 27, 2026.** It found a bare hot motor, open feed pins, too few heat switches, one touchy hood switch, and die wires with almost nothing holding them. The drawing was changed for each one. That check can miss things. It could not cover the electronics box or wiring, because they weren't drawn yet. Those and the sensors are drawn now, so another check is due. It also left these open:
+**A hazard check was done on the drawing on December 27, 2026.** It found a bare hot motor, open feed pins, too few heat switches, one touchy hood switch, and die wires with almost nothing holding them. The drawing was changed for each one. That check can miss things. It could not cover the electronics box or wiring, because they weren't drawn yet. 
 
-- The press motor can push far harder than 240 N into a jam, perhaps over 1,000 N near the bottom of its stroke. The longer motor pushes about 20% harder than the first choice at the same 1.05 A. At about 0.87 A it pushes the same. Set its current no higher than it needs.
+**A second check was done on December 28, 2026,** on the whole drawing, with the box, wiring, and sensors. A fresh reviewer did it, working only from the files. It can miss things too.
+
+| What it found | What changed |
+| --- | --- |
+| Two rubbed-through wires, or stuck hood switches, could leave the press powered with the hood open. Testing only Stop wouldn't show it | A daily test of the hood as well as Stop, a monthly test of each switch, and a request that the program insist on the daily one. [The steps](Version%203%20Wiring%20Plan.md#every-day-and-every-month). **The weakness itself is still there** |
+| The first power-up steps were version 2's, for guards that this machine doesn't have | Version 3 has [its own steps](Version%203%20Wiring%20Plan.md#first-power) |
+| Only glue held the magnets in the spinning wheels | They are sealed inside the plastic |
+| "Motors have power" could read wrong if its plug came off | A rule for the program. It isn't written yet |
+| A bare diode lead was drawn 0.5 mm from a live wire | Moved to about 3.5 mm away, and it must be covered |
+| No step checked the supply's + and − | Now the first check |
+| Nothing said what holds the 24 pins in the wheels | Glue each one, then tug it with pliers. One that slid out could jam a wheel |
+
+These are still open:
+
+- **The hood's two switches can both fail the same way.** Whoever checks the design should decide whether it needs a [real interlock switch](Version%203%20Wiring%20Plan.md#a-choice-for-whoever-checks-this-a-real-interlock-switch).
+
+- The press motor can push far harder than 240 N into a jam, perhaps over 1,000 N near the bottom of its stroke. The longer motor pushes about 20% harder than the first choice at the same 1.05 A. At about 0.87 A it pushes the same. Set its current no higher than it needs. The second reviewer allowed for how much the parts bend, and estimated about 370 N at 1.05 A, or 620 N if the current were wrongly set to 2.1 A. The parts were tested at 240 N, with room to spare for about 600.
 - Nobody has measured temperatures, airflow, or noise.
-- Three small magnets were added after that check. They are a swallowing hazard.
+- With the shaking buzzer left out, a deaf-blind person gets no warning before the machine moves. That makes the hood's cut-off matter more.
 - Cutting music wire throws sharp ends. Wear eye protection.
 
 Someone qualified must check the design before anyone uses it.

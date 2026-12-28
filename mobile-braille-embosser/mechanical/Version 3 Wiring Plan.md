@@ -36,7 +36,15 @@ All of it is 18 AWG silicone wire. Each wire has its own braided sleeve. The cut
 
 **Hood switches** use the common and **normally open** contacts, because a shut hood holds them pressed. **Heat switches and Stop** use normally closed contacts.
 
-**The pair to watch is W0 and W8,** both inside the box. If they touched, every switch would be skipped, Stop included. They are drawn 10 mm apart. Sleeve them, tie each one down separately, and test Stop every day.
+**Three pairs to watch,** all inside the box. Sleeve all four wires. Tie each one down separately, close to Stop's contacts.
+
+| If these touched | What would stop working | Drawn apart by |
+| --- | --- | --- |
+| W0 and W8 | Everything, Stop included | 9.6 mm |
+| W1 and W8 | The hood switches and all four heat switches. **Stop would still seem fine** | 11.5 mm |
+| W0 and W7 | The same | 12.6 mm |
+
+So testing Stop alone isn't enough. [Test the hood every day too](#every-day-and-every-month).
 
 ## The relay
 
@@ -55,6 +63,8 @@ All of it is 18 AWG silicone wire. Each wire has its own braided sleeve. The cut
 - Use right-angle push-on connectors. There is about 10 mm to the lid.
 - **Schottky diode:** 10SQ050 or similar, stripe toward the board. It gets warm. Hang it in the wire, 10 mm from plastic and other wires.
 - **Surge diode:** 5KP24A across PWR IN, stripe to +.
+- **Cover both bare leads of the 1N4007** with heat-shrink, right up to its body. One lead is ground, and W8 passes 3 to 4 mm away.
+- **The surge when Go is pressed.** The motor board's capacitors fill all at once, through the ring and the relay. Nobody has measured it. The hood switches are already closed by then, which is easier on them than closing onto it. If it measures over 15 A, add an inrush limiter in the wire after the relay. That would be one more part.
 
 ## Everything else
 
@@ -70,6 +80,9 @@ All of it is 18 AWG silicone wire. Each wire has its own braided sleeve. The cut
 | 5 V, buttons, beeper, and the link between the boards | | Stay in the box. Not drawn | See below |
 
 - **Sleeve the head's cable loosely, and use bare silicone wires, not a jacketed cable.** It flexes on every line. It needs **228 mm** between the tie on the head and the tie on the floor. The bend is about 29 mm in radius. Shorter would pull at the far left.
+- **The three motors already owned** come with leads about 1 m long, in stiff 24 AWG wire. That reaches the box from the press without a joint, at about 650 mm. For the two on the head, cut the leads short at the ledge and join them to silicone wire there, because stiff wire tires when it bends on every line.
+- **Their colors, from the seller's drawing:** black and green are one coil, and red and blue are the other. Keep each pair side by side in the board's plug. Check with a meter: the two wires of a coil beep to each other, and to nothing else.
+- **Their plugs don't lock.** Fit the plugs that the motor board's sockets are made for.
 - **The model doesn't show that loop moving.** By calculation it stays 36 mm clear of the left plate. At the far right about 120 mm of it hangs loose above the floor, so watch it there by hand before any power.
 - **The fan is now a 5 V one.** It runs whenever the machine is on, so it keeps cooling after Stop or a heat trip, and it needs no program. Its airflow hasn't been checked against the heat estimate.
 - **Ground each metal part that wires run past.** A chafed + wire should then blow a fuse and not go unnoticed. Put each ring terminal under one of the motor's own back screws.
@@ -105,7 +118,7 @@ Four of the same five-way kind.
 
 ## The sensors
 
-What they are and where they sit is in [the proposal](Version%203%20Proposal.md#the-sensors). Use thin silicone wire, 26 to 28 AWG. Each sensor pulls its signal wire down to ground, and the board's own pull-up holds it high the rest of the time.
+What they are and where they sit is in [the proposal](Version%203%20Proposal.md#the-sensors). Use thin silicone wire, 26 to 28 AWG. Each sensor pulls its signal wire down to ground, and the board's own pull-up holds it high the rest of the time. "Motors have power" is the exception: the board measures its voltage.
 
 | Signal | V3.0 socket | Supply | Low means | Unplugged reads as |
 | --- | --- | --- | --- | --- |
@@ -118,6 +131,7 @@ What they are and where they sit is in [the proposal](Version%203%20Proposal.md#
 
 - **The two lights share one resistor.** Y-MAX 5 V goes to a 180 Ω resistor, then the paper sensor's light, then the head-start sensor's light, then ground. That is about 14 mA. Put the resistor at the board's end of the wire.
 - **Never connect 5 V to a signal wire.**
+- **"Motors have power" needs care in the program.** That pin is read as a voltage and has no pull-up. If the plug came off, it would float, and could read as anything. Before each reading, the program should set the pin to pull down for a moment, then measure. Unplugged then reads as "no power". Test it with the plug out.
 - **Magnetic sensors:** Allegro A1122LUA-T. Its marked face looks at the magnet, and the magnet's south pole looks back. Leg 1 is supply, leg 2 is ground, and leg 3 is signal. The data sheet shows which end leg 1 is.
 - **Motor supply signal:** motor board PWR IN + through 75 kΩ to X-MAX's signal, with 10 kΩ and a 100 nF capacitor from the signal to ground. Take the + from the board's side of the Schottky diode. Cover the 75 kΩ resistor's whole length, because one end is at 24 V.
 - **Cover every bare leg with heat-shrink.** The head-start and press sensors' legs come out inside the electronics box.
@@ -127,14 +141,14 @@ What they are and where they sit is in [the proposal](Version%203%20Proposal.md#
 
 | Part | Count | What to look for |
 | --- | --- | --- |
-| Hood switch | 2 (already counted) | Omron SS-10GL or SS-5GL. Its data sheet gives 4 A, or 3 A for motors, at 30 V DC |
+| Hood switch | 2 (already counted) | Omron **SS-10GL**. Not the SS-5GL, which stands less surge: 10 A, not 15 A. Its data sheet gives 4 A, or 3 A for motors, at 30 V DC |
 | Heat switch | 4 (already counted) | KSD9700, 65 °C, normally closed, in an **insulated** case. Buy one whose data sheet gives a **DC** rating. One maker's sheet says 10 A at 24 V DC. Many list only AC |
 | Small fuse holder | 1 | Inline, with a 1 A slow fuse, 32 V DC or more |
 | Diodes | 3 | 1N4007, 10SQ050, 5KP24A |
 | Five-way lever connector | 3 more, 4 in all | WAGO 221-415 or similar |
 
 | Magnetic sensor | 2 | Allegro A1122LUA-T, the kind with three legs |
-| Small magnet | 3 | 6 × 3 mm disc, N35 |
+| Small magnet | 3 | 6 × 3 mm disc, N35. Buy no spares, or lock them up |
 | Slot sensor | 1 | Vishay TCST1103 |
 | Reflecting sensor | 1 | Vishay TCRT5000 |
 | Resistors | 3 | 180 Ω, 10 kΩ, 75 kΩ |
@@ -154,7 +168,9 @@ Every tie point, groove, and channel is printed into parts that were already the
 
 ## Checks before power
 
-Unplug the supply. Use a multimeter that beeps.
+First, before anything is connected, plug the supply into the wall on its own and measure it. It should read 23 to 25 V, with + on the pin that the inlet expects. If + and − are swapped, don't use it.
+
+Then unplug the supply. Use a multimeter that beeps.
 
 1. Fit both fuses, turn the power switch on, shut the hood, and release Stop. Inlet + to W8 should beep.
 2. Open each of these alone, and check that it goes quiet: Stop, the hood, and one lead of each heat switch.
@@ -166,7 +182,45 @@ Unplug the supply. Use a multimeter that beeps.
 8. Minus should beep to every grounded metal part. No + point should beep steadily to minus.
 9. The 5 V side should never beep to inlet + or PWR IN +.
 
-Then follow version 2's [first power steps](../specs/Embosser%20Skeleton%20Build%20Guide.md#part-5-electrical-checks-before-power), with both boards unplugged. **Every day after that,** press Stop once while the machine is ready, and check that the motors stay off until Go is pressed.
+10. **Set the hood switches.** Each hood peg has a screw at its tip, reached with the hood open. Turn it out a little, shut the hood, and listen. Repeat until the switch just clicks as the hood shuts, then turn it out one more half turn. Now lift the hood slowly. Each switch should click open **before a 6 mm drill bit fits between the hood and the table.** Test each side alone.
+
+## First power
+
+**Unplug both boards from everything,** and keep hands out of the machine. These steps are version 3's own. Don't use version 2's, because it has different guards.
+
+1. Fit both fuses, shut the hood, press Stop, and plug in.
+2. Check for 5.0 to 5.1 V at the converter's output.
+3. Release Stop. The wire to PWR IN + should stay at 0 V.
+4. Press Go. That wire should read about 24 V and stay there.
+5. Do each of these in turn. The wire should drop to 0 V, stay there after you put things back, and come on again only when you press Go.
+   - Press Stop.
+   - Lift the hood just enough for the 6 mm drill bit.
+   - Lift the hood fully.
+   - Turn the power switch off and on.
+6. **Prove each hood switch alone.** Lift the hood and hold one switch's lever down with a pencil. Press Go. The wire should stay at 0 V. Then do the other side.
+7. Pull one lead off each heat switch in turn, with the power off each time. Go should do nothing.
+
+If any step fails, unplug the machine and find out why before you go on.
+
+## Every day, and every month
+
+- **Every time you open the hood:** press Stop first. The hood switches are the backup, not the off switch.
+- **Every day, first thing:** with the machine ready and still, lift the hood. The motors should lose power, and stay off after it shuts, until you press Go. Then do the same with Stop. If either fails, unplug the machine and don't use it.
+- **The program should ask for that test** each time the machine is switched on, watch the motors' power go away, and refuse to print until it has. Then nobody has to remember it. The program can't be the only check, because it relies on one signal wire.
+- **Every month:** with the machine unplugged, repeat check 3 above, one hood switch at a time. The daily test can't find a single stuck switch, because the other one still works.
+
+## A choice for whoever checks this: a real interlock switch
+
+Both hood switches open by their own small springs. If a contact welds shut or a spring breaks, that switch stays on. Machines sold to the public often use an **interlock switch** instead. A key on the hood pulls its contacts apart by force, and a pencil can't easily fool it.
+
+| | Two snap switches, as drawn | One interlock switch, such as the IDEC HS6B |
+| --- | --- | --- |
+| Pieces | 8, with their screws | About 6 |
+| Cost | A few dollars | Roughly $80, from one shop's price in the UK, plus its key |
+| Current it can switch | 3 A | 2.3 A at 30 V DC, so the motors' currents would need a lower limit |
+| Size | 20 × 10 × 6 mm | 78 × 30 × 15 mm. A place for it hasn't been found |
+
+It isn't drawn. It is the change most worth making before children use the machine.
 
 ## Still open
 
@@ -174,4 +228,4 @@ Then follow version 2's [first power steps](../specs/Embosser%20Skeleton%20Build
 - Real current, real temperatures, and how long the head's loop lasts.
 - Where the screws are on Stop's contact blocks. The drawing guesses.
 - The V3.0 feeds its drivers' logic 5 V. The program turns on a pull-up on those pins, which needs checking before the board is used.
-- A full hazard check of the finished drawing.
+- Whether to use an interlock switch on the hood.
