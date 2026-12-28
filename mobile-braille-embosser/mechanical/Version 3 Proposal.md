@@ -37,7 +37,7 @@ This is everything that rides on the carriage.
 | Printed wheel | 2 | Eight sides, one for each pattern of three dots |
 | Pin | 24 | A loose steel roller from a needle bearing. Drawn as 1.5 × 19.5 mm, but [1.5 × 19.8 mm is the size sold](#pins-you-can-buy-in-the-us). Its rounded end is the dot maker |
 | Steel shaft collar | 2 | Sits inside the wheel. The pins stand on it, so they can't sink into plastic |
-| Motor, NEMA 17 | 2 | The wheel goes straight on its shaft. No belt, no pulleys |
+| Motor, NEMA 17, 59 mm long | 2 | The wheel goes straight on its shaft. No belt, no pulleys |
 | Small bearing | 2 | Holds the far end of each motor shaft |
 | Stop screw | 4 | The lift plate comes to rest here under the die. Turn it to change the dot height |
 | Printed lift plate, with springs and screws | 1 plate | Keeps the paper just above the pins, peels it off after each press, and covers the pins |
@@ -75,9 +75,9 @@ This is the part we had never settled. The answer proposed here is **four straig
 | How much shallower is a full cell than a single dot? | About 0.21 mm, 44% of a dot | About 0.03 mm, 6% of a dot |
 | Custom metal parts | 2 | 0 |
 | Belts | 4 | 1 |
-| Motor sizes | 2 | 1. All five motors are the same |
+| Motor sizes | 2 | 2. Three long ones the project lead already owns, and two shorter ones. All are NEMA 17 |
 | Motors on the moving carriage | 3 | 2 |
-| Time to print a line, at 10 to 12 presses a second | About 4.5 s | About 5 s. With one wheel, 7 to 8 s |
+| Time to print a line, at 10 to 12 presses a second | About 4.5 s | About 5 to 5.5 s. With one wheel, 7 to 8 s |
 
 - The first row is the important one. The press squeezes the head against its own stops, so bending in the bar, arms, and side plates should no longer change the dots.
 - The die presses with about 240 N (*assumed*: six dots at 30 N each, and a third more).
@@ -86,7 +86,7 @@ This is the part we had never settled. The answer proposed here is **four straig
 
 ## How many parts
 
-The version 3 model has **194 pieces**, counting the electronics box, control panel, and wiring parts. The wires themselves aren't counted. The whole of version 2 was 419. The table compares the areas that both models have drawn the same way, before the electronics box was added.
+The version 3 machine has **205 pieces**, counting the electronics box, control panel, wiring parts, and sensors. The wires themselves aren't counted. The whole of version 2 was 419. The table compares the areas that both models have drawn the same way, before the electronics box was added.
 
 | Group | Version 2 | Version 3 |
 | --- | --- | --- |
@@ -97,7 +97,7 @@ The version 3 model has **194 pieces**, counting the electronics box, control pa
 | Shared screws, nuts, and washers | 66 | Counted above |
 | **Total before the electronics box** | **328** | **165** |
 
-The electronics box and control panel add 25 pieces. They also replace the feed motor's cover and its two screws, so the total goes up by 22, to 187. The wiring adds 7: three diodes, a small fuse holder, and three connectors. That makes 194.
+The electronics box and control panel add 25 pieces. They also replace the feed motor's cover and its two screws, so the total goes up by 22, to 187. The wiring adds 7: three diodes, a small fuse holder, and three connectors. That makes 194. The sensors add 11, which makes 205: four sensors, three small magnets, and four tiny electronic parts that aren't drawn.
 
 - **Screws, nuts, and washers:** 80, down from 174 in the whole of version 2.
 - **Printed parts:** 22 pieces of 15 kinds, about 2.7 kg of PETG plus supports. Version 2 had 58 kinds.
@@ -106,7 +106,7 @@ The electronics box and control panel add 25 pieces. They also replace the feed 
 
 **Be fair to version 2:** the head and press together only drop from about 103 pieces, with their motor screws, to 93. Most of the saving is in the frame, covers, and guards. What the new head really buys is no custom metal, three belts fewer, a lighter carriage, and dots that no longer depend on a stiff frame.
 
-**Not drawn yet:** the sensors. The target for the whole machine is about 215, which leaves about 21 pieces for them. That would make version 3 roughly half of version 2.
+**That is 10 under the target of about 215,** and just under half of version 2's 419.
 
 **Why not fewer?** The first drawing had 153 pieces. A hazard check then added 12: a cover for the paper motor (now the electronics box), four heat switches, a second hood switch, and their screws. They are listed under [Safety](#safety) and should not be left out.
 
@@ -117,7 +117,7 @@ The head is only part of the problem. Of version 2's 419 pieces, 174 are screws,
 - **One hood instead of many guards.** One hood covers the die bar, with two cut-off switches. It also covers the feed pins and holds the paper on them. Version 2 had two feed covers, two windows, and four switches.
 - **One kind of screw.** M3 wherever possible, with few lengths. Snap fits and slots for anything that carries no load.
 - **Wire channels printed into the base,** in place of 29 separate clips, bars, and mounts. See [the wiring](#the-wiring).
-- **One fan, not two.** The wheel motors should run cool enough without one. The press and carriage motors come out near 73 °C, so they still need air.
+- **One fan, not two.** The wheel motors should run cool enough without one, at about 48 °C. The press and belt motors would reach about 67 and 88 °C, so they need its air.
 - **No easel.** Pages come out flat at the back.
 - **A plainer control panel.** Stop, Info, Paper, and Go stay. The shaking pulse pad behind Go was 14 pieces, and it's left out for now. It told a deaf-blind user what the machine was doing, so that user gets no signal from the machine until something replaces it.
 
@@ -145,8 +145,8 @@ One printed box on the left side does three jobs. It holds the electronics, it c
 | A slap on Stop, 150 N (34 lb) | 5.0 times the strength needed. Bends 0.4 mm | 3 times, 0.5 mm |
 | A very hard slap on Stop, 500 N (112 lb) | 1.51 times. Bends 1.3 mm | 1.5 times, 2 mm |
 | Lifting the whole machine by the box, 80 N (18 lb) | 2.7 times. Bends 1.3 mm | 2 times, 2 mm |
-| The side plate behind the box, in the 150 N slap | 4.3 times. Bends 0.4 mm | 3 times, 1 mm |
-| The side plate with the box's weight, pressing dots for 4 days at 50 °C | 3.2 times. Bends 0.28 mm | 2.5 times, 0.3 mm |
+| The side plate behind the box, in the 150 N slap | 4.5 times. Bends 0.4 mm | 3 times, 1 mm |
+| The side plate with the box's weight, pressing dots for 4 days at 50 °C | 3.2 times. Bends 0.29 mm | 2.5 times, 0.3 mm |
 
 - These are estimates for well-made prints. They leave out the lid, repeated slaps, and heat in the box. A poorly printed box could break at about half of the very hard slap.
 - Stop sits outside the machine's feet. By hand calculation, a push over about 120 N (27 lb) tips the machine. The box's flat bottom is 0.8 mm above the table to catch it.
@@ -180,7 +180,7 @@ Some sizes came from data sheets, and some are guesses. Buy these parts first an
 | --- | --- | --- |
 | **PETG** | The machine's printed parts | The strength checks were done for PETG at up to 50 °C |
 | **PETG rated UL 94 V-0** | The electronics box and its lid, about 550 g | It holds the power wiring, and covers a hot motor. One 1 kg spool is enough |
-| SUNLU PLA+ 2.0 | The test kit and trial fits, at room temperature | It softens at about 54 °C, and the motors may reach 73 °C. It isn't flame-rated. The kit's strength tests, run again with ordinary PLA, came out at 2.8 to 3.5 times |
+| SUNLU PLA+ 2.0 | The test kit and trial fits, at room temperature | It softens at about 54 °C, and a motor without the fan's air may pass 80 °C. It isn't flame-rated. The kit's strength tests, run again with ordinary PLA, came out at 2.8 to 3.5 times |
 | Kexcelled flame-retardant PLA | Not in the machine | It softens at about 60 °C, and layers hold together only about half as well as the plastic itself. The seller says V-0, but the maker's data sheet shows no flame test |
 
 ## The wiring
@@ -196,6 +196,52 @@ The [wiring plan](Version%203%20Wiring%20Plan.md) lists every wire, connection, 
 Drawing it found one real clash. The left hood switch's wires would have rubbed on the paper feed's turning hub, so they now leave through the bottom of their trough.
 
 **Checked by computer only.** No drawn cable cuts into another part, and the head, wheels, and hood still clear everything as they move. The head's cable loop isn't in that check, because the drawing can't bend it. The new channels need no print supports, though the two body halves still need a few in the same places as before. Every strength test was run again and still passes. The closest is the very hard slap, at 1.51 against a target of 1.5.
+
+## The motors
+
+The project lead owns three long NEMA 17 motors (BESJMYT, 59 mm, 2.1 A) and six small NEMA 14 motors (STEPPERONLINE, 26 mm, 0.4 A). The machine needs five motors. **Use the three long ones, and buy two 40 mm NEMA 17s, about $18.** That saves about $28.
+
+| Job | Motor | Drive current to start with | Why |
+| --- | --- | --- | --- |
+| Press | Long, owned | 1.05 A | About 1.95 times the push it needs, up from 1.6. Runs cooler too |
+| Both wheels | Long, owned | 0.6 A | Hold the wheels about 1.6 times as hard as the 40 mm motors, and run slightly cooler |
+| Belt | 40 mm, to buy | 0.85 A | A long one would stick out through the back wall |
+| Paper feed | 40 mm, to buy | 0.85 A | A long one leaves only 4 mm to the electronics box's lid, where a cut-off wire runs |
+
+**Why not the small ones?** They would work, but poorly:
+
+- **On the wheels,** they get hot. At a current that keeps them cool enough, they hold only about a fifth as hard as the long ones, so dots could shift.
+- **On the belt,** a line would take over a second longer.
+- **On the paper feed,** they are too weak if the paper drags.
+
+Keep them for something else. The small test kit doesn't need a motor.
+
+**Before building, measure one long motor.** The seller doesn't list the shaft's length. The wheels need a shaft **24 mm long, 5 mm wide, with a flat**. If it's under 22 mm, use the long motors only on the press, and buy two more 40 mm ones for the wheels. Also check which wires belong together, because colors vary.
+
+The two long motors make the moving head about 0.4 kg heavier. That costs about 0.2 seconds a line.
+
+## The sensors
+
+There are four, and none needs a screw. The machine finds five things with them.
+
+| Finds | Sensor | Where | How it works |
+| --- | --- | --- | --- |
+| **Both wheels' start** | One magnetic sensor | In the head's front wall, between the wheels | Each wheel has a small magnet in its rim. The sensor sees it pass. One wheel turns at a time |
+| **The die is up** | One magnetic sensor | In the left side plate | A magnet in the left push rod faces the sensor only while the die is up |
+| **The head's start** | One slot sensor | In a socket on the left side plate | A printed finger on the head blocks its light |
+| **The paper's edge** | One reflecting sensor | Behind a small window in the curved front edge, 20.6 mm before the feed pins | It sees light bounce off the paper |
+
+A fifth signal tells the program whether the motors have power. It comes from three tiny parts on a plug, not from a sensor.
+
+- **One sensor for two wheels** saves a sensor, a cable, and a socket. When both wheels rest on a pattern, it reads nothing.
+- **A loose wire is meant to stop the machine.** With the press sensor unplugged, the die never reads "up", so nothing may move. With the paper sensor unplugged, it reads "no paper".
+- **Magnets go in with the south pole facing out.** The sensor doesn't see the other pole. Test each one against a sensor before gluing it.
+- **Small magnets are dangerous if swallowed.** Glue all three in, count the spares, and keep them away from children.
+- **Print the head in a dark or solid color.** The sensor's light might pass through a thin, pale finger.
+
+By calculation, the wheel sensor gets 28 to 38 mT, and it needs 20. The press sensor lets go after the push rod drops 0.6 to 1.4 mm, and the die meets the paper at 1.3 mm. That second one is close, so it must be tried and adjusted on the real machine. The sums are in [`analysis/v3_sensor_check.py`](analysis/v3_sensor_check.py). They leave out stray magnetism from the motors, which nobody has measured.
+
+**Checked by computer only.** The head, wheels, and hood still clear everything as they move, with the finger inside the slot sensor. Every strength test was run again and passes. The closest are the very hard slap, at 1.51 against a target of 1.5, and the head, which bends 0.096 mm against a limit of 0.1.
 
 ## Other ways to make dots
 
@@ -223,10 +269,11 @@ The die bar presses with about 240 N, which is about 54 lb. It could crush or pi
 - **Power.** The red stop button, fuse, ground wires, and sealed, listed 24 V desktop supply stay as they are in version 2. Never use an open supply with bare mains screws. The electronics box must be flame-retardant plastic.
 - Pins are covered by the lift plate whenever the die is up.
 
-**A hazard check was done on the drawing on December 27, 2026.** It found a bare hot motor, open feed pins, too few heat switches, one touchy hood switch, and die wires with almost nothing holding them. The drawing was changed for each one. That check can miss things. It could not cover the electronics box or wiring, because they weren't drawn yet. Both are drawn now, so another check is due. It also left these open:
+**A hazard check was done on the drawing on December 27, 2026.** It found a bare hot motor, open feed pins, too few heat switches, one touchy hood switch, and die wires with almost nothing holding them. The drawing was changed for each one. That check can miss things. It could not cover the electronics box or wiring, because they weren't drawn yet. Those and the sensors are drawn now, so another check is due. It also left these open:
 
-- The press motor can push far harder than 240 N into a jam, perhaps over 1,000 N near the bottom of its stroke. Set its current no higher than it needs.
+- The press motor can push far harder than 240 N into a jam, perhaps over 1,000 N near the bottom of its stroke. The longer motor pushes about 20% harder than the first choice at the same 1.05 A. At about 0.87 A it pushes the same. Set its current no higher than it needs.
 - Nobody has measured temperatures, airflow, or noise.
+- Three small magnets were added after that check. They are a swallowing hazard.
 - Cutting music wire throws sharp ends. Wear eye protection.
 
 Someone qualified must check the design before anyone uses it.
@@ -240,13 +287,15 @@ Most of it carries over. The Wi-Fi board stays the same, and so do the motor boa
 | `EMBOSSER_WHEEL_SPACING_UM` | 26500 | 50500. The left column then waits 8 cells, not 4 |
 | `EMBOSSER_CARRIAGE_TRAVEL_UM` | 225000 | At least 240000 |
 | `EMBOSS_STEPS_Y_ROTATION_UM` | 31750 | 127000, because the feed motor drives the shaft directly |
-| Motor currents and timing | For small wheel motors | Set again for the larger ones |
+| Motor currents and timing | For small wheel motors | Press 1.05 A, wheels 0.6 A, belt and feed 0.85 A, to start with |
+| Wheel start | One sensor each | One shared sensor. Turn one wheel at a time. The middle of the pulse is midway between two patterns, and it differs for the two wheels |
+| Die is up | Slot sensor | Magnetic sensor. Low means up. Also count steps, and stop if it changes at the wrong step |
 
 No firmware has been changed yet. Version 2's still matches version 2.
 
 ## Cost
 
-**Roughly $660, or $520 to $800.** This is a sketch from version 2's price list, not a quote, and the design isn't final. It leaves out shipping, tax, paper, and tools.
+**Roughly $630, or $490 to $770.** This is a sketch from version 2's price list, not a quote, and the design isn't final. It leaves out shipping, tax, paper, and tools.
 
 | Group | Version 2 | Version 3 (rough) | Why it changes |
 | --- | --- | --- | --- |
@@ -258,7 +307,7 @@ No firmware has been changed yet. Version 2's still matches version 2.
 | Filament and rubber | $170 | $100 | Three spools |
 | Rail, bars, windows, glue | $107 | $71 | |
 | Fans, hood switches, and heat switches | $46 | $25 | One fan, two hood switches, four heat switches |
-| Motors | $44 | $46 | Five of the same |
+| Motors | $44 | $18 | Two to buy. Three are already owned |
 | Boards, power supply, stop button, relay, power switch | $180 | $180 | Kept on purpose |
 
 The last row is the floor. The boards, listed supply, and safety parts cost about $180 in any version. Starting with one wheel saves about $30.
@@ -266,11 +315,11 @@ The last row is the floor. The boards, listed supply, and safety parts cost abou
 ## What could go wrong
 
 1. **The dots may not feel right.** Test the die by hand before building anything else.
-2. **The press motor is only just strong enough.** It has about 1.6 times the push it needs, and 2 times is the usual rule. If a dot needs much more than 30 N, it needs a longer motor.
+2. **The press motor is about strong enough.** It has nearly 2 times the push it needs, which is the usual rule. That rests on the seller's numbers and on a guess of 30 N a dot. It can take more current if a dot needs more, but then a jam is worse.
 3. **The pins' tips may be too flat.** A half-ball tip leaves 0.11 mm of spare room beside the 1.0 mm wires. Pins sold as "rounded" can be much flatter, and then the wires pinch the paper. See [the pins](#pins-you-can-buy-in-the-us).
 4. **The rows must line up** with the die within about 0.15 mm, front to back. The die's flat edge also has only 0.08 mm to spare before it reaches the next line's dots.
 5. **Paper has to come off the pins every time.** The lift plate does that, and it relies on small springs.
-6. **Heat.** The estimate for the press and carriage motors ranges from 60 to 90 °C without a fan. PETG softens near 69 °C.
+6. **Heat.** With no fan, the estimate is 55 to 85 °C for the press motor and 71 to 113 °C for the belt motor. In the fan's air it is 43 to 66 °C and 52 to 84 °C. PETG softens near 69 °C, so the belt motor is the one to watch.
 7. **The printed parts only just pass.** The computer strength checks on the arm, head, rod, side plates, and hood all pass, most by a small margin. The left side plate and hood must be printed solid. They leave out screws, heat, and months of repeated pressing.
 8. **The program must never turn a wheel while the die is down.** The pins would hit the lift plate.
 9. **Someone may own a patent on this.** An earlier design, [WO2009065115A1](https://patents.google.com/patent/WO2009065115A1/en), described an embossing wheel, a full-length grooved anvil, and moving either one toward the other. It is listed as no longer in force, but newer patents exist. Have the college's technology transfer office look before selling anything.
@@ -280,7 +329,7 @@ The last row is the floor. The boards, listed supply, and safety parts cost abou
 1. **Print the [test kit](#the-test-kit) and press one cell by hand.** Compare its dots with a Perkins page and pick the die.
 2. Correct the force, wire size, and stop height in this proposal from what the kit shows.
 3. Build the head with **one wheel** and the press on a board, with no paper feed. Measure dot height for one dot and for a full column.
-4. Draw the rest of the machine: electronics box, wiring, sensors, and controls. Then have the whole thing checked again.
+4. The rest of the machine is now drawn: electronics box, wiring, sensors, and controls. Have the whole thing checked again.
 5. Build with one wheel. Add the second wheel when the first one works.
 
 ## The test kit

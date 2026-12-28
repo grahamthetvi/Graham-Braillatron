@@ -28,6 +28,15 @@ LIFT_CLEAR = 0.30       # the lifting plate holds the paper this far above the t
 PRESS_N = 240.0         # wanted force between die and head, ASSUMED: 6 x 30 N and a third more
 HINGE, ROD = 90.0, 23.0 # hinge behind the wheel line, push rod in front of it
 
+# ---- the motors ----------------------------------------------------------------
+# T holding torque N.m, I rated A, R ohm, L henry, J rotor kg m2.
+SHORT = v2.M17P                                          # 40 mm NEMA 17: feed and belt, to buy
+LONG = dict(T=0.76, I=2.1, R=1.3, L=2.8e-3, J=12.5e-6)   # 59 mm NEMA 17, already owned: press and wheels
+SMALL = dict(T=0.14, I=0.4, R=30.0, L=30e-3, J=1.0e-6)   # 26 mm NEMA 14, already owned. J is unconfirmed
+SIZE = {"short": (42.3, 40, (.3, 2.0)), "long": (42.3, 59, (.5, 2.5)), "small": (35.2, 26, (.15, 1.0))}
+WHEEL_A, PRESS_A, BELT_A, FEED_A = 0.60, 1.05, 0.85, 0.85   # drive currents, A
+HEAD_KG = 1.45                                           # ASSUMED, with two 59 mm motors of about 0.48 kg
+
 # ---- structure ---------------------------------------------------------------
 SPAN = 336.0            # between the arms
 E_ALU, I_2040, I_2020 = 69e3, 46000.0, 6700.0
@@ -166,8 +175,10 @@ def motor(worst):
     print(f"  the die rises to {z.max():.2f} mm above the pin tips and needs "
           f"{need*100:.1f} N.cm at the shaft")
     for hz in (6, 8, 10, 12):
-        a = v2.pullout(v2.M17P, 2 * math.pi * hz, v2.RUN)
-        print(f"  {hz:>2} presses/s: motor gives {a*100:4.1f} N.cm, margin {a/need:3.1f}x")
+        a = v2.pullout(LONG, 2 * math.pi * hz, PRESS_A / LONG["I"])
+        b = v2.pullout(SHORT, 2 * math.pi * hz, PRESS_A / SHORT["I"])
+        print(f"  {hz:>2} presses/s at {PRESS_A} A: the 59 mm motor gives {a*100:4.1f} N.cm, margin {a/need:4.2f}x "
+              f"(a 40 mm one: {b/need:4.2f}x)")
     clear = (z > LIFT_CLEAR + v2.PAPER).mean()
     print(f"  the head may move for {clear*100:.0f}% of each turn (version 2: 40%)")
     feed = z.max() - (LIFT_CLEAR + v2.PAPER + v2.DOT)
@@ -196,22 +207,31 @@ def dot_height():
 J_WHEEL = 0.5 * math.pi * 0.0231 ** 2 * (WHEEL_W / 1000) * 1270 * 0.0231 ** 2 + 0.8e-6
 
 
-def wheel_times(run):
-    j = v2.M17P["J"] + J_WHEEL
-    return [0] + [v2.move_time(math.radians(45 * k), lambda w: v2.pullout(v2.M17P, w, run), j)
+def wheel_times(motor=LONG, amps=WHEEL_A):
+    j = motor["J"] + J_WHEEL
+    return [0] + [v2.move_time(math.radians(45 * k), lambda w: v2.pullout(motor, w, amps / motor["I"]), j)
                   for k in (1, 2, 3, 4)]
 
 
-def speed(clear, kg=1.0, run=0.45):
+def slide_time(mm, kg, motor=SHORT, amps=BELT_A):
+    """Carriage move, with version 2's rules but this machine's motor and current."""
+    old, v2.RUN = v2.RUN, amps / motor["I"]
+    try:
+        return v2.carriage_time(mm, motor, kg)
+    finally:
+        v2.RUN = old
+
+
+def speed(clear, kg=HEAD_KG):
     head("7. Speed, with the same rules as version 2")
     cells, _ = v2.braille_columns(None)
     n = v2.LINE_CELLS
     order = [0, 1, 2, 3, 4, 7, 5, 6]                        # blank 1 2 12 3 123 13 23
     pos = {v: i for i, v in enumerate(order)}
-    ts = wheel_times(run)
+    ts = wheel_times()
     print(f"  wheel turn 45/90/135/180 deg: " + "/".join(f"{t*1000:.0f}" for t in ts[1:])
-          + f" ms at {run*100:.0f}% current; 6 mm step "
-          f"{v2.carriage_time(6, v2.M17P, kg)*1000:.0f} ms with a {kg:.1f} kg head")
+          + f" ms at {WHEEL_A} A; 6 mm step "
+          f"{slide_time(6, kg)*1000:.0f} ms with a {kg:.2f} kg head")
     seq = [(c & 7, (c >> 3) & 7) for c in cells]
     lines = [seq[i:i + n] for i in range(0, len(seq) - n + 1, n)]
     for hz in (8, 10, 12):
@@ -227,29 +247,61 @@ def speed(clear, kg=1.0, run=0.45):
                     stops = [s for a, b in line for s in ((v2.CELL - v2.COL, [pos[a]]), (v2.COL, [pos[b]]))]
                 t, last = 0.0, [0, 0]
                 for mm, sides in stops:
-                    move = max([v2.carriage_time(mm, v2.M17P, kg)]
+                    move = max([slide_time(mm, kg)]
                                + [ts[v2.turn(a, b)] for a, b in zip(sides, last)]) + v2.SETTLE
                     last = sides
                     t += max(move, clear / hz) + (1 - clear) / hz
-                back = v2.carriage_time(sum(m for m, _ in stops[1:]), v2.M17P, kg)
+                back = slide_time(sum(m for m, _ in stops[1:]), kg)
                 worst = max(worst, t + back + v2.FEED)
             out.append(worst)
         print(f"  {hz:>2} presses/s: two wheels {out[0]:3.1f} s a line, one wheel {out[1]:3.1f} s")
     return ts
 
 
-def heat():
-    head("8. Motor heat with no fans, 22 C room (5 to 95% range)")
+def warm(motor, size, amps, fan=False):
+    """5, 50 and 95 % points of one motor's temperature, 22 C room."""
     rng = np.random.default_rng(1)
     u = lambda lo, hi: rng.uniform(lo, hi, 20000)
-    area = (4 * 42.3 * 40 + 42.3 ** 2) * 1e-6
-    for name, amps in (("each wheel motor", 0.45), ("press motor", 0.74), ("carriage motor", 0.74)):
-        # W/m2K for still air plus radiation, W of iron loss, and warm air inside: all ASSUMED
-        rise = (2 * amps ** 2 * 2.3 * u(.95, 1.1) * u(1.08, 1.2) + u(.3, 2.0)) / (area * u(8, 13)) + u(2, 8)
-        lo, mid, hi = np.percentile(22 + rise, (5, 50, 95))
-        print(f"  {name} at {amps:.2f} A: about {mid:.0f} C ({lo:.0f} to {hi:.0f})")
-    print("  PETG softens near 69 C, and the plan is to stop at 60 C. So the wheel motors should")
-    print("  manage alone, and the two on the frame need a fan. Measure before leaving it out.")
+    side, body, iron = SIZE[size]
+    area = (4 * side * body + side ** 2) * 1e-6
+    # W/m2K for moving air plus radiation, W of iron loss, and warm air inside: all ASSUMED
+    out, air, fe, r = u(11, 22) if fan else u(8, 13), 22 + u(2, 8), u(*iron), u(.95, 1.1)
+    temp = air + 20
+    for _ in range(40):                                  # hot copper resists more, so solve in steps
+        temp = air + (2 * amps ** 2 * motor["R"] * r * (1 + .0039 * (temp - 20)) + fe) / (area * out)
+    return np.percentile(temp, (5, 50, 95))
+
+
+def heat():
+    head("8. Motor heat in a 22 C room, working without a break (5 to 95% range)")
+    for name, m, size, amps in (("each wheel motor, 59 mm", LONG, "long", WHEEL_A),
+                                ("press motor, 59 mm", LONG, "long", PRESS_A),
+                                ("belt motor, 40 mm", SHORT, "short", BELT_A)):
+        still, blown = warm(m, size, amps), warm(m, size, amps, True)
+        print(f"  {name}, at {amps:.2f} A: about {still[1]:.0f} C with no fan ({still[0]:.0f} to {still[2]:.0f}), "
+              f"{blown[1]:.0f} C in the fan's air ({blown[0]:.0f} to {blown[2]:.0f})")
+    print("  PETG softens near 69 C, and the plan is to stop at 60 C. Measure before trusting any of these.")
+
+
+def which_motor(need):
+    head("9. Which motor for which job")
+    print("  Wheels: time to turn 45/90/135/180 deg, how hard the motor holds, and its heat with no fan")
+    for name, m, size, amps in (("40 mm NEMA 17", SHORT, "short", 0.45), ("59 mm NEMA 17", LONG, "long", WHEEL_A),
+                                ("small NEMA 14", SMALL, "small", 0.12), ("small NEMA 14", SMALL, "small", 0.20)):
+        t = "/".join(f"{x*1000:.0f}" for x in wheel_times(m, amps)[1:])
+        print(f"    {name} at {amps:.2f} A: {t} ms, {m['T']*amps/m['I']*100:4.1f} N.cm, {warm(m, size, amps)[1]:.0f} C")
+    print("  Belt: a 6 mm step and a full return, with this head")
+    for name, m, amps in (("40 mm NEMA 17", SHORT, BELT_A), ("small NEMA 14", SMALL, 0.20)):
+        print(f"    {name} at {amps:.2f} A: {slide_time(6, HEAD_KG, m, amps)*1000:.0f} ms and "
+              f"{slide_time(234, HEAD_KG, m, amps)*1000:.0f} ms")
+    print("  Paper feed, straight on the shaft: 10 mm in 0.1 s")
+    r = 0.0202                                           # sprocket radius, m
+    for name, m, amps in (("40 mm NEMA 17", SHORT, FEED_A), ("59 mm NEMA 17", LONG, FEED_A), ("small NEMA 14", SMALL, 0.28)):
+        row = []
+        for pull, paper in ((3, .05), (10, .15)):        # N of pull and kg of moving paper, both ASSUMED
+            f = (m["J"] + 2e-5 + paper * r ** 2) * 4 * .01 / r / .01 + pull * r
+            row.append(f"{v2.pullout(m, 10, amps / m['I']) / f:.1f}x at {pull} N")
+        print(f"    {name} at {amps:.2f} A: " + ", ".join(row))
 
 
 if __name__ == "__main__":
@@ -258,7 +310,8 @@ if __name__ == "__main__":
     layout()
     dot_energy()
     worst = press_force()
-    clear, _ = motor(worst)
+    clear, need = motor(worst)
     dot_height()
     speed(clear)
     heat()
+    which_motor(need)

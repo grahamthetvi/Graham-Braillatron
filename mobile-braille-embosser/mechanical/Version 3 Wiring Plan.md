@@ -62,10 +62,11 @@ All of it is 18 AWG silicone wire. Each wire has its own braided sleeve. The cut
 | --- | --- | --- | --- |
 | Press motor | 4 | Large rear hole in the right plate, shelf, rear channel, rear slot in the left plate | Board socket M6 |
 | Belt motor (carriage) | 4 | Shelf, rear channel, rear slot | M2 |
-| Both wheel motors | 8 | Loop from the head to the floor tie, rear channel, rear slot | M4 and M5 |
+| Both wheel motors, and the wheel sensor | 8 and 3 | Loop from the head to the floor tie, rear channel, rear slot | M4 and M5. Sensor to X-MIN |
 | Paper-feed motor | 4 | Stays in the box | M3 |
 | Fan, 5 V | 2 | With the press motor's cable | 5 V connectors |
 | Ground wires | 3 | One from the press motor, belt motor, and lower bar. One from the wheel motors. One from the feed motor | Ground connectors |
+| Paper sensor | 4 | Down the front wall, its own groove below the front wire's, and its own hole in the left plate | See [the sensors](#the-sensors) |
 | 5 V, buttons, beeper, and the link between the boards | | Stay in the box. Not drawn | See below |
 
 - **Sleeve the head's cable loosely, and use bare silicone wires, not a jacketed cable.** It flexes on every line. It needs **228 mm** between the tie on the head and the tie on the floor. The bend is about 29 mm in radius. Shorter would pull at the far left.
@@ -102,6 +103,26 @@ Four of the same five-way kind.
 - Never plug or unplug a motor while it has power.
 - These facts were read from the maker's diagrams. Check them against the board in your hand.
 
+## The sensors
+
+What they are and where they sit is in [the proposal](Version%203%20Proposal.md#the-sensors). Use thin silicone wire, 26 to 28 AWG. Each sensor pulls its signal wire down to ground, and the board's own pull-up holds it high the rest of the time.
+
+| Signal | V3.0 socket | Supply | Low means | Unplugged reads as |
+| --- | --- | --- | --- | --- |
+| Both wheels' magnets | **X-MIN** | 3.3 V from this socket | A wheel's magnet is passing | No magnet. The search for the start fails, and the machine stops |
+| Die is up | **Z-MIN** | 3.3 V from this socket | The die is up | Die not up. Nothing may move |
+| Motors have power | **X-MAX** | None. Signal and ground only | No power | No power |
+| Paper | **Y-MAX** | 5 V, for the two lights only | Paper is there | No paper |
+| Head at its start | **Z-MAX** | None. Leave its jumper off | The head is away from the start | At the start. The program must see it change when the head moves |
+| Spare | **Y-MIN** | | | |
+
+- **The two lights share one resistor.** Y-MAX 5 V goes to a 180 Ω resistor, then the paper sensor's light, then the head-start sensor's light, then ground. That is about 14 mA. Put the resistor at the board's end of the wire.
+- **Never connect 5 V to a signal wire.**
+- **Magnetic sensors:** Allegro A1122LUA-T. Its marked face looks at the magnet, and the magnet's south pole looks back. Leg 1 is supply, leg 2 is ground, and leg 3 is signal. The data sheet shows which end leg 1 is.
+- **Motor supply signal:** motor board PWR IN + through 75 kΩ to X-MAX's signal, with 10 kΩ and a 100 nF capacitor from the signal to ground. Take the + from the board's side of the Schottky diode. Cover the 75 kΩ resistor's whole length, because one end is at 24 V.
+- **Cover every bare leg with heat-shrink.** The head-start and press sensors' legs come out inside the electronics box.
+- The paper sensor's wire has its own groove and hole. It stays 2.6 mm or more from the ring's wires.
+
 ## Parts this adds
 
 | Part | Count | What to look for |
@@ -111,6 +132,13 @@ Four of the same five-way kind.
 | Small fuse holder | 1 | Inline, with a 1 A slow fuse, 32 V DC or more |
 | Diodes | 3 | 1N4007, 10SQ050, 5KP24A |
 | Five-way lever connector | 3 more, 4 in all | WAGO 221-415 or similar |
+
+| Magnetic sensor | 2 | Allegro A1122LUA-T, the kind with three legs |
+| Small magnet | 3 | 6 × 3 mm disc, N35 |
+| Slot sensor | 1 | Vishay TCST1103 |
+| Reflecting sensor | 1 | Vishay TCRT5000 |
+| Resistors | 3 | 180 Ω, 10 kΩ, 75 kΩ |
+| Capacitor | 1 | 100 nF |
 
 Every tie point, groove, and channel is printed into parts that were already there. No clips or mounts were added.
 
@@ -142,7 +170,7 @@ Then follow version 2's [first power steps](../specs/Embosser%20Skeleton%20Build
 
 ## Still open
 
-- The sensors' wires, which come with the sensors.
+- The short sensor wires inside the box aren't drawn. Only the paper sensor's and the wheel sensor's own runs are.
 - Real current, real temperatures, and how long the head's loop lasts.
 - Where the screws are on Stop's contact blocks. The drawing guesses.
 - The V3.0 feeds its drivers' logic 5 V. The program turns on a pull-up on those pins, which needs checking before the board is used.

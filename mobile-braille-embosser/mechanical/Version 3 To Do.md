@@ -5,7 +5,7 @@ Written December 28, 2026, to start the next round of work. Background is in the
 ## Where things stand
 
 - Version 2 is [archived](archive/printed-v2/README.md). Don't change it.
-- The version 3 [head, die, press, paper feed, hood, electronics box, and control panel](https://claude.ai/artifact/PaBhQYcvukL5HCQJyPMCrX) are drawn, with the wiring and the power cut-off chain: 194 pieces, plus the wires. The sensors aren't drawn yet. The [one-cell test kit](https://claude.ai/artifact/JZVCMyrGiK6fYgfgTLeAKG) is drawn, with a print file. Both models are private to the project lead.
+- The version 3 [head, die, press, paper feed, hood, electronics box, and control panel](https://claude.ai/artifact/PaBhQYcvukL5HCQJyPMCrX) are drawn, with the wiring, the power cut-off chain, and the sensors: 205 pieces, plus the wires. The [one-cell test kit](https://claude.ai/artifact/JZVCMyrGiK6fYgfgTLeAKG) is drawn, with a print file. Both models are private to the project lead.
 - The test kit has had its hazard check, and it now fits pins sold in the US. It is ready to print.
 - Nothing has been printed, built, or tested.
 
@@ -18,6 +18,7 @@ Written December 28, 2026, to start the next round of work. Background is in the
 - **No buzzer for now** (December 28, 2026). Version 2's shaking pulse pad is left out, and nothing replaces it. Until it comes back, a deaf-blind user gets no signal from the machine itself.
 - **Keep the small beeper** (December 28, 2026).
 - **Motor board: FYSETC Spider V3.0,** the STM32F446 one, not the H7. [Why, and what is different about it](Version%203%20Proposal.md#the-motor-board).
+- **Motors:** the project lead's three long NEMA 17s drive the press and both wheels. Buy two 40 mm NEMA 17s for the belt and the paper feed. The six small NEMA 14s aren't used. [Why](Version%203%20Proposal.md#the-motors).
 - **Plastic:** PETG for the machine, and flame-rated (V-0) PETG for the electronics box and its lid. No PLA in the machine. [Why](Version%203%20Proposal.md#which-filament).
 
 ## The list, in order
@@ -26,7 +27,7 @@ Written December 28, 2026, to start the next round of work. Background is in the
    - [x] Check it for hazards. [What was found](Version%203%20Proposal.md#hazard-check-of-the-kit).
    - [x] Find rollers sold in the US and resize the kit. It now fits [1.5 × 19.8 mm rollers](Version%203%20Proposal.md#pins-you-can-buy-in-the-us), and 20 mm dowel pins too.
    - [ ] The project lead buys the pins, prints the kit, and presses dots.
-2. **Use the results.** Change the machine's pins from 19.5 to 19.8 mm. That puts the two wheels 0.9 mm apart, so check that they can't touch. If the pin tips had to be rounded by hand, find a better way for 24 of them. Put the measured force, best wire, and best stop height into the proposal, the math, and the model. If a dot needs much more than 30 N, choose a stronger press motor.
+2. **Use the results.** Change the machine's pins from 19.5 to 19.8 mm. That puts the two wheels 0.9 mm apart, so check that they can't touch. If the pin tips had to be rounded by hand, find a better way for 24 of them. Put the measured force, best wire, and best stop height into the proposal, the math, and the model. If a dot needs much more than 30 N, raise the press motor's current with care.
 3. **Electronics box.**
    - [x] Draw it, in flame-retardant plastic, with the motor board, Wi-Fi board, relay, fuse, and power inlet. [How it's laid out](Version%203%20Proposal.md#the-electronics-box).
    - [x] Test its strength on the computer.
@@ -36,15 +37,20 @@ Written December 28, 2026, to start the next round of work. Background is in the
    - [x] Draw the cables and the power cut-off chain, with grooves and tie points printed into the parts.
    - [ ] Measure the motor current. The hood switches are rated for 3 A, and the estimate is about 3 A at worst.
    - [ ] Have someone qualified check the plan before any power goes on.
-5. **Place the sensors:** head start position, both wheel start positions, press up, and paper edge. None are drawn. On the V3.0, two of the sensor sockets give 5 V, so follow the [socket notes](Version%203%20Wiring%20Plan.md#motor-board-sockets).
+5. **Sensors.** [What they are and where they sit](Version%203%20Proposal.md#the-sensors).
+   - [x] Place them, with their wires: head start, both wheels' start, die up, and paper edge.
+   - [ ] Measure a long motor's shaft. It must be 5 mm wide with a flat, and 24 mm long.
+   - [ ] Measure the slot sensor before printing the left side plate. The depth of its slot and the height of its light are guesses.
+   - [ ] On the bench, check that the wheel sensor isn't upset by the motors' own magnetism.
+   - [ ] On the machine, check that "die is up" goes away before the die touches the paper.
 6. **Control panel.**
    - [x] Draw Stop, Info, Paper, and Go, with braille and print labels. The panel is the top of the electronics box.
    - [ ] Print one label and read it by touch. The dots print on an upright wall, so they may come out rough.
-7. **Cut more parts.** Aim for about 215 in all. The drawing has 194, which leaves about 21 for the sensors. Look at the 80 screws and nuts first. Don't remove safety parts to get there.
-8. **Lower the risk of a jam.** The press motor could push over 1,000 N near the bottom of its stroke. Limit its current, and look for a way to sense a jam.
-9. **Run a hazard check on the whole machine** once the sensors are drawn. The last check didn't cover the electronics box or the wiring. Someone qualified must also check it.
-10. **Update the firmware** for version 3's wheel spacing, head travel, and feed. The numbers are [in the proposal](Version%203%20Proposal.md#what-changes-in-the-firmware). Also: never turn a wheel while the die is down, and halve the feed motor's current when the paper is still. The V3.0 motor board keeps the same chip pins, but its drivers' logic runs on 5 V, so check the pull-ups in `board.c`.
-11. **Write the parts list with real prices,** then the build steps. The $660 total is still a rough estimate.
+7. **Cut more parts.** Aim for about 215 in all. The machine is at 205, so the goal is met. Look at the 80 screws and nuts next. The three small parts that tell the program whether the motors have power might go too, if the motor drivers can report it. Don't remove safety parts to get there.
+8. **Lower the risk of a jam.** The press motor could push over 1,000 N near the bottom of its stroke. The longer motor pushes about 20% harder at the same current. Limit its current, and look for a way to sense a jam.
+9. **Run a hazard check on the whole machine.** Everything is drawn now. The last check didn't cover the electronics box, the wiring, or the sensors. Someone qualified must also check it.
+10. **Update the firmware** for version 3's wheel spacing, head travel, and feed. The numbers are [in the proposal](Version%203%20Proposal.md#what-changes-in-the-firmware). Also: find both wheels' start with the one shared sensor, read "die is up" from the new sensor, never turn a wheel while the die is down, and halve the feed motor's current when the paper is still. The V3.0 motor board keeps the same chip pins, but its drivers' logic runs on 5 V, so check the pull-ups in `board.c`.
+11. **Write the parts list with real prices,** then the build steps. The $630 total is still a rough estimate.
 12. **Before selling any,** have the college's technology transfer office look at patents.
 
 ## Prices still needed from the project lead

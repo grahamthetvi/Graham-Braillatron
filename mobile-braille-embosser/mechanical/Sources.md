@@ -128,7 +128,7 @@ Looked up on December 28, 2026. *Summary* means only a search result was read.
 | Ground connector, five wires, 30 × 18.6 × 8.4 mm | [WAGO 221-415](https://cdn.automationdirect.com/static/specs/cutsheet/221-415_cutsheet.pdf) (*summary*) |
 | A round USB-C panel socket. The drawing's size is a guess | [Adafruit 4218](https://www.adafruit.com/product/4218) (*summary*) |
 
-### Version 3: the wiring, motor board, and filament
+### Version 3: the wiring, motor board, filament, motors, and sensors
 
 Looked up on December 28, 2026. *Summary* means only a search result was read.
 
@@ -142,3 +142,9 @@ Looked up on December 28, 2026. *Summary* means only a search result was read.
 | 5 V fan, 40 × 40 × 10 mm, 0.05 A at most | [Noctua NF-A4x10 5V](https://noctua.at/en/products/fan/nf-a4x10-5v/specification) (*summary*) |
 | SUNLU PLA+ 2.0: softens at 54 °C, 56 °C under light load | [SUNLU](https://sunlu.com/products/pla-plus-2-0-filament) |
 | Kexcelled flame-retardant PLA: 60 °C, weak between layers, no flame test shown | [Data sheet](https://3ddruckboss.de/cdn/shop/files/TDS_Kexcelled_K6_PLA_FR.pdf) |
+| Long NEMA 17: 59 mm, 2.1 A, 0.76 N·m, 2.8 mH, 5 mm D shaft. One page says 1.3 Ω and another 1.8 Ω. No page gives the shaft's length | [Amazon US](https://www.amazon.com/est%C3%A1ndar-107-62oz-impresora-industrial-1-66x1-66x2-33/dp/B0D227JC1R), [Amazon UK](https://www.amazon.co.uk/BESJMYT-Standard-107-62oz-Industrial-1-65x1-65x2-32inch/dp/B0D227JC1R) (*summary*) |
+| Small NEMA 14: 26 mm, 0.4 A, 0.14 N·m, 30 Ω, 30 mH, 0.12 kg | [STEPPERONLINE](https://www.omc-stepperonline.com/hybrid-stepper-motor/nema-14-bipolar-18deg-14ncm-20ozin-04a-12v-35x35x26mm-4-wires-14hs10-0404s.html) (*summary*) |
+| Weight of a 60 mm NEMA 17, about 0.5 kg. The model uses 0.48 | [STEPPERONLINE 17HS24-2104S](https://www.oyostepper.com/goods-53-Nema-17-Stepper-Motor-Bipolar-18-deg-65Ncm-92ozin-21A-336V-42x42x60mm-4-Wires.html) (*summary*) |
+| Magnetic sensor: on by 200 gauss, off by 110, 3 to 24 V, works with a south pole | [Allegro A1120 family data sheet](https://datasheet.octopart.com/A1120LUA-T-Allegro-MicroSystems-LLC-datasheet-8821124.pdf) |
+| Slot sensor's outside size and 3.1 mm gap | [Vishay TCST1103](https://www.vishay.com/en/product/83764) (*summary*) |
+| Reflecting sensor's size and its best distance, 2.5 mm | [Vishay TCRT5000](https://www.vishay.com/en/product/83760/) (*summary*) |
