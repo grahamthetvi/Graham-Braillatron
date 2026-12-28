@@ -86,7 +86,7 @@ This is the part we had never settled. The answer proposed here is **four straig
 
 ## How many parts
 
-The version 3 model has **165 pieces**. The same areas of version 2 took about 330. The whole of version 2 was 419.
+The version 3 model has **187 pieces**, counting the electronics box and control panel. The whole of version 2 was 419. The table compares the areas that both models have drawn the same way, before the electronics box was added.
 
 | Group | Version 2 | Version 3 |
 | --- | --- | --- |
@@ -95,29 +95,70 @@ The version 3 model has **165 pieces**. The same areas of version 2 took about 3
 | Carriage belt drive | 9 | 8 |
 | Frame, paper feed, covers, guards, and fans | 158 | 64 |
 | Shared screws, nuts, and washers | 66 | Counted above |
-| **Total drawn** | **328** | **165** |
+| **Total before the electronics box** | **328** | **165** |
 
-- **Screws, nuts, and washers:** 74, down from 174 in the whole of version 2.
-- **Printed parts:** 21 pieces of 14 kinds, about 2.2 kg of PETG plus supports. Version 2 had 58 kinds.
+The electronics box and control panel add 25 pieces. They also replace the feed motor's cover and its two screws, so the total goes up by 22, to 187.
+
+- **Screws, nuts, and washers:** 80, down from 174 in the whole of version 2.
+- **Printed parts:** 22 pieces of 15 kinds, about 2.7 kg of PETG plus supports. Version 2 had 58 kinds.
 - **Bearings on the moving head:** 2, down from 14.
 - **Pins:** 24 in both.
 
 **Be fair to version 2:** the head and press together only drop from about 103 pieces, with their motor screws, to 93. Most of the saving is in the frame, covers, and guards. What the new head really buys is no custom metal, three belts fewer, a lighter carriage, and dots that no longer depend on a stiff frame.
 
-**Not drawn yet:** the control panel, power box, buttons, sensors, and wiring. Those were about 90 pieces in version 2. The target is about 50, which would make version 3 roughly half of version 2.
+**Not drawn yet:** the sensors and the wiring, with its small fuse and three diodes. The target for the whole machine is about 215, which leaves about 28 pieces for them. That would make version 3 roughly half of version 2.
 
-**Why not fewer?** The first drawing had 153 pieces. A hazard check then added 12: a cover for the paper motor, four heat switches, a second hood switch, and their screws. They are listed under [Safety](#safety) and should not be left out.
+**Why not fewer?** The first drawing had 153 pieces. A hazard check then added 12: a cover for the paper motor (now the electronics box), four heat switches, a second hood switch, and their screws. They are listed under [Safety](#safety) and should not be left out.
 
 ## The rest of the machine
 
-The head is only part of the problem. Of version 2's 419 pieces, 174 are screws, nuts, and washers, and 45 belong to the two feed covers. These changes are planned but not drawn yet.
+The head is only part of the problem. Of version 2's 419 pieces, 174 are screws, nuts, and washers, and 45 belong to the two feed covers. The control panel, hood, and flat paper exit are drawn. The wire channels are not.
 
 - **One hood instead of many guards.** One hood covers the die bar, with two cut-off switches. It also covers the feed pins and holds the paper on them. Version 2 had two feed covers, two windows, and four switches.
 - **One kind of screw.** M3 wherever possible, with few lengths. Snap fits and slots for anything that carries no load.
 - **Wire channels printed into the base,** in place of 29 separate clips, bars, and mounts.
 - **One fan, not two.** The wheel motors should run cool enough without one. The press and carriage motors come out near 73 °C, so they still need air.
 - **No easel.** Pages come out flat at the back.
-- **A plainer control panel.** Stop, Info, Paper, and Go stay. The shaking pulse pad behind Go is 14 pieces and tells a deaf-blind user what the machine is doing. How to keep that with fewer pieces is [still to decide](Version%203%20To%20Do.md#still-to-decide).
+- **A plainer control panel.** Stop, Info, Paper, and Go stay. The shaking pulse pad behind Go was 14 pieces, and it's left out for now. It told a deaf-blind user what the machine was doing, so that user gets no signal from the machine until something replaces it.
+
+## The electronics box
+
+One printed box on the left side does three jobs. It holds the electronics, it covers the paper-feed motor, and its top is the control panel. Stop's wires never leave the box. Version 2 used a separate console, power box, and motor cover.
+
+| Where | What is there |
+| --- | --- |
+| Top, front to back | Info (round), Paper (square), Go (tall rectangle), then Stop (large, red, on a yellow patch). Braille and print are to the left of Info, Paper, and Go, and behind Stop |
+| Back | Power inlet, main fuse, USB socket, and power switch, labeled ON, OFF, and USB in braille and print. A raised bar marks ON |
+| Inside | Motor board, Wi-Fi board, relay, 5 V converter, ground connector, and beeper |
+| Outer side | A lid with sloped louvres, held by a lip and two screws |
+
+- **Pieces:** 2 printed parts, 8 screws, and 15 bought parts.
+- **Printing:** flame-retardant (V-0) PETG, printed solid. About 464 g for the box and 84 g for the lid. Neither needs supports, and both fit the A1.
+- **Cooling:** the machine's one fan pushes air out through the side plate, past the motor board, and out through the lid. Nobody has measured the temperature. The relay in the drawing is rated only to 55 °C, so measure inside the box before trusting it.
+- **Buttons:** Info, Paper, and Go can be told apart by shape as well as by label.
+- **Wall power never enters the box.** The sealed, listed 24 V supply stays outside.
+
+**Strength, by computer only.** The first drawing was far too flexible, so ribs, a thicker bottom, and larger screws were added. The number of pieces didn't change.
+
+| What was tried | Result | Target |
+| --- | --- | --- |
+| A slap on Stop, 150 N (34 lb) | 5.1 times the strength needed. Bends 0.4 mm | 3 times, 0.5 mm |
+| A very hard slap on Stop, 500 N (112 lb) | 1.52 times. Bends 1.3 mm | 1.5 times, 2 mm |
+| Lifting the whole machine by the box, 80 N (18 lb) | 3.0 times. Bends 1.3 mm | 2 times, 2 mm |
+| The side plate behind the box, in the 150 N slap | 4.3 times. Bends 0.4 mm | 3 times, 1 mm |
+| The side plate with the box's weight, pressing dots for 4 days at 50 °C | 3.2 times. Bends 0.28 mm | 2.5 times, 0.3 mm |
+
+- These are estimates for well-made prints. They leave out the lid, repeated slaps, and heat in the box. A poorly printed box could break at about half of the very hard slap.
+- Stop sits outside the machine's feet. By hand calculation, a push over about 120 N (27 lb) tips the machine. The box's flat bottom is 0.8 mm above the table to catch it.
+
+### Measure before printing the box
+
+Some sizes came from data sheets, and some are guesses. Buy these parts first and measure them:
+
+1. **Motor board:** where its corner holes are. The maker doesn't say. The drawing guesses 3.7 mm in from each edge.
+2. **Relay:** the size of its base, and the height with the wires pushed on. There is about 10 mm between it and the lid, so it needs right-angle connectors.
+3. **USB socket:** its hole size, and how deep it goes. This part is a guess.
+4. **Buttons, power switch, power inlet, and fuse holder:** their hole sizes.
 
 ## Other ways to make dots
 
@@ -141,11 +182,11 @@ The die bar presses with about 240 N, which is about 54 lb. It could crush or pi
 - **Two hood switches, one at each end,** wired one after the other. Opening the hood is meant to cut the motors' power through the same relay as the red stop button, with no program involved. Each switch is set with a small screw, and both must be set and tested on the real machine.
 - **Loading paper.** Paper goes on the pins with the hood open and the motors off. The closed hood holds it there.
 - **Four heat switches,** normally closed, about 65 °C, on the feed, press, belt, and head motors. They are wired in the same chain, so heat is meant to cut the power even if the program stops working.
-- **Cover on the feed motor.** It sits where a left hand goes, and could get hot enough to burn. The program should also halve its current when the paper isn't moving.
+- **Cover on the feed motor.** It sits where a left hand goes, and could get hot enough to burn. The electronics box now covers it. The program should also halve its current when the paper isn't moving.
 - **Power.** The red stop button, fuse, ground wires, and sealed, listed 24 V desktop supply stay as they are in version 2. Never use an open supply with bare mains screws. The electronics box must be flame-retardant plastic.
 - Pins are covered by the lift plate whenever the die is up.
 
-**A hazard check was done on the drawing on December 27, 2026.** It found a bare hot motor, open feed pins, too few heat switches, one touchy hood switch, and die wires with almost nothing holding them. The drawing was changed for each one. That check can miss things. It could not cover the electronics or wiring, because they aren't drawn yet. It also left these open:
+**A hazard check was done on the drawing on December 27, 2026.** It found a bare hot motor, open feed pins, too few heat switches, one touchy hood switch, and die wires with almost nothing holding them. The drawing was changed for each one. That check can miss things. It could not cover the electronics box or wiring, because they weren't drawn yet. Another check is due once the wiring is drawn. It also left these open:
 
 - The press motor can push far harder than 240 N into a jam, perhaps over 1,000 N near the bottom of its stroke. Set its current no higher than it needs.
 - Nobody has measured temperatures, airflow, or noise.
@@ -265,4 +306,4 @@ Prices and stock come from search results, so check them before you order.
 
 - **Speed:** about 5 seconds a line is fast enough, so version 3 keeps both wheels.
 - **Paper exit:** pages come out flat at the back. The sloped reading easel is dropped.
-- **Pulse pad:** still open. See the [to-do list](Version%203%20To%20Do.md#still-to-decide).
+- **Buzzer:** left out for now (December 28, 2026). The shaking pulse pad is not in version 3. The small beeper is still drawn, and it's [still to decide](Version%203%20To%20Do.md#still-to-decide).

@@ -112,3 +112,18 @@ Looked up on December 27, 2026. *Summary* means only a search result was read.
 | The same dowel pins in a pack of 100. Price not seen | [Amazon](https://www.amazon.com/Dowel-Pin-Steel-1-5x20mm-PK100/dp/B01N9ZIWS0) (*summary*) |
 | Shape of a dowel pin's end, and its length error. The table starts at 2 mm, so 1.5 mm is worked out from it | [Ganter DIN 6325](https://live-katalog.ganternorm.com/pdf/ganter/en/6325.pdf) |
 | Die wire: music wire 0.039 in (1.0 mm) and 0.032 in (0.8 mm), 36 in long, four to a pack | [0.039 in at Zoro](https://zoro.com/k-s-precision-metals-4pk-039x36-music-wire-497/i/G108186115), [0.032 in at Zoro](https://zoro.com/k-s-precision-metals-4pk-032x36-music-wire-501/i/G508186203) (*summary*) |
+
+### Version 3: the electronics box
+
+Looked up on December 28, 2026. *Summary* means only a search result was read.
+
+| Used for | Source |
+| --- | --- |
+| Stop button: contact ratings, size, panel thickness, and the lock that must be fitted | [IDEC HW series](https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/7559/EP5204AHWestop.pdf) |
+| Info, Paper, and Go buttons: 16 mm, ratings, and size | [LAS1-A](https://elitaliaweb.it/images/uploads/ds-switches-pushbuttons/LAS1-A.pdf) |
+| Relay with a mounting flange, 24 V coil, two contacts, rated to 55 °C | [Schneider 92S series](https://static.chipdip.ru/lib/682/DOC011682307.pdf) |
+| A similar relay. Prices from about $9 to $46, and stock differs a lot between shops | [TE T92S7D22-24 at DigiKey](https://www.digikey.ca/en/products/detail/te-connectivity-potter-brumfield-relays/T92S7D22-24/254516) (*summary*) |
+| Wi-Fi board: its size, and how its USB sockets feed the 5 V pin | [Drawing](https://dl.espressif.com/dl/PCB_ESP32-S3-DevKitC-1_V1_20210312CB.pdf), [circuit](https://dl.espressif.com/dl/schematics/SCH_ESP32-S3-DevKitC-1_V1.1_20221130.pdf) |
+| Motor board: its size. The places of its holes aren't given | [FYSETC Spider](https://fysetc.github.io/Spider), [V3.0 at West3D](https://west3d.com/products/fysetc-spider-motherboard-32bit-controller-board) |
+| Ground connector, five wires, 30 × 18.6 × 8.4 mm | [WAGO 221-415](https://cdn.automationdirect.com/static/specs/cutsheet/221-415_cutsheet.pdf) (*summary*) |
+| A round USB-C panel socket. The drawing's size is a guess | [Adafruit 4218](https://www.adafruit.com/product/4218) (*summary*) |
