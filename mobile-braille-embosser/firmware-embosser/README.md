@@ -26,14 +26,16 @@ make spider EMBOSSER_VERSION=2    # version 2, in spider/build/v2/
 
 ## Not measured for version 3
 
-These values only hold the place. They come from version 2, and **a bench test must replace them** before the machine is used. Each is marked `UNMEASURED` in the code.
+These values only hold the place. The currents are the starting figures from the version 3 plan, and the rest come from version 2. **A bench test must settle them** before the machine is used. Each is marked `UNMEASURED` in the code.
 
 | What | Where | Why version 2's may be wrong |
 | --- | --- | --- |
-| Motor currents | `emboss_machine.c` | The wheels now have larger motors but still get the small ones' 560 mA. The press could push over 1,000 N into a jam and needs its own limit. |
+| Motor currents | `emboss_machine.c` | Belt 0.85 A, feed 1.2 A, wheels 0.65 A, and press 1.05 A. No motor has been run with them. More current on the press means a harder push into a jam. |
 | Speeds, settling time, and press timing | `emboss_cycle.c` | The wheels, head, and press all weigh something different. |
-| The angles at which the press is clear, and the wheel notches | `emboss_motion.c` | They describe version 2's sensor discs. Version 3's sensors are not drawn yet. The rule that no wheel turns while the die is down is only as good as this sensor. |
+| The angles at which the press is clear, and the wheel notches | `emboss_motion.c` | They describe version 2's sensor discs, and version 3 is planned with magnetic sensors. The rule that no wheel turns while the die is down is only as good as this sensor. |
 | Paper moved by one feed motor turn | `emboss_steps.h` | 127 mm is the design figure. |
+
+**This program cannot find zero on version 3's planned sensors yet.** The plan has one sensor for both wheels, and this code expects one each. Without the second, it stops while finding zero and switches the motors off. That has been simulated.
 
 Also check that half current still holds the paper. The feed motor now drives the shaft directly, so it holds with a quarter of the force it had through version 2's belt.
 

@@ -5,34 +5,37 @@
 #define FIRST_SOCKET EMBOSS_STEPS_SOCKET_X
 #define LAST_SOCKET EMBOSS_STEPS_SOCKET_PRESS
 
+#if EMBOSSER_VERSION == 2
 /* 57 % of the big motors' rating, so the carriage motor stays cool enough for its
  * plastic mount (see mechanical/analysis/motor_heat.py), and 70 % of the small
  * ones'. Half of that to hold still. */
-static const emboss_driver_setup nema17 = {.run_ma = 850, .hold_ma = 425, .sense_mohm = 110};
-static const emboss_driver_setup nema14 = {.run_ma = 560, .hold_ma = 280, .sense_mohm = 110};
-
+static const emboss_driver_setup carriage = {.run_ma = 850, .hold_ma = 425, .sense_mohm = 110};
+static const emboss_driver_setup wheel = {.run_ma = 560, .hold_ma = 280, .sense_mohm = 110};
+#define feed carriage
+#define press carriage
+#else
 /*
- * UNMEASURED on version 3. All five of its motors are the same, larger kind, and
- * nobody has tried what current they need. Until then each socket keeps the
- * current that version 2 gave it, so the wheels get the small motors' 560 mA. That
- * may be too little to turn them. The press needs a limit of its own: it could
- * push over 1,000 N into a jam.
+ * UNMEASURED. These are the starting currents in the version 3 plan, and no motor
+ * has been run with them. The feed must hold still paper with half, because it is
+ * hot and near a left hand. The press is set no higher than planned, because it
+ * could push hundreds of newtons into a jam.
  */
+static const emboss_driver_setup carriage = {.run_ma = 850, .hold_ma = 425, .sense_mohm = 110};
+static const emboss_driver_setup feed = {.run_ma = 1200, .hold_ma = 600, .sense_mohm = 110};
+static const emboss_driver_setup wheel = {.run_ma = 650, .hold_ma = 325, .sense_mohm = 110};
+static const emboss_driver_setup press = {.run_ma = 1050, .hold_ma = 525, .sense_mohm = 110};
+#endif
 
 void emboss_machine_design(emboss_machine_config *config)
 {
     memset(config, 0, sizeof *config);
     config->timing = emboss_cycle_design;
     config->homing = emboss_homing_design;
-    config->driver[EMBOSS_STEPS_SOCKET_X] = nema17;
-    config->driver[EMBOSS_STEPS_SOCKET_Y] = nema17;
-    config->driver[EMBOSS_STEPS_SOCKET_WHEEL_A] = nema14;
-    config->driver[EMBOSS_STEPS_SOCKET_WHEEL_B] = nema14;
-    config->driver[EMBOSS_STEPS_SOCKET_PRESS] = nema17;
-#if EMBOSSER_VERSION >= 3
-    /* Half, whatever the running current becomes. This motor is near a left hand. */
-    config->driver[EMBOSS_STEPS_SOCKET_Y].hold_ma = config->driver[EMBOSS_STEPS_SOCKET_Y].run_ma / 2;
-#endif
+    config->driver[EMBOSS_STEPS_SOCKET_X] = carriage;
+    config->driver[EMBOSS_STEPS_SOCKET_Y] = feed;
+    config->driver[EMBOSS_STEPS_SOCKET_WHEEL_A] = wheel;
+    config->driver[EMBOSS_STEPS_SOCKET_WHEEL_B] = wheel;
+    config->driver[EMBOSS_STEPS_SOCKET_PRESS] = press;
     config->power_on_mv = 20000;
     config->power_off_mv = 18000;
     config->power_steady_us = 100000;

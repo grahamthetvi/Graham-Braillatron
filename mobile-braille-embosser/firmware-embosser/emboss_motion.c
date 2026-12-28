@@ -11,8 +11,9 @@
 
 /*
  * UNMEASURED on version 3: press_notch, press_clear_half, and the wheel notches.
- * They describe version 2's sensor discs. Version 3's sensors are not drawn yet,
- * and press_clear_half must be the angle at which its die is truly clear.
+ * They describe version 2's sensor discs. Version 3 is planned with magnetic
+ * sensors, one of them shared by both wheels, and this code cannot find zero with
+ * that one yet. press_clear_half must be the angle at which the die is truly clear.
  */
 const emboss_homing emboss_homing_design = {
     .start_wait_us = 1200000,

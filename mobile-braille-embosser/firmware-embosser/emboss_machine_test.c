@@ -401,6 +401,7 @@ static void test_feed_motor_rests(void)
     uint32_t hold;
     uint32_t run;
     double wait;
+    int low;
 
     ready(&s, emboss_machine_design);
     send(&s, page_text);
@@ -408,11 +409,12 @@ static void test_feed_motor_rests(void)
     reg = s.driver[EMBOSS_STEPS_SOCKET_Y].reg[0x10];
     hold = reg & 31u;
     run = (reg >> 8) & 31u;
+    low = (s.driver[EMBOSS_STEPS_SOCKET_Y].reg[0x6C] >> 17 & 1u) != 0;
     wait = (s.driver[EMBOSS_STEPS_SOCKET_Y].reg[0x11] + (reg >> 16 & 15u) * (run - hold)) *
            262144.0 / 12e6;
     printf("  feed motor: %u mA moving, %u mA still, %.1f s after it stops\n",
-           (unsigned)tmc2209_current_ma((int)run, 110, 1),
-           (unsigned)tmc2209_current_ma((int)hold, 110, 1), wait);
+           (unsigned)tmc2209_current_ma((int)run, 110, low),
+           (unsigned)tmc2209_current_ma((int)hold, 110, low), wait);
     expect(2 * (hold + 1) <= run + 1, "the feed motor holds still paper with half the current");
 #if EMBOSSER_VERSION >= 3
     expect(wait < 1.0, "within a second of stopping");
