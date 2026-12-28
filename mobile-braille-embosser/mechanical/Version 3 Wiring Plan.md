@@ -9,7 +9,7 @@ The cables are drawn in the [version 3 model](https://claude.ai/artifact/PaBhQYc
 The cut-off chain is **one ring of wire**. All the current for the motors runs through it. It leaves the electronics box at the front, goes round the machine through every safety switch, and comes back into the box at the rear.
 
 - Opening any switch in the ring is meant to cut the motors' power. No program is involved.
-- The wire going out and the wire coming back stay on opposite sides of the machine. The drawing keeps them at least 99 mm apart outside the box. If they rubbed through and touched, the switches between them would do nothing, and nobody would know.
+- The wire going out and the wire coming back stay on opposite sides of the machine. The drawing keeps them at least 98 mm apart outside the box. If they rubbed through and touched, the switches between them would do nothing, and nobody would know.
 - Stop has two contacts, one at each end of the ring. A single touch between the two sides of the machine would still leave one Stop contact working.
 - Motor cables run only beside the rear half of the ring, which comes after Stop's first contact and both hood switches.
 
@@ -34,7 +34,7 @@ All of it is 18 AWG silicone wire. Each wire has its own braided sleeve. The cut
 | W7 | Head's heat switch | Stop, contact 2, rear end | Head's moving cable, rear groove, then its own rear hole into the box | 800 mm |
 | W8 | Stop, contact 2, front end | Relay, both contacts' input side | Inside the box | 240 mm |
 
-**Hood switches** use the common and **normally open** contacts, because a shut hood holds them pressed. **Heat switches and Stop** use normally closed contacts.
+**Hood switches** close when they are pressed, because a shut hood holds them pressed. They have only two tabs, so they can't be wired to the wrong contact. **Heat switches and Stop** use normally closed contacts.
 
 **Three pairs to watch,** all inside the box. Sleeve all four wires. Tie each one down separately, close to Stop's contacts.
 
@@ -60,11 +60,11 @@ So testing Stop alone isn't enough. [Test the hood every day too](#every-day-and
 
 - Pressing Go pulls the relay in, and its own second contact holds it in. When the ring opens, it drops out and is meant to stay out until someone presses Go again.
 - If someone holds Go down while the hood shuts, the motors get power straight away.
-- Use right-angle push-on connectors. There is about 10 mm to the lid.
+- Use right-angle push-on connectors. There is about 10 mm to the lid. [Which wires share one](#how-each-wire-is-joined).
 - **Schottky diode:** 10SQ050 or similar, stripe toward the board. It gets warm. Hang it in the wire, 10 mm from plastic and other wires.
 - **Surge diode:** 5KP24A across PWR IN, stripe to +.
 - **Cover both bare leads of the 1N4007** with heat-shrink, right up to its body. One lead is ground, and W8 passes 3 to 4 mm away.
-- **The surge when Go is pressed.** The motor board's capacitors fill all at once, through the ring and the relay. Nobody has measured it. The hood switches are already closed by then, which is easier on them than closing onto it. If it measures over 15 A, add an inrush limiter in the wire after the relay. That would be one more part.
+- **The surge when Go is pressed.** The motor board's capacitors fill all at once, through the ring and the relay. Nobody has measured it. The hood switches are already closed by then, which is easier on them than closing onto it. If it measures over 10 A, which is the hood switches' limit, add an inrush limiter in the wire after the relay. That would be one more part.
 
 ## Everything else
 
@@ -87,6 +87,81 @@ So testing Stop alone isn't enough. [Test the hood every day too](#every-day-and
 - **The fan is now a 5 V one.** It runs whenever the machine is on, so it keeps cooling after Stop or a heat trip, and it needs no program. Its airflow hasn't been checked against the heat estimate.
 - **Ground each metal part that wires run past.** A chafed + wire should then blow a fuse and not go unnoticed. Put each ring terminal under one of the motor's own back screws.
 
+## How each wire is joined
+
+Chosen December 28, 2026. Nothing has been crimped, and the room for each connector was checked only in the drawing.
+
+**The rule: crimp or clamp the cut-off ring, and solder only parts that have bare legs.** Every joint in the ring can then be checked by hand, with a tug and a meter that beeps, without looking at it.
+
+| Joint | Used for | How to make it |
+| --- | --- | --- |
+| **Push-on connector,** fully covered in plastic | Hood switches, relay, power switch, main fuse, and buttons | Crimp it to the wire, then push it onto the tab |
+| **Crimp splice,** the kind that shrinks and seals | Both leads of all four heat switches, the wheel motors' wires at the ledge, and the small fuse to the converter | Crimp both ends, tug, then warm it until it seals |
+| **Fork,** covered | Stop's four screws. The maker doesn't allow rings there | Crimp, then tighten to the figure on Stop's leaflet |
+| **Pin** | PWR IN + and − on the motor board | Crimp, then clamp it under the screw |
+| **Ring** | Ground wires, under the motors' back screws | Crimp |
+| **Lever connector** | The shared ground and 5 V wires | Strip 11 mm, push it in, and shut the lever |
+| **Board plug** | Motors, sensors, and the Wi-Fi board's pins | Crimp small metal contacts and click them into the plug |
+| **Solder** | Only the three diodes, three resistors, the capacitor, the sensors, the beeper, and the fan's thin wires | Solder a wire to each leg, then cover it with heat-shrink |
+
+### Which connector goes where
+
+Connectors come in colors. **Red** takes one 18 to 22 AWG wire. **Blue** takes two 18 AWG wires together. Never put more than two in one.
+
+| Place | Connector |
+| --- | --- |
+| Hood switches, 2 tabs each | Red push-on for **2.8 × 0.5 mm** tabs (sold as 0.110 × 0.020) |
+| Info, Paper, and Go | The same red ones. Two on Info, two on Paper, four on Go |
+| Power switch and main fuse | Push-on for 6.3 mm (0.250) tabs, straight. Red, except the switch's outgoing tab, which is blue and holds W0 and the 1 A fuse's lead |
+| Relay, 6 tabs | Push-on for 6.3 mm (0.250) tabs, **right-angle** |
+| Stop, 4 screws | Red fork for a 3.5 mm screw, no wider than 6.9 mm |
+
+**The relay's six tabs.** Every wire is 18 AWG, and "the diode" is the 1N4007 with an 18 AWG tail soldered to each leg.
+
+| Tab | Wires | Color |
+| --- | --- | --- |
+| Contact 1, in | W8, and a short link to contact 2, in | Blue |
+| Contact 2, in | That link, and the wire to Go | Blue |
+| Contact 1, out | The motor supply wire | Red |
+| Contact 2, out | A short link to coil +, and the diode's striped end | Blue |
+| Coil + | That link, and the wire back from Go | Blue |
+| Coil − | Ground, and the diode's plain end | Blue |
+
+**At PWR IN,** solder a tail to each leg of the 5KP24A. Then crimp each tail into a blue pin, together with the supply or ground wire. Its bare leg and a wire under the same screw could work loose.
+
+### Four rules for joints that last
+
+- **Tug every crimp.** First make three spare ones of each kind and hang 4.5 kg (10 lb) from each. If one slips, the tool or the size is wrong.
+- **Never put solder on a wire that will be crimped, or go under a screw.** Solder slowly squashes, and the joint works loose.
+- **No solder in the head's moving cable.** Solder makes a stiff spot, and the wire breaks beside it. Fold the wheel motors' thin 24 AWG ends double before crimping them.
+- **Hold the wire down within 3 cm of each joint,** so a pull never reaches it.
+
+### The two USB leads
+
+- **Feed 5 V to both boards through USB plugs with bare ends.** Buy USB leads that end in two loose wires, 24 AWG or thicker, and put those in the 5 V lever connectors.
+- **On the Wi-Fi board, use the socket marked UART.** The computer's socket at the back goes to the one marked USB. The maker says to power that board through its USB sockets **or** its 5 V pin, never both. Leave the 5 V pin empty. The maker's diagram shows a one-way diode at each socket, so the machine shouldn't push power into a computer.
+- **This holds for the ESP32-S3-DevKitC-1.** Copies differ, so check the board you buy.
+
+### The Wi-Fi board's pins
+
+The pins are the same as [version 2's](../specs/Embosser%20Skeleton%20Build%20Guide.md#buttons-and-beeper-on-the-esp32-s3), without the pulse pad on GPIO15.
+
+- Single push-on contacts hold only by friction. When everything works, put a small dab of hot glue on each.
+- Use three ready-made jumper leads for the link between the boards.
+- **The beeper must run on 3.3 V and 15 mA or less.** It then connects straight to its pin and ground. The first drawing listed a 5 V, 30 mA one, which is too much for a bare pin.
+
+### Tools
+
+| Tool | For | Rough price |
+| --- | --- | --- |
+| Ratchet crimper with changeable jaws: one for red and blue covered connectors, and one for small open contacts (28 to 20 AWG) | Every crimp in the machine | $35 to $60 (*estimate*) |
+| Wire stripper, 28 to 16 AWG | All wires | $15 (*estimate*) |
+| Soldering iron and heat-shrink | The parts with bare legs | $25 (*estimate*) |
+| Meter that beeps | Every check in this plan | $20 (*estimate*) |
+| Luggage scale | Testing crimps | $10 (*estimate*) |
+
+Plan on 25 red splices, 15 of the small red push-on connectors, 6 forks, and 10 each of the rest. That includes spares.
+
 ### Lever connectors in the box
 
 Four of the same five-way kind.
@@ -95,8 +170,8 @@ Four of the same five-way kind.
 | --- | --- |
 | Ground 1, on the wall | Inlet −, PWR IN −, relay coil −, converter input −, link to Ground 2 |
 | Ground 2, on the floor | Link, right-hand ground wire, head ground wire, feed motor ground wire, one spare |
-| 5 V + | Converter +, Wi-Fi board, motor board's USB, fan, one spare |
-| 5 V − | Converter −, Wi-Fi board, motor board's USB, fan, one spare |
+| 5 V + | Converter +, Wi-Fi board's USB lead, motor board's USB lead, fan, one spare |
+| 5 V − | Converter −, Wi-Fi board's USB lead, motor board's USB lead, fan, one spare |
 
 ### Motor board sockets
 
@@ -141,7 +216,7 @@ What they are and where they sit is in [the proposal](Version%203%20Proposal.md#
 
 | Part | Count | What to look for |
 | --- | --- | --- |
-| Hood switch | 2 (already counted) | Omron **SS-10GL**. Not the SS-5GL, which stands less surge: 10 A, not 15 A. Its data sheet gives 4 A, or 3 A for motors, at 30 V DC |
+| Hood switch | 2 (already counted) | Omron **SS-5FL111-3T**, with the T for push-on tabs. [Why this one](#the-hood-switches) |
 | Heat switch | 4 (already counted) | KSD9700, 65 °C, normally closed, in an **insulated** case. Buy one whose data sheet gives a **DC** rating. One maker's sheet says 10 A at 24 V DC. Many list only AC |
 | Small fuse holder | 1 | Inline, with a 1 A slow fuse, 32 V DC or more |
 | Diodes | 3 | 1N4007, 10SQ050, 5KP24A |
@@ -156,15 +231,31 @@ What they are and where they sit is in [the proposal](Version%203%20Proposal.md#
 
 Every tie point, groove, and channel is printed into parts that were already there. No clips or mounts were added.
 
-**The hood switches are close to their limit.** Version 2's worst case works out to about 3.0 A through this ring, and they are rated 3 A for motor loads. Measure the real current. If it passes 2.5 A, lower the motor currents or choose a larger switch.
+### The hood switches
+
+This plan first named the Omron SS-10GL and gave it a 24 V DC rating. **Omron's current data sheet gives that switch no useful DC rating.** The SS-5FL111-3T is the same size and suits this job better:
+
+| | SS-10GL, before | SS-5FL111-3T, now |
+| --- | --- | --- |
+| DC rating | None given | 5 A at 30 V, for a plain load. No figure for motors |
+| Gap between open contacts | 0.5 mm | 1 mm or more. Omron offers it for safety cut-offs |
+| Tabs | Three, so it could be wired backward | Two |
+| Surge it can stand | 15 A | 10 A |
+| Working life | 50,000 presses | 100,000 presses |
+
+- **It moved down 4 mm.** The old drawing showed the switch only while pressed. When let go, its lever could have sprung up against the underside of the table before the switch opened. The new place leaves room even for the worst switch the data sheet allows.
+- **It needs a little more lift to open:** up to about 1.8 mm at the hood's peg. The 6 mm drill bit test below still applies.
+- **Current.** Version 2's worst case works out to about 3.0 A through this ring. Measure the real current. If it passes 2.5 A, lower the motor currents.
+- **It is still a small spring switch.** It doesn't replace [an interlock switch](#a-choice-for-whoever-checks-this-a-real-interlock-switch), and no shop's stock was confirmed.
 
 ## Order of work
 
 1. Put each wire in its sleeve and label both ends in braille and print, W0 to W8.
 2. Lay W3, W6, W7, and the motor cables in the two body halves **before** the side plates go on. You can't reach the grooves afterward.
-3. Tie every cable within 3 cm of both ends where the drawing has a tie slot.
-4. Close the ring in the box last.
-5. With no power, slide the head from end to end by hand, turn both wheels and the feed, and open and shut the hood. Nothing should pull, rub, or catch.
+3. Screw each hood switch in place first, with a short L-shaped hex key. Then push its two connectors up through the slot under it. The front wire (W3) goes on the tab nearer the middle of the machine.
+4. Tie every cable within 3 cm of both ends where the drawing has a tie slot.
+5. Close the ring in the box last.
+6. With no power, slide the head from end to end by hand, turn both wheels and the feed, and open and shut the hood. Nothing should pull, rub, or catch.
 
 ## Checks before power
 
@@ -217,7 +308,7 @@ Both hood switches open by their own small springs. If a contact welds shut or a
 | --- | --- | --- |
 | Pieces | 8, with their screws | About 6 |
 | Cost | A few dollars | Roughly $80, from one shop's price in the UK, plus its key |
-| Current it can switch | 3 A | 2.3 A at 30 V DC, so the motors' currents would need a lower limit |
+| Current it can switch | 5 A at 30 V DC, for a plain load | 2.3 A at 30 V DC, so the motors' currents would need a lower limit |
 | Size | 20 × 10 × 6 mm | 78 × 30 × 15 mm. A place for it hasn't been found |
 
 It isn't drawn. It is the change most worth making before children use the machine.
@@ -227,5 +318,6 @@ It isn't drawn. It is the change most worth making before children use the machi
 - The short sensor wires inside the box aren't drawn. Only the paper sensor's and the wheel sensor's own runs are.
 - Real current, real temperatures, and how long the head's loop lasts.
 - Where the screws are on Stop's contact blocks. The drawing guesses.
+- How much room the right-angle connectors on the relay really need. Try one on the real relay before printing the box.
 - The V3.0 feeds its drivers' logic 5 V. The program turns on a pull-up on those pins, which needs checking before the board is used.
 - Whether to use an interlock switch on the hood.

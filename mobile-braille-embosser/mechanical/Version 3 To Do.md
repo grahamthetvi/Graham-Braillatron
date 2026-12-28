@@ -35,7 +35,10 @@ Written December 28, 2026, to start the next round of work. Background is in the
    - [x] Choose the motor board's version. It's the Spider V3.0, and the wiring rules were checked against it.
 4. **Wiring.** The [wiring plan](Version%203%20Wiring%20Plan.md) has every wire.
    - [x] Draw the cables and the power cut-off chain, with grooves and tie points printed into the parts.
-   - [ ] Measure the motor current. The hood switches are rated for 3 A, and the estimate is about 3 A at worst.
+   - [x] Choose how every wire is joined. [The list, and the tools](Version%203%20Wiring%20Plan.md#how-each-wire-is-joined).
+   - [x] Change the hood switches to ones with a 24 V DC rating. [Why](Version%203%20Wiring%20Plan.md#the-hood-switches).
+   - [ ] Make and pull-test practice crimps before wiring anything.
+   - [ ] Measure the motor current. The hood switches are rated for 5 A with a plain load, and the estimate is about 3 A at worst.
    - [ ] Have someone qualified check the plan before any power goes on.
 5. **Sensors.** [What they are and where they sit](Version%203%20Proposal.md#the-sensors).
    - [x] Place them, with their wires: head start, both wheels' start, die up, and paper edge.
@@ -48,7 +51,7 @@ Written December 28, 2026, to start the next round of work. Background is in the
    - [x] Draw Stop, Info, Paper, and Go, with braille and print labels. The panel is the top of the electronics box.
    - [ ] Print one label and read it by touch. The dots print on an upright wall, so they may come out rough.
 7. **Cut more parts.** Aim for about 215 in all. The machine is at 205, so the goal is met. Look at the 80 screws and nuts next. The three small parts that tell the program whether the motors have power might go too, if the motor drivers can report it. Don't remove safety parts to get there.
-8. **Lower the risk of a jam.** The press motor could push over 1,000 N near the bottom of its stroke. The second hazard check worked it out with the parts bending, and estimated about 370 N at the planned 1.05 A. Limit its current in the program, and look for a way to sense a jam. Also work out [how to free the die](Version%203%20Proposal.md#double-check-of-the-whole-machine) if it stops at the very bottom with the power off.
+8. **Lower the risk of a jam.** *Set aside for now. The project lead wants to explore it later (December 28, 2026).* The press motor could push over 1,000 N near the bottom of its stroke. The second hazard check worked it out with the parts bending, and estimated about 370 N at the planned 1.05 A. Limit its current in the program, and look for a way to sense a jam. Also work out [how to free the die](Version%203%20Proposal.md#double-check-of-the-whole-machine) if it stops at the very bottom with the power off.
 9. **Run a hazard check on the whole machine.** [What it found](Version%203%20Proposal.md#safety).
    - [x] Check the whole drawing with a fresh reviewer, and change what it found.
    - [ ] Not now, by the project lead's choice (December 28, 2026), but still open: whether the hood needs a [real interlock switch](Version%203%20Wiring%20Plan.md#a-choice-for-whoever-checks-this-a-real-interlock-switch).

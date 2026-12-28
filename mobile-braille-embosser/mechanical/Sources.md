@@ -148,7 +148,11 @@ Looked up on December 28, 2026. *Summary* means only a search result was read.
 | Small NEMA 14: 26 mm, 0.4 A, 0.14 N·m, 30 Ω, 30 mH, 0.12 kg | [STEPPERONLINE](https://www.omc-stepperonline.com/hybrid-stepper-motor/nema-14-bipolar-18deg-14ncm-20ozin-04a-12v-35x35x26mm-4-wires-14hs10-0404s.html) (*summary*) |
 | Weight of a 60 mm NEMA 17, about 0.5 kg. The model uses 0.48 | [STEPPERONLINE 17HS24-2104S](https://www.oyostepper.com/goods-53-Nema-17-Stepper-Motor-Bipolar-18-deg-65Ncm-92ozin-21A-336V-42x42x60mm-4-Wires.html) (*summary*) |
 | Magnetic sensor: on by 200 gauss, off by 110, 3 to 24 V, works with a south pole | [Allegro A1120 family data sheet](https://datasheet.octopart.com/A1120LUA-T-Allegro-MicroSystems-LLC-datasheet-8821124.pdf) |
-| Hood switch SS-10GL: surge limit on the normally open contact is 15 A, or 10 A for the SS-5 | [Omron SS data sheet](https://omronfs.omron.com/en_US/ecb/products/pdf/en-ss.pdf) |
+| Hood switch SS-5FL111-3T: 5 A at 30 V DC, 1 mm contact gap, two 2.8 mm push-on tabs, lever travel, and 10 A surge limit. The SS-10GL has no DC rating there | [Omron SS data sheet](https://omronfs.omron.com/en_US/ecb/products/pdf/en-ss.pdf) |
+| Stop's screws: forks or ferrules, not rings, and two wires at most | [IDEC HW series](https://docs.rs-online.com/c29d/0900766b814844e9.pdf) |
+| Wi-Fi board: power it by USB or by its 5 V pin, not both | [Espressif's DevKitC-1 guide](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html) |
+| Relay tabs, 6.35 × 0.81 mm | [TE T92 data sheet](https://assets.rs-online.com/v1698942990/Datasheets/a085555ce9ad07aab343bdb07c0a4b47.pdf) |
+| Info, Paper, and Go: 2.8 × 0.5 mm tabs | [LAS1-A](https://elitaliaweb.it/images/uploads/ds-switches-pushbuttons/LAS1-A.pdf) |
 | Interlock switch: 30 × 15 × 78 mm, contacts forced open, 2.3 A at 30 V DC. £60.85 before tax at one UK shop | [IDEC HS6B at RS](https://uk.rs-online.com/web/p/safety-interlock-switches/1794748) |
 | Slot sensor's outside size and 3.1 mm gap | [Vishay TCST1103](https://www.vishay.com/en/product/83764) (*summary*) |
 | Reflecting sensor's size and its best distance, 2.5 mm | [Vishay TCRT5000](https://www.vishay.com/en/product/83760/) (*summary*) |

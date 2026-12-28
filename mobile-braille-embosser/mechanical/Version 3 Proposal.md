@@ -358,6 +358,7 @@ Done on December 28, 2026, by reading the whole model and redoing the sums. The 
 | The four screws that hold the head to its rail block would have hit the bottom of their holes just as they got tight, and might not have gripped | They now stop 0.5 mm short |
 | The die's edge had 0.08 mm to spare before the line above, but the paper can move about 0.1 mm more or less than it should | The die is 0.6 mm narrower. It now has 0.38 mm to spare |
 | Nothing could tighten the belt | The belt motor slides up to 2 mm before its two screws are tightened |
+| The hood switches had no 24 V DC rating on their maker's current data sheet, and the table could have held their levers down after the hood opened | [A better switch of the same size](Version%203%20Wiring%20Plan.md#the-hood-switches), set 4 mm lower |
 
 **Checked, and it held up:**
 
