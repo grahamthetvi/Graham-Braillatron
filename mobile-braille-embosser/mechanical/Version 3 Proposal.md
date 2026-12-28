@@ -116,7 +116,8 @@ The head is only part of the problem. Of version 2's 419 pieces, 174 are screws,
 - **One kind of screw.** M3 wherever possible, with few lengths. Snap fits and slots for anything that carries no load.
 - **Wire channels printed into the base,** in place of 29 separate clips, bars, and mounts.
 - **One fan, not two.** The wheel motors should run cool enough without one. The press and carriage motors come out near 73 °C, so they still need air.
-- **A plainer control panel.** Stop, Info, Paper, and Go stay. The shaking pulse pad behind Go is 14 pieces and could become an add-on. That is a choice for the project lead.
+- **No easel.** Pages come out flat at the back.
+- **A plainer control panel.** Stop, Info, Paper, and Go stay. The shaking pulse pad behind Go is 14 pieces and tells a deaf-blind user what the machine is doing. How to keep that with fewer pieces is [still to decide](Version%203%20To%20Do.md#still-to-decide).
 
 ## Other ways to make dots
 
@@ -227,8 +228,8 @@ The presses are told apart by touch. One notch is 1.0 mm wire, two notches is 0.
 
 Move the paper 2 cm along for each try. The flat part of the die would crush a cell that is closer.
 
-## Questions for the project lead
+## Decisions from the project lead
 
-- Is about 5 seconds a line fast enough? If 7 to 8 seconds is fine, one wheel is the simplest machine of all.
-- Can the shaking pulse pad become an add-on?
-- Is a finished page that comes out flat at the back acceptable, instead of on a sloped reading easel? That would remove several more pieces.
+- **Speed:** about 5 seconds a line is fast enough, so version 3 keeps both wheels.
+- **Paper exit:** pages come out flat at the back. The sloped reading easel is dropped.
+- **Pulse pad:** still open. See the [to-do list](Version%203%20To%20Do.md#still-to-decide).
