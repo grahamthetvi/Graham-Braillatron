@@ -306,7 +306,8 @@ static void test_first_page(void)
     wait_ms(6000);
     expect_warning("Paper warns before it moves");
     expect_heard("LSSS", "and says when the page is out");
-    expect(d.s.at[EMBOSS_STEPS_SOCKET_Y] == 84480, "it stops at the top of the next page");
+    expect(d.s.at[EMBOSS_STEPS_SOCKET_Y] == (EMBOSSER_VERSION == 2 ? 84480 : 21120),
+           "it stops at the top of the next page");
 }
 
 static void test_file_before_go(void)
@@ -347,7 +348,7 @@ static void test_stop(uint64_t after_ms)
     expect_warning("Go warns before anything moves");
     expect_heard("LSSS", "with one long pulse, then 'page finished'");
     if (!d.s.feeding_at_stop) {
-        expect_page(&d.s, d.s.at[EMBOSS_STEPS_SOCKET_Y] > 40000 ? 1 : 0, text,
+        expect_page(&d.s, d.s.at[EMBOSS_STEPS_SOCKET_Y] > SECOND_PAGE ? 1 : 0, text,
                     "the whole page is printed again");
     }
     expect_safe(&d.s, "Stop");
@@ -614,7 +615,7 @@ static void test_noise(void)
                 go_on();
             }
             expect(state() == BRAILLATRON_JOB_DONE, "a damaged message never hangs a job");
-            expect_page(&d.s, d.s.at[EMBOSS_STEPS_SOCKET_Y] > 40000 ? 1 : 0, "NOISE",
+            expect_page(&d.s, d.s.at[EMBOSS_STEPS_SOCKET_Y] > SECOND_PAGE ? 1 : 0, "NOISE",
                         "and never costs a cell");
         }
     }

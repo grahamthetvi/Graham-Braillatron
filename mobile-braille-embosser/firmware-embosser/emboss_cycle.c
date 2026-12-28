@@ -7,11 +7,22 @@
     (MASK(EMBOSS_STEPS_SOCKET_X) | MASK(EMBOSS_STEPS_SOCKET_Y) |           \
      MASK(EMBOSS_STEPS_SOCKET_WHEEL_A) | MASK(EMBOSS_STEPS_SOCKET_WHEEL_B))
 
+/*
+ * UNMEASURED on version 3. These were worked out for version 2, with its lighter
+ * wheels on belts and its heavier head. They only hold the place until the bench
+ * gives real ones. The paper's two are a quarter of version 2's, because a step
+ * moves it four times as far, so the paper itself moves the same way.
+ */
 const emboss_cycle_timing emboss_cycle_design = {
     .x_accel = 1120000,    /* 14 m/s/s, one 6 mm cell in 41 ms */
     .x_speed = 48000,      /* 0.6 m/s */
+#if EMBOSSER_VERSION == 2
     .y_accel = 400000,     /* one line in 0.1 s */
     .y_speed = 20000,      /* about 0.2 m/s */
+#else
+    .y_accel = 100000,     /* one line in 0.1 s */
+    .y_speed = 5000,       /* about 0.2 m/s */
+#endif
     .wheel_accel = 4000000, /* half a turn in 40 ms */
     .wheel_speed = 80000,
     .settle_us = 20000,

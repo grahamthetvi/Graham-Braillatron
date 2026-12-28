@@ -221,7 +221,11 @@ void emboss_bench_init(emboss_bench *bench, const emboss_machine_config *config,
     bench->machine.hal = *hal;
     emboss_motion_init(&bench->machine.motion, hal, &config->homing, service, always, bench);
     bench->machine.motion.bench = 1;
+#if EMBOSSER_VERSION == 2
     say(bench, "Embosser bench test. Type help, then Enter.\r\n");
+#else
+    say(bench, "Embosser version 3 bench test. Type help, then Enter.\r\n");
+#endif
 }
 
 void emboss_bench_run(emboss_bench *bench)

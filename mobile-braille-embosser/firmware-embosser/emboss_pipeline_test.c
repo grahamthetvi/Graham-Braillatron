@@ -209,8 +209,13 @@ static void test_contract_helper(void)
 
 static void test_geometry(void)
 {
+#if EMBOSSER_VERSION == 2
     expect_true(EMBOSSER_LEFT_DELAY_UM == 24000, "the left column waits 24 mm");
     expect_true(EMBOSSER_LEFT_DELAY_CELLS == 4, "that is four cells");
+#else
+    expect_true(EMBOSSER_LEFT_DELAY_UM == 48000, "the left column waits 48 mm");
+    expect_true(EMBOSSER_LEFT_DELAY_CELLS == 8, "that is eight cells");
+#endif
     expect_true(EMBOSSER_LEFT_COLUMN(0x3F) == 7 && EMBOSSER_RIGHT_COLUMN(0x3F) == 7,
                 "a full cell is all three dots in both columns");
     expect_true(EMBOSSER_LEFT_COLUMN(0x01) == 1 && EMBOSSER_RIGHT_COLUMN(0x08) == 1,
@@ -238,8 +243,13 @@ static void test_one_press_per_cell(void)
 
     setup(&pipeline, &s, status, sizeof status);
     feed_str(&pipeline, "==========\n");
+#if EMBOSSER_VERSION == 2
     expect_true(s.presses == 14, "ten full cells take ten presses and four to finish");
     expect_true(s.max_x_um == 13 * BRAILLATRON_CELL_PITCH_UM, "carriage goes four cells past");
+#else
+    expect_true(s.presses == 18, "ten full cells take ten presses and eight to finish");
+    expect_true(s.max_x_um == 17 * BRAILLATRON_CELL_PITCH_UM, "carriage goes eight cells past");
+#endif
     expect_true(emboss_pipeline_x_um(&pipeline) == 0, "newline returns the carriage");
     expect_line(&s, 0, "==========", "ten full cells");
 }
@@ -265,7 +275,8 @@ static void test_full_line_fits_the_travel(void)
 
     setup(&pipeline, &s, status, sizeof status);
     feed_str(&pipeline, "=================================\n");
-    expect_true(s.max_x_um == 216000, "33 cells need 216 mm");
+    expect_true(s.max_x_um == (EMBOSSER_VERSION == 2 ? 216000 : 240000),
+                "33 cells need 240 mm, or 216 mm on version 2");
     expect_true(s.max_x_um <= EMBOSSER_CARRIAGE_TRAVEL_UM, "33 cells fit the carriage travel");
     expect_true(emboss_pipeline_page_line(&pipeline) == 1, "33 cells are one line");
 }

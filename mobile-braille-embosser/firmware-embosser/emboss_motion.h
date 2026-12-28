@@ -9,7 +9,9 @@
  *
  * Paper, carriage, and wheels may move only while the press sensor says the
  * pins are clear. That is checked on every one of their steps. If it is ever
- * untrue, all motors stop where they are.
+ * untrue, all motors stop where they are. On version 3 the step is not made either,
+ * so a wheel never turns while the sensor says the die is down. The bench commands
+ * skip this check, so they are for loose motors only.
  */
 
 #ifndef EMBOSS_MOTION_H

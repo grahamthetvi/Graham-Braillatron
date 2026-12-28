@@ -4,13 +4,16 @@
 #   make slow    the embosser at half speed
 #   make fast    the embosser at its design speed
 #
-# Each makes build/<name>/firmware.bin, for the Spider's SD card.
+# Each makes build/v3/<name>/firmware.bin, for the Spider's SD card. For the
+# version 2 machine, add EMBOSSER_VERSION=2, which makes build/v2/<name>/.
+EMBOSSER_VERSION ?= 3
+OUT := build/v$(EMBOSSER_VERSION)
 CROSS ?= arm-none-eabi-
 CC := $(CROSS)gcc
 CPU := -mcpu=cortex-m4 -mthumb -mfloat-abi=hard -mfpu=fpv4-sp-d16
 CFLAGS := -std=gnu11 -O2 -g -Wall -Wextra -Werror -ffunction-sections -fdata-sections \
 	-fno-math-errno -Wdouble-promotion
-CPPFLAGS := -I. -I.. -I../../shared
+CPPFLAGS := -DEMBOSSER_VERSION=$(EMBOSSER_VERSION) -I. -I.. -I../../shared
 LDFLAGS := -T spider.ld -nostartfiles -specs=nano.specs -specs=nosys.specs \
 	-Wl,--gc-sections -Wl,--fatal-warnings
 
@@ -21,17 +24,17 @@ HDRS := stm32f446.h $(wildcard ../*.h ../../shared/*.h)
 
 .PHONY: all bench slow fast clean check-registers
 all: bench slow fast
-bench slow fast: %: build/%/firmware.bin
+bench slow fast: %: $(OUT)/%/firmware.bin
 
-build/bench/firmware.elf: SPEED := -DEMBOSS_BENCH
-build/fast/firmware.elf: SPEED := -DEMBOSS_FULL_SPEED
+$(OUT)/bench/firmware.elf: SPEED := -DEMBOSS_BENCH
+$(OUT)/fast/firmware.elf: SPEED := -DEMBOSS_FULL_SPEED
 
-build/%/firmware.elf: $(SRCS) $(HDRS) spider.ld Makefile
+$(OUT)/%/firmware.elf: $(SRCS) $(HDRS) spider.ld Makefile
 	@mkdir -p $(@D)
 	$(CC) $(CPU) $(CFLAGS) $(CPPFLAGS) $(SPEED) $(LDFLAGS) -o $@ $(SRCS) -lm
 	$(CROSS)size $@
 
-build/%/firmware.bin: build/%/firmware.elf
+$(OUT)/%/firmware.bin: $(OUT)/%/firmware.elf
 	$(CROSS)objcopy -O binary $< $@
 
 # Compares stm32f446.h with ST's header. Give the folder that holds stm32f446xx.h

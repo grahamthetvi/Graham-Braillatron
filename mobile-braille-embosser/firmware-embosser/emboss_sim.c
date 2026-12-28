@@ -117,6 +117,10 @@ static void hal_step(void *user, uint8_t socket, int level)
         }
         s->moved_in_paper += !pins_out(s);
         s->at[socket] += s->forward[socket] ? 1 : -1;
+        if (socket == s->close_socket && s->steps[socket] == s->close_at) {
+            s->at[EMBOSS_STEPS_SOCKET_PRESS] += 1600;
+        }
+        s->blink += socket == s->close_socket && s->steps[socket] == s->blink_at;
         return;
     }
     press = s->at[socket] += s->forward[socket] ? 1 : -1;
@@ -189,6 +193,10 @@ static int hal_input(void *user, emboss_input which)
     case EMBOSS_INPUT_WHEEL_B:
         return llabs(wrap(s->at[EMBOSS_STEPS_SOCKET_WHEEL_B])) <= WHEEL_NOTCH;
     case EMBOSS_INPUT_PINS_CLEAR:
+        if (s->blink > 0) {
+            s->blink--;
+            return 0;
+        }
         return llabs(wrap(s->at[EMBOSS_STEPS_SOCKET_PRESS])) <= NOTCH_HALF;
     case EMBOSS_INPUT_HOME_SWITCH:
         return s->at[EMBOSS_STEPS_SOCKET_X] <= SWITCH_AT;

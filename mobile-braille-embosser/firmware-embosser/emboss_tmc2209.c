@@ -1,5 +1,7 @@
 #include "emboss_tmc2209.h"
 
+#include "embosser_head.h"
+
 #define REG_GCONF 0x00u
 #define REG_GSTAT 0x01u
 #define REG_IFCNT 0x02u
@@ -15,6 +17,17 @@
 /* toff 3, hstrt 5, hend 0, tbl 2, 16 microsteps smoothed to 256 */
 #define CHOPCONF_VALUE (3u | (5u << 4) | (2u << 15) | (4u << 24) | (1u << 28))
 #define CHOPCONF_LOW_RANGE (1u << 17)
+
+/*
+ * A motor that has been still for 0.4 s (TPOWERDOWN) goes down to its holding
+ * current in small stages, each this many times 22 ms. With 8, the feed motor
+ * takes nearly 3 s to get there, which is most of a line. With 1 it takes 0.7 s.
+ */
+#if EMBOSSER_VERSION == 2
+#define HOLD_STAGE 8u
+#else
+#define HOLD_STAGE 1u
+#endif
 
 #define TRIES 3
 
@@ -145,7 +158,7 @@ int tmc2209_set_hold(const tmc2209_link *link, const emboss_driver_setup *setup,
     uint32_t run = (uint32_t)tmc2209_current(setup->run_ma, setup->sense_mohm, low);
     uint32_t hold = (uint32_t)tmc2209_current(hold_ma, setup->sense_mohm, low);
 
-    return write_checked(link, REG_IHOLD_IRUN, hold | (run << 8) | (8u << 16));
+    return write_checked(link, REG_IHOLD_IRUN, hold | (run << 8) | (HOLD_STAGE << 16));
 }
 
 int tmc2209_setup(const tmc2209_link *link, const emboss_driver_setup *setup)

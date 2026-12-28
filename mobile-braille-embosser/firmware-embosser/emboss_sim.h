@@ -24,6 +24,8 @@
 #define WHEEL_NOTCH 42
 #define SWITCH_AT 80    /* the carriage switch, in steps from X = 0 */
 #define PIPE 8192u
+/* Between one page of paper and two, in feed steps. */
+#define SECOND_PAGE (EMBOSSER_VERSION == 2 ? 40000 : 10000)
 
 typedef struct pretend_driver {
     uint32_t reg[128];
@@ -76,6 +78,10 @@ typedef struct sim {
     int cut_power_at_press;
     int unplug_at_press;
     int64_t raise_pins_at; /* the pins rise by themselves at this carriage step */
+    int close_socket;      /* or the press closes just after this motor's step */
+    int64_t close_at;
+    int64_t blink_at;      /* or its sensor reads wrong, once, just after it */
+    int blink;
     emboss_input unplug;
     uint64_t stop_at;
     int feeding_at_stop;

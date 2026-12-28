@@ -107,8 +107,13 @@ static void test_step_formula(void)
     expect_true(emboss_steps_from_um(6000, &x_drive) == 480, "one cell is 480 steps");
     expect_true(emboss_steps_from_um(24000, &x_drive) == 1920, "four cells are 1920 steps");
     expect_true(emboss_steps_from_um(-6000, &x_drive) == -480, "and the same going back");
+#if EMBOSSER_VERSION == 2
     expect_true(emboss_steps_from_um(10000, &y_drive) == 1008, "one line rounds up to 1008");
     expect_true(emboss_steps_from_um(31750, &y_drive) == 3200, "one tractor turn is 3200");
+#else
+    expect_true(emboss_steps_from_um(10000, &y_drive) == 252, "one line rounds up to 252");
+    expect_true(emboss_steps_from_um(127000, &y_drive) == 3200, "one tractor turn is 3200");
+#endif
     expect_true(EMBOSS_STEPS_PER_FACE == 400, "one side of a wheel is 25 full steps");
 }
 
@@ -123,24 +128,32 @@ static void test_wheel_sides(void)
     }
 }
 
+#if EMBOSSER_VERSION == 2
+#define WAIT_STEPS 1920 /* four cells */
+#define LINE_STEPS 1008
+#else
+#define WAIT_STEPS 3840 /* eight cells */
+#define LINE_STEPS 252
+#endif
+
 static void test_letter_b(void)
 {
     emboss_pipeline pipeline;
     emboss_steps steps;
     recorder rec;
     char status[64];
-    /* B is dots 1, 2: left column only, so it waits four cells for wheel A. */
+    /* B is dots 1, 2: left column only, so it waits for wheel A. */
     static const step_cmd seq[] = {
-        {EMBOSS_STEPS_SOCKET_X, 1920},
+        {EMBOSS_STEPS_SOCKET_X, WAIT_STEPS},
         {EMBOSS_STEPS_SOCKET_WHEEL_A, 1200},
         {EMBOSS_STEPS_SOCKET_PRESS, 3200},
-        {EMBOSS_STEPS_SOCKET_X, -1920},
-        {EMBOSS_STEPS_SOCKET_Y, 1008},
+        {EMBOSS_STEPS_SOCKET_X, -WAIT_STEPS},
+        {EMBOSS_STEPS_SOCKET_Y, LINE_STEPS},
     };
 
     setup(&pipeline, &steps, &rec, status, sizeof status);
     feed_str(&pipeline, "B\n");
-    expect_seq(&rec, seq, sizeof seq / sizeof seq[0], "B is one press, four cells along");
+    expect_seq(&rec, seq, sizeof seq / sizeof seq[0], "B is one press, once wheel A gets there");
 }
 
 static void test_wheels_turn_the_short_way(void)
@@ -184,7 +197,8 @@ static void test_paper_feed_never_drifts(void)
     expect_true(rec.total[EMBOSS_STEPS_SOCKET_Y] ==
                     emboss_steps_from_um((int64_t)40 * EMBOSSER_PAGE_LENGTH_UM, &y_drive),
                 "forty pages are within half a step");
-    expect_true(rec.total[EMBOSS_STEPS_SOCKET_Y] == 1126400, "40 x 8.8 turns x 3200");
+    expect_true(rec.total[EMBOSS_STEPS_SOCKET_Y] == (EMBOSSER_VERSION == 2 ? 1126400 : 281600),
+                "40 x 2.2 turns x 3200, or 8.8 turns on version 2");
     expect_true(rec.total[EMBOSS_STEPS_SOCKET_X] == 0, "the carriage is back at zero");
 }
 

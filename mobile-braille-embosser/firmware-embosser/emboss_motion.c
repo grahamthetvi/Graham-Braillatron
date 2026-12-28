@@ -7,7 +7,14 @@
 #define TURN EMBOSS_STEPS_PRESS_TURN
 #define X_TURN_STEPS ((int32_t)(EMBOSS_STEPS_FULL_STEPS_PER_REV * EMBOSS_STEPS_MICROSTEPS))
 #define SAMPLES 3 /* an input must read the same on this many steps in a row */
+#define LOOK_AGAIN (20u * EMBOSS_TICKS_PER_US)
 
+/*
+ * UNMEASURED on version 3: press_notch, press_clear_half, and the wheel notches.
+ * They describe version 2's sensor discs. Version 3 is planned with magnetic
+ * sensors, one of them shared by both wheels, and this code cannot find zero with
+ * that one yet. press_clear_half must be the angle at which the die is truly clear.
+ */
 const emboss_homing emboss_homing_design = {
     .start_wait_us = 1200000,
     .turn_speed = 1600, /* half a turn a second */
@@ -15,7 +22,7 @@ const emboss_homing emboss_homing_design = {
     .x_speed = 3200, /* 40 mm/s */
     .x_slow = 800,
     .x_accel = 160000,
-    .x_travel_um = 235000,
+    .x_travel_um = EMBOSSER_CARRIAGE_TRAVEL_UM + 10000, /* from anywhere on the rail */
     .x_back_um = 3000,
     .x_past_um = 1000,
     .press_notch = 1173,      /* 132 degrees */
@@ -169,7 +176,12 @@ static int input(const emboss_motion *motion, emboss_input which)
     return motion->hal.input(motion->hal.user, which) != 0;
 }
 
-/* Zero if the pins are in the way, and everything has been stopped. */
+/*
+ * Zero if this step must not be made. On version 3 no step is ever made on a
+ * reading that is not clear, because the die would be holding the wheel's pins.
+ * The move waits a moment and looks again, so one bad reading costs no page. On
+ * version 2 up to two steps are made before everything stops.
+ */
 static int way_is_clear(emboss_motion *motion, emboss_axis_state *axis)
 {
     if (motion->bench || input(motion, EMBOSS_INPUT_PINS_CLEAR)) {
@@ -178,7 +190,13 @@ static int way_is_clear(emboss_motion *motion, emboss_axis_state *axis)
     }
     axis->not_clear_run++;
     if (axis->not_clear_run < SAMPLES) {
+#if EMBOSSER_VERSION == 2
         return 1;
+#else
+        axis->start_tick += LOOK_AGAIN; /* the rest of the move is that much later */
+        set_next_alarm(motion, (uint8_t)(axis - motion->axis));
+        return 0;
+#endif
     }
     motion->guard = 1;
     emboss_motion_halt(motion);
