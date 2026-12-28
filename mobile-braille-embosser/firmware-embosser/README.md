@@ -2,6 +2,8 @@
 
 > **None of this has run on a real board or motor.** It has run only on simulated ones. Try it first on loose motors, in the order the [Embosser Skeleton Build Guide](../specs/Embosser%20Skeleton%20Build%20Guide.md#part-6-firmware) gives. USB and Wi-Fi have been compiled, but the simulated chip has neither, so they are untested.
 
+This matches version 2 of the machine. [Version 3](../mechanical/Version%203%20Proposal.md#what-changes-in-the-firmware) needs new wheel spacing, travel, and feed numbers.
+
 Host-testable C for the printer-only embosser: twin octagon wheels and one press. It takes a North American BRF job, fits it to the sheet, and turns each cell into carriage, wheel, press, and paper moves. The motor board is a FYSETC Spider, and one ESP32-S3 handles Wi-Fi and USB. Motor output is a struct of function pointers (`press`, `travel_x`, `feed_y`, `set_enable`, `home`).
 
 ## Files

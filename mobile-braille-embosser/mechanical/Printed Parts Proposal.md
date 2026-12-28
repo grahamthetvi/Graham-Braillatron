@@ -1,5 +1,7 @@
 # Replacing the custom metal with printed and bought parts
 
+> **This is version 2, now [archived](archive/printed-v2/README.md).** [Version 3](Version%203%20Proposal.md) is being designed to use far fewer parts.
+
 **Status:** December 26, 2026. The whole machine has been redrawn for printing in a [private copy of the 3D model](https://claude.ai/artifact/Eipirz6H4o728h1W76qs2x): the moving head, the frame, the tables, and the grounding. Two guarded fans have been added. Nothing has been built. The machined version is [archived](archive/machined-v1/README.md).
 
 **Goal:** the same machine, buildable without a machinist, with as little custom metal as possible. The target printer is a Bambu Lab A1.
@@ -279,36 +281,54 @@ The model's buy list and print steps match the chosen row. Use the flame-rated f
 
 ## Cost
 
-Prices were looked up on December 25, 2026, in US dollars, for one machine, before shipping and tax. Rows marked *est.* are estimates, not quotes.
+**About $1,070 for one machine, before shipping and tax.** If every cheap option works out, about $800. If everything lands high, about $1,570.
 
-| | Before | After | What changes |
-| --- | --- | --- | --- |
-| Flame-rated PETG, 3 spools before and 2 after | $153 | $88 | Print the easel in plain PETG. Buy the black on sale |
-| Plain PETG, 1 spool before and 2 after | $20 *est.* | $20 | Store-brand multipack or sale |
-| ASA and TPU, for 23 g in all | $45 *est.* | $15 *est.* | Order the one ASA part. Use soft foam for the rings |
-| Five motors | $44 | $44 | Already cheap |
-| Controller board and five drivers | $65 | $65 | The firmware is written for this board |
-| Wi-Fi board | $13 | $13 | |
-| 24 V power supply | $31 | $31 | Keep the listed one |
-| Red stop button | $93 | $38 | Same button, different seller |
-| Relay and socket | $24 | $12 | AutomationDirect 782-2C-24D and its socket |
-| Four window switches | $19 | $19 | |
-| Power switch | $15 | $15 | |
-| Linear rail, 350 mm | $27 | $21 | Different seller |
-| Aluminum extrusion | $53 | $34 *est.* | Buy from the maker's own store |
-| Two fans | $30 | $30 | Keep good ones |
-| Motor plate and anvil, ordered | $90 *est.* | $90 *est.* | No quote yet. The least certain row |
-| Belts, pulleys, bearings, pins | $75 *est.* | $60 *est.* | One belt-and-pulley kit |
-| Screws, T-nuts, inserts | $60 *est.* | $40 *est.* | One assorted kit, then only the missing sizes |
-| Rod, angle, springs, brass bar | $35 *est.* | $35 *est.* | |
-| Wire, connectors, sensors, small electronics | $130 *est.* | $110 *est.* | $7 to $12 converter, kits for terminals |
-| Windows, feet, glue, paint | $35 *est.* | $35 *est.* | |
-| Second heat switch and heat sink | not fitted | $10 *est.* | Added on December 26 |
-| **Total** | **about $1,057** | **about $825** | **about $232 less (22%)** |
+Prices are in US dollars, checked on December 26, 2026. About $470 of the total was read on a seller's page. The other $600 comes from search results or estimates. The links are in [Sources.md](Sources.md#prices).
 
-With the estimates allowed to be off by about 30%, the "after" total is roughly $705 to $945. Shipping from many small shops could add $60 to $100, so group the orders.
+| Part | Cost | How the price was found |
+| --- | --- | --- |
+| Flame-rated PETG, 2 spools | $102 | Seller's page, full price |
+| Plain PETG, 2 spools | $28 | Seller's page |
+| ASA and TPU, 1 spool each | $40 | Search results |
+| Five motors | $44 | Seller's page |
+| Controller board and five drivers | $65 | Seller's page. Check the board version |
+| Wi-Fi board | $17 | Seller's page |
+| 24 V power supply | $31 | Seller's page |
+| Red stop button | $35 | Seller's page. Only 2 in stock |
+| Relay and socket | $12 | Seller's specification sheet, which lists prices |
+| Four window switches | $14 | Estimate |
+| Power switch and its rocker | $12 | Switch from a seller's page, rocker estimated |
+| 5 V converter | $8 | Search results |
+| Two fans | $32 | Seller's page |
+| Linear rail, 350 mm | $26 | Seller's page |
+| Aluminum extrusion | $34 | Estimate |
+| Motor plate and anvil, ordered | $90 | Estimate, with no quote. The least certain row |
+| Belts, pulleys, bearings, pins | $124 | A mix of all three |
+| Rod, angle, springs, feet, brass bar | $79 | Mostly estimates |
+| Screws, T-nuts, inserts | $88 | T-nuts from a seller's page, the rest estimated |
+| Wire, sensors, small electronics | $143 | Mostly estimates |
+| Windows | $19 | Seller's page |
+| Glue, tape, paint | $28 | Estimate |
+| **Total** | **$1,071** | |
 
-An earlier version of this page put all the PETG at $40 to $75. That was too low. The machine needs about 1.8 kg of flame-rated PETG and 1.4 kg of plain PETG, so two spools of each.
+Not counted:
+
+- Shipping, tax and import fees. With this many sellers, allow at least $60 to $100 for shipping. That figure is a guess.
+- Braille paper. APH sells 1,000 tractor-feed sheets for $43.78.
+- Tools, and the printer.
+- The two coin motors, which are already bought.
+
+An estimate on December 25 said about $825. It allowed less for the small parts: bearings, screws, wire, rod and springs. It also assumed a sale price for the flame-rated PETG.
+
+**Check before buying**
+
+- **Power switch:** buy a Carling V1B1, such as V1B1S00B-AZC00-000. The part linked here before, V2DAA60B, is rated for only 12 V and springs back instead of latching. The V1B1 is rated 15 A at 24 V DC, which meets the 3D model. The build guide asks for a rating at 30 V DC, which this switch doesn't state.
+- **Window switches:** buy the hinge lever, D3V-162-1C25. D3V-165, linked here before, has a roller on its lever, which the model doesn't allow for.
+- **Controller board:** the firmware is written for the Spider V2.3. The listing linked here describes a V3.0. Ask which one ships.
+- **Relay:** the data sheet must allow 10 A or more at 24 V DC and 24 V on the coil all the time.
+- **18-tooth pulleys:** the model needs four. Printer shops mostly sell 16 and 20 teeth. The estimate assumes about $4 each, which is not confirmed. The one branded part found was $15.90 in a search result.
+- **Bearings:** buy the 6801 and MR128 bearings in packs. Sold singly by VXB, they cost about $45 more.
+- **Heat-set inserts:** no M4 insert 6 mm long was found. Check the length before buying another size.
 
 **Tempting swaps to avoid**
 
@@ -317,8 +337,6 @@ An earlier version of this page put all the PETG at $40 to $75. That was too low
 - **Plain PETG round the electronics.** Other parts can change, as [shown above](#is-flame-rated-plastic-needed).
 - **Unknown fans.** Without airflow the plastic can soften.
 - **Leaving out** the fuse, relay, window switches, heat switches, ground wires, steel rod, or steel angle.
-
-**Check before buying:** the relay's data sheet must allow 10 A or more at 24 V DC and 24 V on the coil all the time.
 
 **Another saving**
 

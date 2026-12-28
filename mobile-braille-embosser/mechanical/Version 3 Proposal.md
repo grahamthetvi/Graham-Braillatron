@@ -1,0 +1,235 @@
+# Version 3: fewer parts, and a die that comes down to the wheels
+
+**Status:** proposal, December 27, 2026. Nothing has been built or tested. The figures come from [`analysis/v3_head_check.py`](analysis/v3_head_check.py), and lines marked *assumed* need a bench test. Version 2 is [archived](archive/printed-v2/README.md).
+
+**See it:** the [3D model of the version 3 head, die, and press](https://claude.ai/artifact/PaBhQYcvukL5HCQJyPMCrX) and the [one-cell test kit](https://claude.ai/artifact/JZVCMyrGiK6fYgfgTLeAKG). Both are private to the project lead until shared.
+
+**Goals, in order:** far fewer parts, no custom metal, a lower price, and a head and die we fully understand. Keep the two pin wheels.
+
+## The idea
+
+A braille dot needs two tools. The **head** has the pins that push the paper up. The **die** is what the paper is pushed into, so that a neat dot forms and the paper between dots stays flat.
+
+In version 2 the die was a fixed metal bar and the wheels were lifted into it. Everything needed to lift them rode on the moving carriage: a motor, a cam, four arms, two belts, and 14 bearings.
+
+**In version 3 the wheels stay put and the die moves.** One long die bar sits above the paper. One motor, bolted to the frame, pulls the whole bar down about 3 mm and lets it up again. That single change removes the arms, the wheel belts, the return springs, and the press motor from the carriage.
+
+**The die lands on the head.** The die presses the paper onto a sprung plate around the pins, and that plate comes to rest on four small screws in the carriage. The screws set how far the pins stick up. So the height of a dot is set by a screw next to the pins, not by how stiff the frame is. Printing presses and label cutters use the same trick.
+
+## One press, step by step
+
+1. The carriage slides to the next cell. Each wheel turns to bring up its pattern. The die is up.
+2. The press motor starts its turn. Two cranks pull two rods, and the rods pull the die bar down.
+3. The die presses the paper down onto the pins. The dots form.
+4. The sprung plate reaches its four stop screws, and the die stops with it. The rubber behind the die squeezes a little and takes up the rest of the movement.
+5. The die goes back up. A sprung plate around the pins lifts the paper off them.
+6. When a sensor says the die is clear, the carriage and wheels may move again.
+
+One full turn of the motor makes one press, as in version 2.
+
+## The embossing head
+
+This is everything that rides on the carriage.
+
+| Piece | How many | What it does |
+| --- | --- | --- |
+| Printed carriage body | 1 | Holds everything, and slides on one steel rail |
+| Printed wheel | 2 | Eight sides, one for each pattern of three dots |
+| Pin | 24 | A loose steel roller from a needle bearing, 1.5 × 19.5 mm. Its rounded end is the dot maker |
+| Steel shaft collar | 2 | Sits inside the wheel. The pins stand on it, so they can't sink into plastic |
+| Motor, NEMA 17 | 2 | The wheel goes straight on its shaft. No belt, no pulleys |
+| Small bearing | 2 | Holds the far end of each motor shaft |
+| Stop screw | 4 | The lift plate comes to rest here under the die. Turn it to change the dot height |
+| Printed lift plate, with springs and screws | 1 plate | Keeps the paper just above the pins, peels it off after each press, and covers the pins |
+
+The wheel can be round, because only the pins touch the paper. A press on one wheel covers three dots, and the two wheels sit 8 cells apart (50.5 mm), so both work on every press.
+
+## The die
+
+This is the part we had never settled. The answer proposed here is **four straight steel wires in a printed strip.**
+
+- The wires run along the line of braille, above the paper. One wire runs on each side of each row of dots.
+- The pins push the paper up into the gaps between the wires. The wires hold the paper flat between the rows.
+- The wires' ends are bent up 10° into sloping holes in the strip, and glued. That holds them in, because the grooves are shallow.
+- The wire is music wire, 1.0 mm thick, from a hobby shop. It is hard, smooth, straight, and costs a few dollars.
+- The strip is 256 mm long with its mounting ears, so it lies corner to corner on the A1's bed. It is printed with the grooves facing up.
+- The strip clips under the die bar with a strip of rubber behind it. The rubber lets the die sit flat on all four stops by itself.
+- To try a different die, pull the strip out and slide another in. Nothing else changes.
+
+**Why wires and not round holes?** A straight gap doesn't care where the carriage stops along the line. A round hole has to meet its pin within about 0.1 to 0.2 mm in both directions, every time. The wires only need to be right front to back, and the wheels don't move that way.
+
+**What we don't know:** a dot made between wires is held on two sides, not all the way round. It may feel slightly longer along the line than a Perkins dot. That is the first thing to test.
+
+| Die | Needs | For | Against |
+| --- | --- | --- | --- |
+| **Four wires in a printed strip** (first choice) | Printer, music wire | Cheapest. No machining. Forgives errors along the line | Dot held on two sides only |
+| Printed grooves, no wire | Printer | Nothing to buy | Plastic edges will wear and round off |
+| Steel strip with round holes, laser cut | An online order | Holds each dot all round | Every cell must line up. A new hole pattern for each cell size |
+| Metal bar with cut grooves (version 2's anvil) | An online order | Hardest wearing | Custom metal again |
+| Perkins brailler die, $8.95 | Nothing | Known good dots | Only one cell. Use it to compare dots on the bench |
+
+## Why the numbers look better
+
+| Question | Version 2 | Version 3 |
+| --- | --- | --- |
+| How much shallower is a full cell than a single dot? | About 0.21 mm, 44% of a dot | About 0.03 mm, 6% of a dot |
+| Custom metal parts | 2 | 0 |
+| Belts | 4 | 1 |
+| Motor sizes | 2 | 1. All five motors are the same |
+| Motors on the moving carriage | 3 | 2 |
+| Time to print a line, at 10 to 12 presses a second | About 4.5 s | About 5 s. With one wheel, 7 to 8 s |
+
+- The first row is the important one. The press squeezes the head against its own stops, so bending in the bar, arms, and side plates should no longer change the dots.
+- The die presses with about 240 N (*assumed*: six dots at 30 N each, and a third more).
+- A [published test](http://www.inacomm2013.ammindia.org/Papers/026-inacomm2013_submission_236.pdf) found that good dots on ordinary braille paper took 8 to 10 mJ each. That works out to a peak of roughly 32 to 40 N, a little above our 30 N guess.
+- The same test found that stiff rubber behind the die made the dots better, and that 50 pages barely changed it.
+
+## How many parts
+
+The version 3 model has **165 pieces**. The same areas of version 2 took about 330. The whole of version 2 was 419.
+
+| Group | Version 2 | Version 3 |
+| --- | --- | --- |
+| Moving head, with wheels and pins | 80 | 56 |
+| Press, die bar, and die | 15 | 37 |
+| Carriage belt drive | 9 | 8 |
+| Frame, paper feed, covers, guards, and fans | 158 | 64 |
+| Shared screws, nuts, and washers | 66 | Counted above |
+| **Total drawn** | **328** | **165** |
+
+- **Screws, nuts, and washers:** 74, down from 174 in the whole of version 2.
+- **Printed parts:** 21 pieces of 14 kinds, about 2.2 kg of PETG plus supports. Version 2 had 58 kinds.
+- **Bearings on the moving head:** 2, down from 14.
+- **Pins:** 24 in both.
+
+**Be fair to version 2:** the head and press together only drop from about 103 pieces, with their motor screws, to 93. Most of the saving is in the frame, covers, and guards. What the new head really buys is no custom metal, three belts fewer, a lighter carriage, and dots that no longer depend on a stiff frame.
+
+**Not drawn yet:** the control panel, power box, buttons, sensors, and wiring. Those were about 90 pieces in version 2. The target is about 50, which would make version 3 roughly half of version 2.
+
+**Why not fewer?** The first drawing had 153 pieces. A hazard check then added 12: a cover for the paper motor, four heat switches, a second hood switch, and their screws. They are listed under [Safety](#safety) and should not be left out.
+
+## The rest of the machine
+
+The head is only part of the problem. Of version 2's 419 pieces, 174 are screws, nuts, and washers, and 45 belong to the two feed covers. These changes are planned but not drawn yet.
+
+- **One hood instead of many guards.** One hood covers the die bar, with two cut-off switches. It also covers the feed pins and holds the paper on them. Version 2 had two feed covers, two windows, and four switches.
+- **One kind of screw.** M3 wherever possible, with few lengths. Snap fits and slots for anything that carries no load.
+- **Wire channels printed into the base,** in place of 29 separate clips, bars, and mounts.
+- **One fan, not two.** The wheel motors should run cool enough without one. The press and carriage motors come out near 73 °C, so they still need air.
+- **No easel.** Pages come out flat at the back.
+- **A plainer control panel.** Stop, Info, Paper, and Go stay. The shaking pulse pad behind Go is 14 pieces and tells a deaf-blind user what the machine is doing. How to keep that with fewer pieces is [still to decide](Version%203%20To%20Do.md#still-to-decide).
+
+## Other ways to make dots
+
+| Method | Verdict |
+| --- | --- |
+| Keep version 2, and add stop screws | Fixes the shallow dots. Keeps nearly all the parts |
+| One wheel, pressed twice per cell | Good way to start. About 7 to 8 s a line. The second wheel bolts on later |
+| One solenoid that strikes each dot, as in BrailleRAP | Fewest parts and about $250 to $350. One dot at a time, so slow and loud |
+| Three solenoids on a carriage, striking up into a bar | Simple. Solenoids that hit hard enough run hot, and the noise is a problem in a classroom |
+| Two rollers with pins and pockets | Pins on a turning roller hit the paper while the next pattern is being chosen |
+| A C-shaped clamp around the paper's edge | It can't reach the middle of a page |
+| Wheels above the paper, die below | The dots point down, where they snag as the paper feeds |
+| Round-pit dies that travel above the paper | Needs a second rail and belt, and very exact alignment |
+| Die bar pushed straight down in slots, with the shaft above it | Runner-up. About six fewer parts than the hinged arms, but a sliding fit in plastic wears, and a loose fit moves the rows |
+
+## Safety
+
+The die bar presses with about 240 N, which is about 54 lb. It could crush or pierce a fingertip, so the guards are part of the design and not an extra.
+
+- **Hood.** It is meant to cover the bar, arms, rods, shaft, and feed pins whenever the motors have power. The gap where the paper passes is drawn at 3.5 mm or less.
+- **Two hood switches, one at each end,** wired one after the other. Opening the hood is meant to cut the motors' power through the same relay as the red stop button, with no program involved. Each switch is set with a small screw, and both must be set and tested on the real machine.
+- **Loading paper.** Paper goes on the pins with the hood open and the motors off. The closed hood holds it there.
+- **Four heat switches,** normally closed, about 65 °C, on the feed, press, belt, and head motors. They are wired in the same chain, so heat is meant to cut the power even if the program stops working.
+- **Cover on the feed motor.** It sits where a left hand goes, and could get hot enough to burn. The program should also halve its current when the paper isn't moving.
+- **Power.** The red stop button, fuse, ground wires, and sealed, listed 24 V desktop supply stay as they are in version 2. Never use an open supply with bare mains screws. The electronics box must be flame-retardant plastic.
+- Pins are covered by the lift plate whenever the die is up.
+
+**A hazard check was done on the drawing on December 27, 2026.** It found a bare hot motor, open feed pins, too few heat switches, one touchy hood switch, and die wires with almost nothing holding them. The drawing was changed for each one. That check can miss things. It could not cover the electronics or wiring, because they aren't drawn yet. It also left these open:
+
+- The press motor can push far harder than 240 N into a jam, perhaps over 1,000 N near the bottom of its stroke. Set its current no higher than it needs.
+- Nobody has measured temperatures, airflow, or noise.
+- Cutting music wire throws sharp ends. Wear eye protection.
+
+Someone qualified must check the design before anyone uses it.
+
+## What changes in the firmware
+
+Most of it carries over. The motor board, the Wi-Fi board, and the order of motor sockets stay the same. One turn of the press is still one press. These numbers change:
+
+| Setting | Version 2 | Version 3 |
+| --- | --- | --- |
+| `EMBOSSER_WHEEL_SPACING_UM` | 26500 | 50500. The left column then waits 8 cells, not 4 |
+| `EMBOSSER_CARRIAGE_TRAVEL_UM` | 225000 | At least 240000 |
+| `EMBOSS_STEPS_Y_ROTATION_UM` | 31750 | 127000, because the feed motor drives the shaft directly |
+| Motor currents and timing | For small wheel motors | Set again for the larger ones |
+
+No firmware has been changed yet. Version 2's still matches version 2.
+
+## Cost
+
+**Roughly $660, or $520 to $800.** This is a sketch from version 2's price list, not a quote, and the design isn't final. It leaves out shipping, tax, paper, and tools.
+
+| Group | Version 2 | Version 3 (rough) | Why it changes |
+| --- | --- | --- | --- |
+| Custom metal | $90 | $0 | None left |
+| Belts, pulleys, bearings, pins, die wire | $124 | $65 | Three belts and six pulleys fewer |
+| Screws, nuts, inserts | $88 | $45 | Fewer joints |
+| Rod, springs, feet, small metal | $79 | $30 | Two plain 8 mm rods |
+| Wire, sensors, small electronics | $143 | $100 | Shorter runs, fewer switches. Least certain |
+| Filament and rubber | $170 | $100 | Three spools |
+| Rail, bars, windows, glue | $107 | $71 | |
+| Fans, hood switches, and heat switches | $46 | $25 | One fan, two hood switches, four heat switches |
+| Motors | $44 | $46 | Five of the same |
+| Boards, power supply, stop button, relay, power switch | $180 | $180 | Kept on purpose |
+
+The last row is the floor. The boards, listed supply, and safety parts cost about $180 in any version. Starting with one wheel saves about $30.
+
+## What could go wrong
+
+1. **The dots may not feel right.** Test the die by hand before building anything else.
+2. **The press motor is only just strong enough.** It has about 1.6 times the push it needs, and 2 times is the usual rule. If a dot needs much more than 30 N, it needs a longer motor.
+3. **The pins' rounded ends are 1.5 mm across.** That leaves 0.11 mm of spare room between the wires. Thinner wire (0.8 mm) or a slimmer pin tip gives more.
+4. **The rows must line up** with the die within about 0.15 mm, front to back. The die's flat edge also has only 0.08 mm to spare before it reaches the next line's dots.
+5. **Paper has to come off the pins every time.** The lift plate does that, and it relies on small springs.
+6. **Heat.** The estimate for the press and carriage motors ranges from 60 to 90 °C without a fan. PETG softens near 69 °C.
+7. **The printed parts only just pass.** The computer strength checks on the arm, head, rod, side plates, and hood all pass, most by a small margin. The left side plate and hood must be printed solid. They leave out screws, heat, and months of repeated pressing.
+8. **The program must never turn a wheel while the die is down.** The pins would hit the lift plate.
+9. **Someone may own a patent on this.** An earlier design, [WO2009065115A1](https://patents.google.com/patent/WO2009065115A1/en), described an embossing wheel, a full-length grooved anvil, and moving either one toward the other. It is listed as no longer in force, but newer patents exist. Have the college's technology transfer office look before selling anything.
+
+## Order of work
+
+1. **Print the [test kit](#the-test-kit) and press one cell by hand.** Compare its dots with a Perkins page and pick the die.
+2. Correct the force, wire size, and stop height in this proposal from what the kit shows.
+3. Build the head with **one wheel** and the press on a board, with no paper feed. Measure dot height for one dot and for a full column.
+4. Draw the rest of the machine: electronics box, wiring, sensors, and controls. Then have the whole thing checked again.
+5. Build with one wheel. Add the second wheel when the first one works.
+
+## The test kit
+
+The [test kit](https://claude.ai/artifact/JZVCMyrGiK6fYgfgTLeAKG) presses one braille cell by hand, with the same pins and wires as the machine. It is private to the project lead until shared. Its Build it tab has the assembly steps. It has not been printed yet, so nobody knows how good its dots will be.
+
+**Print:** one pin block and three presses, all on one A1 plate, with no supports. About 222 g of PETG.
+
+**Buy:** 6 loose needle rollers (1.5 × 19.5 mm, rounded ends), 4 M3 × 8 set screws, 1 plain steel washer about 1 in wide with a 1/4 in hole, and music wire in 1.0 mm and 0.8 mm.
+
+**Also needed:** super glue, a 1.5 mm hex key, a flat ruler no wider than 25 mm, hard-wire cutters, safety glasses, a kitchen scale, and a bathroom scale that shows the weight as it changes.
+
+The presses are told apart by touch. One notch is 1.0 mm wire, two notches is 0.8 mm wire, and three notches is printed ridges with no wire.
+
+| Question | What to do |
+| --- | --- |
+| Set the dot height | Lay the ruler on the pins. Turn each stop screw up until it touches the ruler, then down one full turn (0.5 mm) |
+| Which die is best? | Press all six dots with each press, at the same weight. Feel each one, next to a Perkins page |
+| How hard is one dot? | Leave one middle-row pin in. On the kitchen scale, press to 2, 3, then 4 kg. Write down the first full dot |
+| How hard is a full cell? | On the bathroom scale, press to 15, 20, then 25 kg |
+| What height is best? | Turn all four stops a quarter turn at a time. Down makes taller dots. Stop when the paper tears |
+| How far off line can the rows be? | Slip strips of copy paper behind the press, one at a time. Each is about 0.1 mm. Write down when the dots go bad |
+
+Move the paper 2 cm along for each try. The flat part of the die would crush a cell that is closer.
+
+## Decisions from the project lead
+
+- **Speed:** about 5 seconds a line is fast enough, so version 3 keeps both wheels.
+- **Paper exit:** pages come out flat at the back. The sloped reading easel is dropped.
+- **Pulse pad:** still open. See the [to-do list](Version%203%20To%20Do.md#still-to-decide).

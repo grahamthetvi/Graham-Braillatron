@@ -1,6 +1,6 @@
 # Look inside the embosser
 
-[`inside-the-braillatron.html`](inside-the-braillatron.html) is a 3D view of the printer-only embosser. Turn it, make the covers see-through, slice it open, pull it apart, follow each wire, and type a word to watch it emboss.
+[`inside-the-braillatron.html`](inside-the-braillatron.html) is a 3D view of version 2 of the printer-only embosser. Turn it, make the covers see-through, slice it open, pull it apart, follow each wire, and type a word to watch it emboss.
 
 **To open it:** GitHub shows a web page's code, not the page itself. Open the file here, choose **Download raw file**, then double-click the downloaded file. It opens in your web browser. You need an internet connection, because the page loads its 3D library ([three.js](https://threejs.org/), MIT license) and its typeface from the web.
 

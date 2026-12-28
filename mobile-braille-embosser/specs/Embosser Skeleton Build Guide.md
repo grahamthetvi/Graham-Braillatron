@@ -4,6 +4,8 @@
 
 Building the full notetaker with keys and apps instead? Use the [Skeleton Prototype V5.1 Build Guide](Skeleton%20Prototype%20V5.1%20Build%20Guide.md). The parts lists are different, so do not mix them.
 
+> **This guide is for version 2, now [archived](../mechanical/archive/printed-v2/README.md).** [Version 3](../mechanical/Version%203%20Proposal.md) is being designed to use far fewer parts. Don't buy parts from this list until it is settled.
+
 > **Status, December 2026:** designed, not built. The firmware for both boards is written, but it has run only on simulated machines, never on a real board or motor. Do not power the motors on the assembled machine until Part 6 says so. The 30 N per dot behind every motor and beam size is an assumption, so start with Stage 1.
 
 ## Where each answer lives
