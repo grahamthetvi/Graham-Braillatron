@@ -50,7 +50,9 @@ jobs:
         run: pip install platformio==6.2.0
 
       - name: Compile the embosser's ESP32-S3 firmware
-        run: make -C mobile-braille-embosser/firmware-embosser esp32
+        run: |
+          make -C mobile-braille-embosser/firmware-embosser esp32
+          make -C mobile-braille-embosser/firmware-embosser esp32 EMBOSSER_VERSION=2
 
   firmware:
     runs-on: ubuntu-latest

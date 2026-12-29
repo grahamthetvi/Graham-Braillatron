@@ -7,13 +7,17 @@
 #define TURN EMBOSS_STEPS_PRESS_TURN
 #define X_TURN_STEPS ((int32_t)(EMBOSS_STEPS_FULL_STEPS_PER_REV * EMBOSS_STEPS_MICROSTEPS))
 #define SAMPLES 3 /* an input must read the same on this many steps in a row */
+/* How far to turn back into a notch. A magnetic sensor catches later than it lets go. */
+#if EMBOSSER_VERSION == 2
+#define LOOK_BACK (TURN / 16)
+#else
+#define LOOK_BACK (TURN / 8)
+#endif
 #define LOOK_AGAIN (20u * EMBOSS_TICKS_PER_US)
 
 /*
- * UNMEASURED on version 3: press_notch, press_clear_half, and the wheel notches.
- * They describe version 2's sensor discs. Version 3 is planned with magnetic
- * sensors, one of them shared by both wheels, and this code cannot find zero with
- * that one yet. press_clear_half must be the angle at which the die is truly clear.
+ * On version 3 every width and angle here is UNMEASURED. They come from the 3D
+ * model and the version 3 plan's sensor estimates, not from a real magnet.
  */
 const emboss_homing emboss_homing_design = {
     .start_wait_us = 1200000,
@@ -25,12 +29,32 @@ const emboss_homing emboss_homing_design = {
     .x_travel_um = EMBOSSER_CARRIAGE_TRAVEL_UM + 10000, /* from anywhere on the rail */
     .x_back_um = 3000,
     .x_past_um = 1000,
+#if EMBOSSER_VERSION == 2
     .press_notch = 1173,      /* 132 degrees */
     .press_notch_slack = 120, /* 13 degrees */
     .wheel_notch_min = 24,    /* the disc's notch is 84 steps at the beam */
     .wheel_notch_max = 160,
     .press_clear_half = 631,  /* 71 degrees, from the 3D model */
     .press_slip = 48          /* a slipped stepper jumps at least 64 */
+#else
+    /*
+     * "Die is up" should go away 45 to 76 degrees after the top. By 76 the die
+     * is already on the paper, so homing refuses a sensor that is any later.
+     */
+    .press_notch = 1075,
+    .press_notch_slack = 275,
+    .wheel_notch_min = 60,    /* 142 to 213 is expected */
+    .wheel_notch_max = 320,
+    .press_clear_half = 675,  /* the die meets the paper. Homing measures a closer one */
+    .press_slip = 48,         /* a slipped stepper jumps at least 64 */
+    /*
+     * The magnet sits 202.5 degrees round from blank on both wheels, and the
+     * sensor is on wheel A's right and wheel B's left. Forward is from blank to
+     * dot 1. If a motor's direction is wrong, every letter is wrong.
+     */
+    .wheel_magnet = {1000, -600},
+    .wheel_slip = 32
+#endif
 };
 
 /* ------------------------------------------------------------------ plans */
@@ -232,6 +256,18 @@ static void watch(emboss_motion *motion, emboss_axis_state *axis)
     if (!axis->watching) {
         return;
     }
+#if EMBOSSER_VERSION >= 3
+    if (axis->watch_after) {
+        axis->watch_run = input(motion, axis->watch_input) != axis->watch_level
+                              ? axis->watch_run + 1
+                              : 0;
+        if (axis->watch_run == SAMPLES) {
+            axis->watch_after = 0;
+            axis->watch_run = 0;
+        }
+        return;
+    }
+#endif
     if (input(motion, axis->watch_input) != axis->watch_level) {
         axis->watch_run = 0;
         return;
@@ -301,6 +337,9 @@ static void start_watch(emboss_axis_state *axis, emboss_input which, int level, 
     axis->stop_a = stop_a;
     axis->watch_run = 0;
     axis->watch_seen = 0;
+#if EMBOSSER_VERSION >= 3
+    axis->watch_after = 0;
+#endif
     axis->watching = 1;
 }
 
@@ -342,7 +381,12 @@ static void board_press(void *user, uint32_t clear_us, uint32_t stroke_us)
 {
     emboss_motion *motion = user;
     emboss_axis_state *axis = &motion->axis[EMBOSS_STEPS_SOCKET_PRESS];
+#if EMBOSSER_VERSION == 2
     float half = (float)motion->homing.press_clear_half;
+#else
+    /* The sensor's own edge. It is never later than the die reaching the paper. */
+    float half = (float)motion->press_edge;
+#endif
     float stroke = (float)TURN - 2.0f * half;
     float wait = (float)clear_us * EMBOSS_TICKS_PER_US;
     emboss_plan plan;
@@ -357,6 +401,11 @@ static void board_press(void *user, uint32_t clear_us, uint32_t stroke_us)
     if (!motion->enabled || stroke_us == 0) {
         return;
     }
+#if EMBOSSER_VERSION >= 3
+    if (motion->press_edge == 0) {
+        return; /* not homed */
+    }
+#endif
     if (axis->watch_seen) {
         int32_t off = axis->watch_at - motion->press_edge;
 
@@ -514,7 +563,7 @@ int emboss_motion_home_turning(emboss_motion *motion, uint8_t socket)
         return 0; /* never saw dark */
     }
     ahead = axis->watch_at;
-    if (!move_until(motion, socket, -TURN / 16, accel, speed, which, 1) ||
+    if (!move_until(motion, socket, -LOOK_BACK, accel, speed, which, 1) ||
         !move_until(motion, socket, -(widest + TURN / 32), accel, speed, which, 0)) {
         return 0;
     }
@@ -522,10 +571,29 @@ int emboss_motion_home_turning(emboss_motion *motion, uint8_t socket)
     if (width < narrowest || width > widest) {
         return 0; /* not this disc's notch */
     }
+#if EMBOSSER_VERSION == 2
     if (!emboss_motion_move_and_wait(motion, socket, axis->watch_at + width / 2 - axis->at, accel,
                                      speed)) {
         return 0;
     }
+#else
+    {
+        int wheel = socket == EMBOSS_STEPS_SOCKET_WHEEL_B;
+        int32_t blank = is_press ? 0 : -homing->wheel_magnet[wheel];
+
+        if (!emboss_motion_move_and_wait(motion, socket,
+                                         axis->watch_at + width / 2 + blank - axis->at, accel,
+                                         speed)) {
+            return 0;
+        }
+        if (!is_press) {
+            motion->wheel_half[wheel] = width / 2;
+            axis->at = 0;
+            axis->watch_seen = 0;
+            return !input(motion, which); /* on blank its magnet is far from the sensor */
+        }
+    }
+#endif
     axis->at = 0;
     axis->watch_seen = 0;
     if (is_press) {
@@ -533,6 +601,56 @@ int emboss_motion_home_turning(emboss_motion *motion, uint8_t socket)
     }
     return input(motion, which);
 }
+
+#if EMBOSSER_VERSION >= 3
+/*
+ * The other wheel's magnet may be resting in front of the sensor, and then this
+ * wheel's can't be told apart. A quarter turn takes it well away.
+ */
+static int home_wheel(emboss_motion *motion, uint8_t socket, uint8_t other)
+{
+    if (emboss_motion_home_turning(motion, socket)) {
+        return 1;
+    }
+    return motion->enabled && !motion->guard &&
+           emboss_motion_move_and_wait(motion, other, TURN / 4, motion->homing.turn_accel,
+                                       motion->homing.turn_speed) &&
+           emboss_motion_home_turning(motion, socket);
+}
+
+/* Turn until the magnet has come and gone. Zero if it left at the wrong step. */
+static int magnet_leaves_at(emboss_motion *motion, uint8_t socket, int32_t steps, int32_t want,
+                            uint32_t accel, uint32_t speed)
+{
+    emboss_axis_state *axis = &motion->axis[socket];
+    int32_t off;
+
+    start_watch(axis, EMBOSS_INPUT_WHEEL_A, 0, 0.0f);
+    axis->watch_after = 1;
+    board_move(motion, socket, steps, accel, speed);
+    if (!still(motion, socket) || !axis->watch_seen) {
+        return 0;
+    }
+    off = axis->watch_at - want;
+    return off <= motion->homing.wheel_slip && off >= -motion->homing.wheel_slip;
+}
+
+/* From blank, past the magnet and back again, so each of its edges is met from inside. */
+static int board_check_wheel(void *user, uint8_t socket, uint32_t accel, uint32_t speed)
+{
+    emboss_motion *motion = user;
+    int wheel = socket == EMBOSS_STEPS_SOCKET_WHEEL_B;
+    int32_t blank = motion->axis[socket].at;
+    int32_t magnet = motion->homing.wheel_magnet[wheel];
+    int32_t way = magnet > 0 ? 1 : -1;
+    int32_t half = motion->wheel_half[wheel] * way;
+    int32_t past = magnet + half + way * 2 * motion->homing.wheel_slip;
+
+    return !input(motion, EMBOSS_INPUT_WHEEL_A) &&
+           magnet_leaves_at(motion, socket, past, blank + magnet + half, accel, speed) &&
+           magnet_leaves_at(motion, socket, -past, blank + magnet - half, accel, speed);
+}
+#endif
 
 static int32_t x_steps(int32_t um)
 {
@@ -590,8 +708,13 @@ static int board_home(void *user)
         motion->wait(motion->user);
     }
     return motion->enabled && emboss_motion_home_turning(motion, EMBOSS_STEPS_SOCKET_PRESS) &&
+#if EMBOSSER_VERSION == 2
            emboss_motion_home_turning(motion, EMBOSS_STEPS_SOCKET_WHEEL_A) &&
            emboss_motion_home_turning(motion, EMBOSS_STEPS_SOCKET_WHEEL_B) &&
+#else
+           home_wheel(motion, EMBOSS_STEPS_SOCKET_WHEEL_A, EMBOSS_STEPS_SOCKET_WHEEL_B) &&
+           home_wheel(motion, EMBOSS_STEPS_SOCKET_WHEEL_B, EMBOSS_STEPS_SOCKET_WHEEL_A) &&
+#endif
            emboss_motion_home_carriage(motion);
 }
 
@@ -618,6 +741,9 @@ void emboss_motion_as_board(emboss_motion *motion, emboss_board *out)
     out->press = board_press;
     out->pins_clear = board_pins_clear;
     out->wheel_blank = board_wheel_blank;
+#if EMBOSSER_VERSION >= 3
+    out->check_wheel = board_check_wheel;
+#endif
     out->home_trip = board_home_trip;
     out->home = board_home;
     out->set_enable = board_enable;

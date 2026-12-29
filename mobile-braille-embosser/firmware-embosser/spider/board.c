@@ -47,8 +47,10 @@ static const struct {
     pin pin;
     int high_means;
 } inputs[EMBOSS_INPUTS] = {
-    [EMBOSS_INPUT_WHEEL_A] = {{GPIOB, 14}, 0},     /* X_MIN */
+    [EMBOSS_INPUT_WHEEL_A] = {{GPIOB, 14}, 0},     /* X_MIN. Both wheels on version 3 */
+#if EMBOSSER_VERSION == 2
     [EMBOSS_INPUT_WHEEL_B] = {{GPIOB, 13}, 0},     /* Y_MIN */
+#endif
     [EMBOSS_INPUT_PINS_CLEAR] = {{GPIOA, 0}, 0},   /* Z_MIN */
     [EMBOSS_INPUT_HOME_SWITCH] = {{GPIOA, 3}, 1},  /* Z_MAX */
     [EMBOSS_INPUT_PAPER] = {{GPIOA, 2}, 0},        /* Y_MAX */
@@ -74,6 +76,13 @@ static void pin_pull_up(pin p)
 {
     p.port->PUPDR = (p.port->PUPDR & ~(3u << (p.number * 2))) | (1u << (p.number * 2));
 }
+
+#if EMBOSSER_VERSION >= 3
+static void pin_pull_down(pin p)
+{
+    p.port->PUPDR = (p.port->PUPDR & ~(3u << (p.number * 2))) | (2u << (p.number * 2));
+}
+#endif
 
 static void pin_no_pull(pin p)
 {
@@ -233,9 +242,29 @@ static int hal_input(void *user, emboss_input which)
     return pin_read(inputs[which].pin) == inputs[which].high_means;
 }
 
+static void wait_until(uint32_t tick);
+
 static uint32_t hal_supply(void *user)
 {
     (void)user;
+#if EMBOSSER_VERSION >= 3
+    /*
+     * With its plug out, this pin floats and could read as anything. Pull it down
+     * for a moment first. The real signal has a capacitor that this cannot move.
+     * The pull-down only works while the pin is not analog.
+     */
+    pin supply = {GPIOA, 1};
+
+    pin_pull_down(supply);
+    pin_mode(supply, PIN_INPUT);
+    wait_until(TIM2->CNT + 5u * EMBOSS_TICKS_PER_US);
+    pin_no_pull(supply);
+    pin_mode(supply, PIN_ANALOG);
+    ADC1->SR = 0;
+    ADC1->CR2 |= BIT(30);
+    while ((ADC1->SR & BIT(1)) == 0) { /* 25 us. If it hangs, the watchdog restarts the board */
+    }
+#endif
     return (ADC1->DR & 0xFFFu) * 3300u / 4095u * (DIVIDER_TOP + DIVIDER_BOTTOM) / DIVIDER_BOTTOM;
 }
 
@@ -474,7 +503,11 @@ static void start_devices(void)
     ADC_CCR = 1u << 16;     /* 20 MHz */
     ADC1->SMPR2 = 7u << (3 * SUPPLY_CHANNEL);
     ADC1->SQR3 = SUPPLY_CHANNEL;
+#if EMBOSSER_VERSION == 2
     ADC1->CR2 = BIT(1) | BIT(0);
+#else
+    ADC1->CR2 = BIT(0); /* one reading at a time. See hal_supply */
+#endif
     wait_until(TIM2->CNT + 10u * EMBOSS_TICKS_PER_US);
     ADC1->CR2 |= BIT(30);
     wait_until(TIM2->CNT + 100u * EMBOSS_TICKS_PER_US);

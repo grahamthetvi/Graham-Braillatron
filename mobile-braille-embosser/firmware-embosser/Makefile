@@ -19,10 +19,10 @@ CYCLE_SRCS := emboss_cycle.c emboss_steps.c $(PIPELINE_SRCS)
 MACHINE_SRCS := emboss_machine.c emboss_motion.c emboss_tmc2209.c emboss_cycle.c $(STEPS_SRCS)
 BENCH_SRCS := emboss_bench.c $(MACHINE_SRCS)
 # emboss_machine_test runs whole pages, so its parts run side by side.
-MACHINE_PARTS := $(addprefix machine-part-,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19)
+MACHINE_PARTS := $(addprefix machine-part-,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22)
 
 STATION_SRCS := emboss_station.c $(MACHINE_SRCS)
-STATION_PARTS := $(addprefix station-part-,0 1 2 3 4 5 6 7 8 9)
+STATION_PARTS := $(addprefix station-part-,0 1 2 3 4 5 6 7 8 9 10)
 FILES_SRCS := emboss_inbox.c emboss_spool.c
 
 .PHONY: check check-one clean check-machine $(MACHINE_PARTS) $(STATION_PARTS) spider esp32
@@ -59,7 +59,7 @@ spider:
 
 # The real program for the ESP32-S3. Needs PlatformIO (pip install platformio).
 esp32:
-	pio run -d esp32
+	pio run -d esp32 -e $(if $(filter 2,$(EMBOSSER_VERSION)),version2,embosser)
 
 $(OUT)/emboss_pipeline_test: emboss_pipeline_test.c $(PIPELINE_SRCS) emboss_pipeline.h emboss_job.h \
 		../shared/print_contract.h ../shared/embosser_head.h

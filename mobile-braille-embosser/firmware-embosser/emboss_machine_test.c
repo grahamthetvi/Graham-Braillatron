@@ -376,6 +376,7 @@ static void test_press_sensor_blinks(void)
 
     ready(&s, emboss_machine_design);
     send(&s, text_line);
+    emboss_radio_finish(&s.radio);
     finish(&s, 1);
     steps = s.steps[EMBOSS_STEPS_SOCKET_WHEEL_B];
     ready(&s, emboss_machine_design);
@@ -433,6 +434,84 @@ static void test_home_from_the_far_end(void)
     expect(s.done == 1, "it finds zero from the far end of the rail");
     expect_page(&s, 0, text_line, "and prints");
 }
+
+#if EMBOSSER_VERSION >= 3
+/* Any start: each wheel's magnet near the sensor, both, neither, and in between. */
+static void test_shared_sensor(void)
+{
+    static sim s;
+    int a;
+    int b;
+
+    for (a = -200; a <= 200; a += 40) {
+        for (b = -200; b <= 200; b += 40) {
+            ready(&s, emboss_machine_design);
+            s.at[EMBOSS_STEPS_SOCKET_WHEEL_A] = MAGNET_A + a;
+            s.at[EMBOSS_STEPS_SOCKET_WHEEL_B] = MAGNET_B + b;
+            send(&s, "=A");
+            emboss_radio_finish(&s.radio);
+            finish(&s, 1);
+            if (s.done != 1) {
+                fprintf(stderr, "  wheel A at %d, wheel B at %d\n", a, b);
+            }
+            expect(s.done == 1, "both wheels' start is found");
+            expect_page(&s, 0, "=A", "and the letters are right");
+            expect(s.bad_dots == 0, "with every dot in its place");
+        }
+    }
+}
+
+/* Each wheel slips either way, in a line that ends with both on other sides. */
+static void test_wheel_slips(void)
+{
+    static const int slip[] = {-128, -64, 64, 128, 400, 800, 1600};
+    static sim s;
+    uint8_t wheel;
+    size_t i;
+
+    for (wheel = EMBOSS_STEPS_SOCKET_WHEEL_A; wheel <= EMBOSS_STEPS_SOCKET_WHEEL_B; wheel++) {
+        for (i = 0; i < sizeof slip / sizeof slip[0]; i++) {
+            ready(&s, emboss_machine_design);
+            send(&s, text_line);
+            send(&s, text_line);
+            while (s.presses < 10 && s.state != BRAILLATRON_JOB_FAULT) {
+                emboss_machine_run(&s.machine);
+            }
+            s.at[wheel] += slip[i];
+            run_us(&s, 20000000);
+            expect(s.fault == BRAILLATRON_PRINT_FAULT_MOTION, "a wheel that slipped stops the job");
+            expect(s.at[EMBOSS_STEPS_SOCKET_Y] == 0, "before the paper feeds");
+        }
+    }
+}
+
+/* A press sensor set so late that the die is on the paper before it lets go. */
+static void test_late_press_sensor(void)
+{
+    static sim s;
+
+    ready(&s, emboss_machine_design);
+    s.press_off = 700;
+    send(&s, text_line);
+    run_us(&s, 20000000);
+    expect(s.fault == BRAILLATRON_PRINT_FAULT_MOTION && !s.enabled, "a late sensor stops the homing");
+    expect(s.steps[EMBOSS_STEPS_SOCKET_X] + s.steps[EMBOSS_STEPS_SOCKET_WHEEL_A] +
+                   s.steps[EMBOSS_STEPS_SOCKET_WHEEL_B] == 0,
+           "before anything but the press moves");
+}
+#else
+static void test_shared_sensor(void)
+{
+}
+
+static void test_wheel_slips(void)
+{
+}
+
+static void test_late_press_sensor(void)
+{
+}
+#endif
 
 static void test_slips(void)
 {
@@ -621,7 +700,8 @@ int main(int argc, char **argv)
         test_sensors,     test_slips,          test_drivers,         test_idle_current,
         test_cancel,      test_too_much,       test_pins_rise,
         test_lost_messages, test_press_closes, test_press_sensor_blinks,
-        test_feed_motor_rests, test_home_from_the_far_end};
+        test_feed_motor_rests, test_home_from_the_far_end,
+        test_shared_sensor, test_wheel_slips, test_late_press_sensor};
     int only = argc > 1 ? atoi(argv[1]) : -1;
     int i;
 

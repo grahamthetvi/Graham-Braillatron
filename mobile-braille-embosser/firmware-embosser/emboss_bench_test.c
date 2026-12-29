@@ -85,6 +85,9 @@ static int input(void *user, emboss_input which)
     const sim *s = user;
     int64_t angle = ((s->at[EMBOSS_STEPS_SOCKET_WHEEL_A] % 3200) + 3200) % 3200;
 
+#if EMBOSSER_VERSION >= 3
+    angle = (angle + 3200 - 1000) % 3200; /* wheel A's magnet passes 1000 steps after blank */
+#endif
     return which == EMBOSS_INPUT_WHEEL_A && (angle <= 42 || angle >= 3158);
 }
 
@@ -207,47 +210,62 @@ static void start(sim *s)
     emboss_bench_init(&s->bench, &config, &hal);
 }
 
+/* The motor numbers here are the V2.3's. Version 3's board prints one less. */
+static const char *motor(const char *before, const char *number, const char *after)
+{
+    static char text[4][64];
+    static int next;
+
+    next = (next + 1) % 4;
+    (void)snprintf(text[next], sizeof text[next], "%s%d%s", before,
+                   number[0] - '0' - (EMBOSSER_VERSION == 2 ? 0 : 1), after);
+    return text[next];
+}
+
 int main(void)
 {
     static sim s;
 
     start(&s);
-    expect(strstr(type(&s, "help\r", 100000), "turn 3 3200") != NULL, "help explains the commands");
+    expect(strstr(type(&s, "help\r", 100000), motor("turn ", "3", " 3200")) != NULL,
+           "help explains the commands");
     expect(strstr(type(&s, "sensors\r\n", 100000), "Motor supply, X_MAX: 240") != NULL,
            "sensors shows the supply");
-    expect(strstr(s.said, "Pins, Z_MIN: not clear") != NULL, "and the press sensor");
+    expect(strstr(s.said, EMBOSSER_VERSION == 2 ? "Pins, Z_MIN: not clear" : "Die, Z_MIN: not up") !=
+               NULL,
+           "and the press sensor");
 
-    expect(strstr(type(&s, "turn 3 3200\r", 2000000), "Done. 3200 steps") != NULL, "one turn");
+    expect(strstr(type(&s, motor("turn ", "3", " 3200\r"), 2000000), "Done. 3200 steps") != NULL, "one turn");
     expect(s.at[3] == 3200, "is one turn");
-    (void)type(&s, "turn 3 -3200\r", 2000000);
+    (void)type(&s, motor("turn ", "3", " -3200\r"), 2000000);
     expect(s.at[3] == 0, "and back");
 
     s.slow_keys = 1; /* so the space comes while it turns */
-    (void)type(&s, "turn 7 32000\r ", 12000000);
+    (void)type(&s, motor("turn ", "7", " 32000\r "), 12000000);
     s.slow_keys = 0;
     expect(strstr(s.said, "Stopped after") != NULL && s.at[7] > 0 && s.at[7] < 3200,
            "any key stops it");
 
     s.power_off_at = s.now + 2000000u * EMBOSS_TICKS_PER_US;
-    (void)type(&s, "turn 6 32000\r", 4000000);
+    (void)type(&s, motor("turn ", "6", " 32000\r"), 4000000);
     expect(strstr(s.said, "Stopped after") != NULL, "losing motor power stops it");
-    expect(strstr(type(&s, "turn 6 100\r", 100000), "No motor power") != NULL,
+    expect(strstr(type(&s, motor("turn ", "6", " 100\r"), 100000), "No motor power") != NULL,
            "and it does not start without power");
     s.power_off_at = 0;
 
-    expect(strstr(type(&s, "home 5\r", 9000000), "Found zero") != NULL, "a wheel finds zero");
+    expect(strstr(type(&s, motor("home ", "5", "\r"), 9000000), "Found zero") != NULL, "a wheel finds zero");
     expect((s.at[5] + 1) % 3200 >= 0 && (s.at[5] + 1) % 3200 <= 2, "in the middle of its notch");
-    expect(strstr(type(&s, "home 6\r", 9000000), "Did not find zero") != NULL,
+    expect(strstr(type(&s, motor("home ", "6", "\r"), 9000000), "Did not find zero") != NULL,
            "and says so when it cannot");
 
-    expect(strstr(type(&s, "turn 2 100\r", 100000), "Type a motor") != NULL, "no other motors");
-    expect(strstr(type(&s, "turn 3 99999\r", 100000), "Type a motor") != NULL, "no huge moves");
-    expect(strstr(type(&s, "turn 3 9999999999999\r", 100000), "Type a motor") != NULL,
+    expect(strstr(type(&s, motor("turn ", "2", " 100\r"), 100000), "Type a motor") != NULL, "no other motors");
+    expect(strstr(type(&s, motor("turn ", "3", " 99999\r"), 100000), "Type a motor") != NULL, "no huge moves");
+    expect(strstr(type(&s, motor("turn ", "3", " 9999999999999\r"), 100000), "Type a motor") != NULL,
            "or nonsense");
 
     s.dead = 4;
-    (void)type(&s, "turn 3 100\r", 1000000);
-    expect(strstr(s.said, "driver in M4") != NULL && s.at[3] == 0, "it names a missing driver");
+    (void)type(&s, motor("turn ", "3", " 100\r"), 1000000);
+    expect(strstr(s.said, motor("driver in M", "4", "")) != NULL && s.at[3] == 0, "it names a missing driver");
 
     if (failures != 0) {
         fprintf(stderr, "emboss_bench_test: %d failed\n", failures);

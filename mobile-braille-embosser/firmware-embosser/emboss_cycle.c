@@ -27,7 +27,11 @@ const emboss_cycle_timing emboss_cycle_design = {
     .wheel_speed = 80000,
     .settle_us = 20000,
     .min_clear_us = 34000, /* 40 % of a turn at 12 turns/s */
+#if EMBOSSER_VERSION == 2
     .stroke_us = 50000,    /* 60 % of a turn at 12 turns/s */
+#else
+    .stroke_us = 55000,    /* 66 %, because the die-up sensor lets go sooner */
+#endif
     .late_us = 20000,
     .home_slack_um = 400   /* a slipped stepper jumps at least 800 */
 };
@@ -135,7 +139,11 @@ static int wheels_agree(emboss_cycle *cycle)
     int a = cycle->board.wheel_blank(cycle->board.user, EMBOSS_STEPS_SOCKET_WHEEL_A) != 0;
     int b = cycle->board.wheel_blank(cycle->board.user, EMBOSS_STEPS_SOCKET_WHEEL_B) != 0;
 
+#if EMBOSSER_VERSION == 2
     if (a == (cycle->steps.face_a == 0) && b == (cycle->steps.face_b == 0)) {
+#else
+    if (!a && !b) { /* no magnet rests near the sensor. check_wheels does the real check */
+#endif
         return 1;
     }
     motion_fault(cycle);
@@ -271,6 +279,34 @@ static int finish_moves(emboss_cycle *cycle, uint32_t move_us)
     return 1;
 }
 
+#if EMBOSSER_VERSION >= 3
+/* Both wheels are on their way to blank. Then each in turn shows its magnet. */
+static int check_wheels(emboss_cycle *cycle, uint32_t move_us)
+{
+    const emboss_cycle_timing *timing = &cycle->timing;
+    uint64_t start = now(cycle);
+
+    while (busy(cycle, MASK(EMBOSS_STEPS_SOCKET_WHEEL_A) | MASK(EMBOSS_STEPS_SOCKET_WHEEL_B))) {
+        if (!pins_clear(cycle) || now(cycle) > start + move_us + timing->late_us) {
+            motion_fault(cycle);
+            return 0;
+        }
+        cycle->board.wait(cycle->board.user);
+        if (stopped(cycle)) {
+            return 0;
+        }
+    }
+    if (cycle->board.check_wheel(cycle->board.user, EMBOSS_STEPS_SOCKET_WHEEL_A,
+                                 timing->wheel_accel, timing->wheel_speed) &&
+        cycle->board.check_wheel(cycle->board.user, EMBOSS_STEPS_SOCKET_WHEEL_B,
+                                 timing->wheel_accel, timing->wheel_speed)) {
+        return 1;
+    }
+    motion_fault(cycle);
+    return 0;
+}
+#endif
+
 /*
  * The end of a line: carriage and wheels go back to zero together, the zeros
  * are checked, and only then does the paper feed. A fault here leaves the paper
@@ -292,6 +328,11 @@ static void cycle_feed_y(void *user, int32_t delta_um)
     returning = cycle->pending[EMBOSS_STEPS_SOCKET_X] < 0 && cycle->steps.x.total_steps == 0;
     back_us = start_move(cycle, EMBOSS_STEPS_SOCKET_X, timing->x_accel, timing->x_speed);
     wheel_us = start_wheels(cycle);
+#if EMBOSSER_VERSION >= 3
+    if (!check_wheels(cycle, wheel_us)) {
+        return;
+    }
+#endif
     if (!finish_moves(cycle, wheel_us > back_us ? wheel_us : back_us) || !wheels_agree(cycle)) {
         return;
     }

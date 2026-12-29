@@ -5,6 +5,8 @@
 #define BENCH_ACCEL 16000u
 #define BENCH_SPEED 3200u /* one turn a second */
 #define MOST_STEPS 32000  /* ten turns */
+/* The Spider V3.0 prints M2 to M6 where the V2.3 prints M3 to M7. */
+#define BOARD_LABEL (EMBOSSER_VERSION == 2 ? 0 : 1)
 
 static void say(emboss_bench *bench, const char *text)
 {
@@ -80,18 +82,30 @@ static void help(emboss_bench *bench)
     say(bench, "Loose motors only, with nothing on their shafts.\r\n"
                "sensors        read every sensor and the motor supply\r\n"
                "drivers        set up the five motor drivers and check them\r\n"
+#if EMBOSSER_VERSION >= 3
+               "turn 2 3200    turn motor M2 by 3200 steps, one turn. -3200 goes back.\r\n"
+               "home 4         find zero on motor M4. Works for 2, 4, 5 and 6.\r\n"
+               "Numbers are the Spider V3.0's. On a V2.3 they are one higher.\r\n"
+#else
                "turn 3 3200    turn motor M3 by 3200 steps, one turn. -3200 goes back.\r\n"
                "home 5         find zero on motor M5. Works for 3, 5, 6 and 7.\r\n"
+#endif
                "Any key stops a motor.\r\n");
 }
 
 static void sensors(emboss_bench *bench)
 {
     static const char *const names[EMBOSS_INPUTS][3] = {
+#if EMBOSSER_VERSION >= 3
+        {"Wheel magnets, X_MIN: ", "none, or unplugged", "one is at the sensor"},
+        {"Die, Z_MIN: ", "not up, or unplugged", "up"},
+        {"Head start, Z_MAX: ", "away from it", "at it, or unplugged"},
+#else
         {"Wheel A zero, X_MIN: ", "dark, or unplugged", "in the notch"},
         {"Wheel B zero, Y_MIN: ", "dark, or unplugged", "in the notch"},
         {"Pins, Z_MIN: ", "not clear, or unplugged", "clear"},
         {"Carriage switch, Z_MAX: ", "not pressed", "pressed, or unplugged"},
+#endif
         {"Paper, Y_MAX: ", "none, or unplugged", "present"}};
     const emboss_hal *hal = &bench->machine.hal;
     int i;
@@ -114,7 +128,7 @@ static int drivers(emboss_bench *bench)
     for (socket = EMBOSS_STEPS_SOCKET_X; !ok && socket <= EMBOSS_STEPS_SOCKET_PRESS; socket++) {
         if (!emboss_machine_driver_ok(&bench->machine, socket)) {
             say(bench, "No good answer from the driver in M");
-            say_number(bench, socket);
+            say_number(bench, socket - BOARD_LABEL);
             say(bench, "\r\n");
         }
     }
@@ -175,11 +189,20 @@ static void turn(emboss_bench *bench, const char *text)
     int32_t steps;
     int32_t from;
 
+#if EMBOSSER_VERSION == 2
     if (!read_number(&text, &socket) || !read_number(&text, &steps) || socket < 3 || socket > 7 ||
         steps == 0 || steps > MOST_STEPS || steps < -MOST_STEPS) {
         say(bench, "Type a motor from 3 to 7, then steps up to 32000.\r\n");
         return;
     }
+#else
+    if (!read_number(&text, &socket) || !read_number(&text, &steps) || socket < 2 || socket > 6 ||
+        steps == 0 || steps > MOST_STEPS || steps < -MOST_STEPS) {
+        say(bench, "Type a motor from 2 to 6, then steps up to 32000.\r\n");
+        return;
+    }
+    socket += BOARD_LABEL;
+#endif
     if (!motors_on(bench)) {
         return;
     }
@@ -198,10 +221,18 @@ static void home(emboss_bench *bench, const char *text)
     int32_t socket;
     int ok;
 
+#if EMBOSSER_VERSION == 2
     if (!read_number(&text, &socket) || socket < 3 || socket > 7 || socket == 4) {
         say(bench, "Type 3, 5, 6 or 7.\r\n");
         return;
     }
+#else
+    if (!read_number(&text, &socket) || socket < 2 || socket > 6 || socket == 3) {
+        say(bench, "Type 2, 4, 5 or 6.\r\n");
+        return;
+    }
+    socket += BOARD_LABEL;
+#endif
     if (!motors_on(bench)) {
         return;
     }

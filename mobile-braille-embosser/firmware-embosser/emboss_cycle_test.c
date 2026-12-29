@@ -203,8 +203,31 @@ static int board_wheel_blank(void *user, uint8_t socket)
     machine *m = user;
     int64_t angle = wrap(m->at[socket], EMBOSS_STEPS_PRESS_TURN);
 
+#if EMBOSSER_VERSION >= 3
+    /* The shared sensor sees a magnet that has stopped where none should. */
+    angle = wrap(angle - (socket == EMBOSS_STEPS_SOCKET_WHEEL_A ? 1000 : -600),
+                 EMBOSS_STEPS_PRESS_TURN);
+#endif
     return angle < 40 || angle > EMBOSS_STEPS_PRESS_TURN - 40;
 }
+
+#if EMBOSSER_VERSION >= 3
+/* Past the magnet and back, which takes as long as two moves. */
+static int board_check_wheel(void *user, uint8_t socket, uint32_t accel, uint32_t speed)
+{
+    machine *m = user;
+    uint64_t end = m->now_us + 2 * emboss_cycle_move_us(1171, accel, speed);
+
+    expect_true(!board_busy(m, EMBOSS_STEPS_SOCKET_WHEEL_A) &&
+                    !board_busy(m, EMBOSS_STEPS_SOCKET_WHEEL_B),
+                "one wheel turns at a time");
+    m->end_us[socket] = end;
+    while (m->now_us < end) {
+        board_wait(m);
+    }
+    return m->at[socket] == m->sent[socket];
+}
+#endif
 
 static int board_home_trip(void *user, int32_t *x_um)
 {
@@ -262,6 +285,9 @@ static void setup_with(bench *b, const emboss_cycle_timing *timing)
         .press = board_press,
         .pins_clear = board_pins_clear,
         .wheel_blank = board_wheel_blank,
+#if EMBOSSER_VERSION >= 3
+        .check_wheel = board_check_wheel,
+#endif
         .home_trip = board_home_trip,
         .home = board_home,
         .set_enable = board_enable,
