@@ -1,4 +1,4 @@
-# Firmware for the FYSETC Spider V2.3. Needs gcc-arm-none-eabi.
+# Firmware for the FYSETC Spider, V3.0 or V2.3. Needs gcc-arm-none-eabi.
 #
 #   make bench   typed commands for loose motors. Start here.
 #   make slow    the embosser at half speed
@@ -17,7 +17,7 @@ CPPFLAGS := -DEMBOSSER_VERSION=$(EMBOSSER_VERSION) -I. -I.. -I../../shared
 LDFLAGS := -T spider.ld -nostartfiles -specs=nano.specs -specs=nosys.specs \
 	-Wl,--gc-sections -Wl,--fatal-warnings
 
-SRCS := board.c $(addprefix ../,emboss_machine.c emboss_bench.c emboss_motion.c emboss_tmc2209.c \
+SRCS := board.c $(addprefix ../,emboss_machine.c emboss_bench.c emboss_motion.c emboss_tmc2209.c emboss_wire.c \
 	emboss_cycle.c emboss_steps.c emboss_pipeline.c emboss_job.c emboss_spider.c) \
 	../../shared/embosser_link.c ../../shared/protocol.c
 HDRS := stm32f446.h $(wildcard ../*.h ../../shared/*.h)

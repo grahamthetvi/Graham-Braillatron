@@ -1,13 +1,15 @@
 /*
- * The FYSETC Spider V2.3: its pins, clocks, and timers. Everything that decides
- * anything is in the files one folder up, which are tested on a computer.
+ * The FYSETC Spider, V2.3 for version 2 and V3.0 for version 3: its pins, clocks,
+ * and timers. Everything that decides anything is in the files one folder up,
+ * which are tested on a computer.
  *
  * Pins are from FYSETC's V2.x table, and match Klipper's configuration for this
- * board. None of this has run on a real board yet.
+ * board and FYSETC's V3.0 circuit diagram. None of this has run on a real board yet.
  */
 
 #include "emboss_bench.h"
 #include "emboss_machine.h"
+#include "emboss_wire.h"
 #include "stm32f446.h"
 
 #include <string.h>
@@ -41,7 +43,8 @@ static const motor_pins motors[EMBOSS_SOCKETS] = {
  * Every sensor pulls its pin to ground, against the chip's own pull-up, so an
  * unplugged one reads high. The slotted sensors pull it down when they see
  * light, the paper sensor when it sees paper, and the carriage switch while it
- * is NOT pressed (its normally closed contact).
+ * is NOT pressed (its normally closed contact). None may put 5 V on its pin,
+ * because the chip cannot take that while the pull-up is on.
  */
 static const struct {
     pin pin;
@@ -331,13 +334,43 @@ static void hal_link_write(void *user, const uint8_t *data, size_t len)
 
 /* ------------------------------------------- the drivers' one-wire serial */
 
-#define DRIVER_BIT (25u * EMBOSS_TICKS_PER_US) /* 40000 baud, as Klipper uses */
-
 static void wait_until(uint32_t tick)
 {
     while ((int32_t)(tick - TIM2->CNT) > 0) {
     }
 }
+
+#if EMBOSSER_VERSION >= 3
+/* The Spider V3.0 runs the drivers' logic at 5 V. emboss_wire.h says why that matters. */
+static void wire_drive(void *user, int high)
+{
+    pin wire = *(const pin *)user;
+
+    pin_write(wire, high);
+    pin_mode(wire, PIN_OUTPUT);
+}
+
+static void wire_listen(void *user)
+{
+    pin_mode(*(const pin *)user, PIN_INPUT); /* start_pins turned its pull-up off */
+}
+
+static int wire_read(void *user)
+{
+    return pin_read(*(const pin *)user);
+}
+
+static int hal_driver(void *user, uint8_t socket, const uint8_t *data, size_t len, uint8_t *reply,
+                      size_t want)
+{
+    pin serial = motors[socket].serial;
+    emboss_wire wire = {&serial, hal_ticks, wire_drive, wire_listen, wire_read};
+
+    (void)user;
+    return emboss_wire_exchange(&wire, data, len, reply, want);
+}
+#else
+#define DRIVER_BIT (25u * EMBOSS_TICKS_PER_US) /* 40000 baud, as Klipper uses */
 
 static int driver_receive(pin wire, uint8_t *byte)
 {
@@ -392,6 +425,7 @@ static int hal_driver(void *user, uint8_t socket, const uint8_t *data, size_t le
     wait_until(TIM2->CNT + 2 * DRIVER_BIT);
     return 1;
 }
+#endif
 
 /* ---------------------------------------------------------------- start-up */
 
@@ -451,8 +485,12 @@ static void start_pins(void)
         pin_output(motors[socket].off, 1);
         pin_output(motors[socket].step, 0);
         pin_output(motors[socket].direction, 0);
+#if EMBOSSER_VERSION >= 3
+        pin_output(motors[socket].serial, 1); /* never with a pull-up: see emboss_wire.h */
+#else
         pin_mode(motors[socket].serial, PIN_INPUT);
         pin_pull_up(motors[socket].serial);
+#endif
     }
     for (i = 0; i < sizeof unused_drivers_off / sizeof unused_drivers_off[0]; i++) {
         pin_output(unused_drivers_off[i], 1);

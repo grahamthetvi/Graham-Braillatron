@@ -19,6 +19,8 @@ firmware-arduino/build/
 
 # Host build of the embosser pipeline and link
 firmware-embosser/build/
+# Test programs from before they moved into build/
+firmware-embosser/emboss_*_test
 firmware-embosser/spider/build/
 firmware-embosser/esp32/.pio/
 

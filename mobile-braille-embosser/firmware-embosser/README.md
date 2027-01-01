@@ -27,6 +27,7 @@ make esp32 EMBOSSER_VERSION=2     # version 2
 | Wheel sensors | One each | One magnetic sensor between them, for both |
 | Safety test when switched on | None | The hood, then Stop |
 | Motor numbers in `bench` | M3 to M7, as on the Spider V2.3 | M2 to M6, as on the Spider V3.0 |
+| Wires to the motor drivers | 3.3 V, with the chip's pull-ups on | 5 V, with the pull-ups off |
 | Feed motor reaches half current | About 2.9 s after the paper stops | About 0.7 s after |
 
 ## Not measured for version 3
@@ -58,9 +59,10 @@ Host-testable C for the printer-only embosser: twin octagon wheels and one press
 | `emboss_cycle` | Times the carriage, wheels, press, and paper together, and checks the sensors |
 | `emboss_motion` | Makes the step pulses, turns the press, finds zero, and stops everything if the pins are in the way |
 | `emboss_tmc2209` | Sets up the motor drivers and checks their answers |
+| `emboss_wire` | The one wire to each motor driver on version 3's board, where the drivers run at 5 V |
 | `emboss_machine` | The whole motor board: messages, motor power, sensors, drivers, and holding current |
 | `emboss_bench` | Typed commands for trying loose motors |
-| [`spider/`](spider/) | The Spider V2.3's own pins, clocks, and timers, and the build |
+| [`spider/`](spider/) | The Spider's own pins, clocks, and timers, and the build |
 | `emboss_radio` | The ESP32-S3 side of the link. Sends one page at a time, repeats it if asked, and notices lost messages. |
 | `emboss_station` | The rest of the ESP32-S3: buttons, beeper, pulse pad, jobs, and the status page |
 | `emboss_inbox` | Sorts what comes over USB into files and `BRFSET` lines, and refuses files that are not braille |
@@ -113,6 +115,19 @@ Both wheels share one magnetic sensor, on X-MIN. Each wheel has one magnet, and 
 - **After every line,** each wheel in turn shows its magnet and goes back to blank, while the carriage returns. A magnet more than 32 steps from its place is fault `motion`. A slipped motor is off by at least 64.
 - **The die-up sensor,** on Z-MIN, must let go before the die can reach the paper. Finding zero refuses one that lets go later.
 - **The motor supply wire.** The Spider pulls this pin down for a moment before each reading, so that a wire that has come off reads as no power. This has only been compiled. The simulated machine does not have this pin.
+
+## Version 3's 5 V motor drivers
+
+The Spider V3.0 runs its drivers' logic at 5 V. The V2.3 used 3.3 V. [FYSETC's circuit diagram](https://github.com/FYSETC/FYSETC-SPIDER/tree/main/hardware/V3.0) shows each driver's serial wire going straight to the main chip through 100 Ω.
+
+- **No pull-ups on those wires.** The chip can take 5 V on these pins only while its own pull-ups are off ([ST's data sheet](https://www.st.com/resource/en/datasheet/stm32f446mc.pdf), note 7 under "General operating conditions"). The chip holds each wire high itself, except while it listens for an answer.
+- **The two ends never drive a wire at once.** After an answer, the chip waits until the driver has let go.
+- **The sensors keep their pull-ups.** They only ever pull their wires to ground. Never connect 5 V to a sensor's signal wire.
+
+`emboss_wire_test` checks this against a pretend driver. Two things about the board still need a bench test:
+
+- **The chip's signal is a little low for the drivers.** It sends about 3.3 V. At 5 V, the driver's data sheet promises to read a high only from 3.5 V. Klipper's settings for this board send it the same way, so it will probably work. In `bench`, run `drivers` 50 times with motor power on. If a driver ever fails to answer, stop and fix that first. The motors can't be switched on until all five answer.
+- **Nothing holds the drivers off while the board starts.** On the V3.0, the wires that switch the drivers off go through buffer chips, and nothing sets them until the program runs. With loose motors and motor power on, press the board's reset button several times. No motor should move or hold.
 
 ## The safety test on version 3
 
@@ -187,6 +202,6 @@ It runs every test twice, once for each version of the machine.
 
 `emboss_machine_test` goes one level lower. Its pretend machine gets only step pulses and gives back only what the sensors would see. The real ESP32-S3 page code sends it whole pages. It presses Stop at 60 moments of a page, unplugs the link and every sensor, makes motors slip, and takes drivers away. It also closes the press on each moving motor, and starts the carriage at the far end of the rail. For version 3 it starts the wheels with a magnet in the way, makes a wheel slip, and moves the die-up sensor. `emboss_bench_test` types the bench commands.
 
-`emboss_station_test` runs both boards' programs together, with the relay, Stop, and the buttons. It holds Go at the wrong moments, damages messages, cuts one wire of the link, and reads every beep. For version 3 it also passes and fails the safety test. `emboss_files_test` checks the file checks and the flash store, including power cuts.
+`emboss_station_test` runs both boards' programs together, with the relay, Stop, and the buttons. It holds Go at the wrong moments, damages messages, cuts one wire of the link, and reads every beep. For version 3 it also passes and fails the safety test. `emboss_files_test` checks the file checks and the flash store, including power cuts. `emboss_wire_test` checks the wire to a motor driver, with a wire that sags, a damaged answer, and an empty socket.
 
 To check the register addresses against ST's own header, run `make -C spider check-registers CMSIS=/path/to/headers`.
