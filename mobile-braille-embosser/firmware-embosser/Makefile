@@ -32,7 +32,8 @@ check:
 	$(MAKE) check-one EMBOSSER_VERSION=2
 
 TESTS := $(addprefix $(OUT)/,emboss_pipeline_test emboss_link_test emboss_steps_test \
-	emboss_cycle_test emboss_bench_test emboss_files_test emboss_machine_test emboss_station_test)
+	emboss_cycle_test emboss_bench_test emboss_files_test emboss_wire_test emboss_machine_test \
+	emboss_station_test)
 
 check-one: $(TESTS)
 	./$(OUT)/emboss_pipeline_test
@@ -41,6 +42,7 @@ check-one: $(TESTS)
 	./$(OUT)/emboss_cycle_test
 	./$(OUT)/emboss_bench_test
 	./$(OUT)/emboss_files_test
+	./$(OUT)/emboss_wire_test
 	$(MAKE) -j4 check-machine
 
 $(TESTS): | $(OUT)
@@ -90,6 +92,9 @@ $(OUT)/emboss_station_test: emboss_station_test.c emboss_sim.c $(STATION_SRCS) $
 
 $(OUT)/emboss_files_test: emboss_files_test.c $(FILES_SRCS) emboss_inbox.h emboss_spool.h
 	$(CC) $(CFLAGS) $(CPPFLAGS) -o $@ emboss_files_test.c $(FILES_SRCS)
+
+$(OUT)/emboss_wire_test: emboss_wire_test.c emboss_wire.c emboss_tmc2209.c $(wildcard *.h ../shared/*.h)
+	$(CC) $(CFLAGS) $(CPPFLAGS) -o $@ emboss_wire_test.c emboss_wire.c emboss_tmc2209.c
 
 clean:
 	$(MAKE) -C spider clean
